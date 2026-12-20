@@ -41,6 +41,14 @@ select{width:auto}
 .opt{font:inherit;font-size:22px;color:var(--ink);background:var(--field);border:3px solid #000;border-radius:8px;padding:6px 16px;cursor:pointer;opacity:.7}
 .opt.on{background:#f0f43a;color:#111;opacity:1;box-shadow:0 3px 0 #000}
 .opt:focus-visible{outline:4px solid #fff;outline-offset:2px}
+body.ty{color:#111;background-color:#f3f58f;background-image:linear-gradient(45deg,#e7eb74 25%,transparent 25%,transparent 75%,#e7eb74 75%),linear-gradient(45deg,#e7eb74 25%,transparent 25%,transparent 75%,#e7eb74 75%)}
+.ty .card{--card:#f6f6f6;--ink:#111;--soft:#555;--field:#fff;color:#111}
+.tl{margin:30px 0 10px}
+.tl h1{font-size:clamp(56px,17vw,120px);line-height:.95;margin:0;-webkit-text-stroke:12px #000;text-shadow:7px 7px 0 #000}
+.amp{font-family:'Lilita One',sans-serif;font-size:clamp(30px,9vw,60px);color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:5px 5px 0 #000;margin:10px 0 14px}
+.sub{display:inline-block;background:#000;color:#fff;font-family:'Lilita One',sans-serif;font-size:clamp(14px,3.6vw,22px);padding:4px 14px;border-radius:6px;letter-spacing:.5px;text-transform:uppercase}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:34px 0 14px}
+.btn.w{background:#fff}.btn.y{background:#ffe24a}.pk:disabled{opacity:.4;cursor:default}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
@@ -57,14 +65,74 @@ const ldsv=()=>{try{return JSON.parse(localStorage.getItem('igbsave'))}catch(e){
 let G=null;const g=id=>(G||P).find(p=>p.id===id),nm=id=>`<b>${esc(g(id).n)}</b>`;
 function av(id,s=96){const p=typeof id==='object'?id:g(id),h=[...p.n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
 return `<div class="av" style="width:${s}px;height:${s}px;${p.img?`background-image:url(${p.img})`:`background:hsl(${h} 55% 45%)`}">${p.img?'':esc((p.n[0]||'?').toUpperCase())}</div>`}
-function resize(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=Math.min(i.width,i.height),Z=Math.min(360,s);c.width=c.height=Z;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,Z,Z);cb(c.toDataURL('image/jpeg',.9))};i.src=r.result};r.readAsDataURL(f)}
+function resize(f,cb,sz,qq){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=Math.min(i.width,i.height),Z=Math.min(sz||360,s);c.width=c.height=Z;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,Z,Z);cb(c.toDataURL('image/jpeg',qq||.9))};i.src=r.result};r.readAsDataURL(f)}
 
-function home(){G=null;const SV=ldsv(),lb=SV?(SV.al.length<=3?'Grande Final':`${SV.wk+1}ª semana`):'';
-app.innerHTML=`<h1>Irmão Grande<br>Meu Reality</h1>${SV?`<div class="card"><div class="t">Jogo salvo: ${lb}, ${SV.al.length} na casa</div><button class="btn" id="rs">Continuar jogo salvo</button><button class="btn sm o" id="ds">Apagar</button></div>`:''}<div class="card"><div class="t">Participantes (${P.length})</div><hr><div class="list">${P.map(p=>`<div class="row" tabindex="0" data-e="${p.id}">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>${esc(p.j)}</i></div><button class="x" aria-label="Remover ${esc(p.n)}" data-d="${p.id}">×</button></div>`).join('')}</div><button class="btn sm" id="add">+ Adicionar</button><button class="btn sm" id="rnd">🎲 Sortear atributos de todos</button><label style="text-align:center">Jogar como: <select id="me"><option value="">Só assistir</option>${P.map(p=>`<option value="${p.id}" ${me===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label><div class="t">Se você escolher um participante, decide quando ele for Líder, Anjo ou votar.</div></div><button class="btn" id="st">Começar o jogo</button>`;
+let ROOM=null,ON=0,PB=null;
+const GU=()=>ROOM.peers().filter(p=>!p.isMe&&p.presence&&p.presence.pf&&p.presence.pf.n);
+const okimg=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,')&&s.length<4000&&[...s.slice(23)].every(ch=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='.includes(ch));
+const gp=p=>{const f=p.presence.pf;return{id:+f.pid||0,n:String(f.n).slice(0,20),j:String(f.j||'').slice(0,24),c:Math.min(10,Math.max(1,+f.c||5)),f:Math.min(10,Math.max(1,+f.f||5)),img:okimg(f.i)?f.i:''}};
+const bc=d=>{try{ROOM.emit('st',d).catch(()=>{})}catch(e){}};
+const hum=id=>ROOM.peers().some(p=>!p.isMe&&p.presence&&p.presence.pk===id);
+const rask=(who,c,t,tx,auto)=>new Promise(res=>{const q=Math.random().toString(36).slice(2,8);
+bc({k:'ask',q,to:who,t,tx,c});let off=()=>{};
+const fin=v=>{off();clearTimeout(tm);res(c.includes(v)?v:auto)},tm=setTimeout(()=>fin(auto),90000);
+off=ROOM.onPeers(()=>{const p=ROOM.peers().find(p=>!p.isMe&&p.presence&&p.presence.pk===who&&p.presence.a&&p.presence.a.q===q);if(p)fin(p.presence.a.v)})});
+const getroom=async()=>{try{return typeof claude!=='undefined'?await claude.use('room'):null}catch(e){return null}};
+const san=s=>esc(s).split('&lt;b&gt;').join('<b>').split('&lt;/b&gt;').join('</b>').split('&lt;br&gt;').join('<br>');
+const nope=()=>{app.innerHTML='<div class="card"><p class="tx">O modo online só funciona no link do jogo dentro do Claude, para quem está logado e tem acesso.</p></div><button class="btn" id="b">Voltar</button>';$('#b').onclick=title};
+function title(){document.body.className='ty';
+app.innerHTML=`<div class="tl"><h1>IRMÃO<br>Grande</h1><div class="amp">&amp; Meu Reality</div><div class="sub">A casa é sua. Os erros também.</div></div><div class="nav"><button class="btn y" id="n1">Jogar</button><button class="btn w" id="n2">Online</button><button class="btn w" id="n3">Manual</button></div><p class="tx" style="font-size:17px">+18 · jogo de ficção · salva sozinho</p>`;
+$('#n1').onclick=home;$('#n2').onclick=onl;$('#n3').onclick=man}
+function man(){app.innerHTML=`<h1 style="font-size:40px">Manual</h1><div class="card" style="text-align:left"><p class="tx" style="font-size:20px">1. Monte o elenco: nome, profissão, foto, Carisma e Força.<br>2. Escolha o modo: Paredão e votos simulados ou manuais, ritmo e número de participantes.<br>3. Toda semana: prova do Líder, prova do Anjo, Castigo do Monstro, indicação, Big Fone, Sincerão, votação e Paredão.<br>4. O público decide quem sai. Com 6 na casa, o Quarto Secreto traz alguém de volta.<br>5. Brigas e confusões podem render advertência e expulsão.<br>6. Com 3 finalistas, sai o campeão.<br>Online: o anfitrião toca o jogo e cada amigo controla um participante no próprio celular.</p></div><button class="btn" id="b">Voltar</button>`;$('#b').onclick=title}
+function onl(){app.innerHTML=`<h1 style="font-size:40px">Jogo online</h1><div class="card"><p class="tx" style="font-size:20px">O anfitrião (dono do jogo) toca a partida. Cada amigo abre este mesmo link, toca em Entrar na sala, digita o código e escolhe um participante. Todos precisam estar logados no Claude e ter acesso ao link.</p></div><button class="btn y" id="h">Criar sala</button><button class="btn w" id="j">Entrar na sala</button><button class="btn o" id="b">Voltar</button>`;$('#h').onclick=host;$('#j').onclick=entrar;$('#b').onclick=title}
+async function host(){document.body.className='';const L=await getroom();if(!L)return nope();
+const code=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[R(0,30)]).join('');
+try{ROOM=await L.join('ig'+code)}catch(e){return nope()}
+let bad=0;
+const sendR=()=>ROOM.emit('st',{k:'lobby',P:P.map(p=>({id:p.id,n:p.n.slice(0,20)}))}).catch(()=>{bad=1;draw()});
+const draw=()=>{app.innerHTML=`<h1 style="font-size:40px">Sala online</h1>${bad?'<div class="card"><p class="tx">Só quem criou o jogo (editor) pode ser anfitrião.</p></div>':''}<div class="card"><div class="t">Código da sala</div><div class="big" style="letter-spacing:6px">${code.toUpperCase()}</div><div class="t">Amigos na sala: ${ROOM.peers().filter(p=>!p.isMe).length}</div><hr><div class="list">${P.concat(GU().map(gp)).map(p=>`<div class="row" style="cursor:default">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>${hum(p.id)?'Jogador online':'Controlado pelo jogo'}</i></div></div>`).join('')}</div><div class="t">Peça aos amigos para abrirem este link, tocarem em Entrar na sala e digitarem o código.</div></div><button class="btn o" id="b">Voltar</button><button class="btn" id="go">Começar</button>`;
+$('#b').onclick=()=>{off();ROOM.leave().catch(()=>{});title()};$('#go').onclick=()=>{off();PB=P;P=P.concat(GU().map(gp).filter(x=>x.id>0));ON=1;ROOM.emit('st',{k:'lobby',P:P.map(p=>({id:p.id,n:p.n.slice(0,20)}))}).catch(()=>{});mode()}};
+const off=ROOM.onPeers(ch=>{if(ch.joined.length)sendR();draw()});sendR();draw()}
+async function entrar(){document.body.className='';
+app.innerHTML=`<h1 style="font-size:40px">Entrar na sala</h1><div class="card"><div class="t">Digite o código da sala</div><input type="text" id="cd" maxlength="12" autocapitalize="characters" style="text-align:center;font-size:30px;letter-spacing:4px;margin:12px 0"><div class="t" id="er"></div></div><button class="btn o" id="b">Voltar</button><button class="btn" id="go">Entrar</button>`;
+$('#b').onclick=onl;
+$('#go').onclick=async()=>{const c=$('#cd').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+if(c.length<4){$('#er').textContent='Código inválido.';return}
+const L=await getroom();if(!L)return nope();
+try{ROOM=await L.join('ig'+c)}catch(e){$('#er').textContent='Não foi possível entrar.';return}
+sala()}}
+function sala(){
+let R=[],v=null;
+const rr=()=>1+Math.floor(Math.random()*10);
+const pf={pid:Math.floor(1e9+Math.random()*1e9),n:'',j:S(JOBS),c:rr(),f:rr(),i:''};
+let mine=pf.pid;
+const push=()=>{ROOM.presence({pk:pf.pid,pf:{...pf}}).catch(()=>{})};
+const formDraw=()=>{app.innerHTML=`<h1 style="font-size:40px">Seu participante</h1><div class="card"><div class="ed"><div id="pv"></div><div class="fs"><label>Nome<input type="text" id="mn" maxlength="20" value="${esc(pf.n)}"></label><label>Profissão<input type="text" id="mj" maxlength="24" value="${esc(pf.j)}"></label><label>Carisma: <span id="mcv">${pf.c}</span><input type="range" min="1" max="10" id="mc" value="${pf.c}"></label><label>Força nas provas: <span id="mfv">${pf.f}</span><input type="range" min="1" max="10" id="mf" value="${pf.f}"></label></div></div><button class="btn sm" id="md">🎲 Sortear</button><label class="btn sm" style="display:inline-block">Foto<input type="file" accept="image/*" id="mi" hidden></label></div><div class="t">Preencha o nome e aguarde o anfitrião começar.</div><button class="btn o" id="b">Sair</button>`;
+const pv=()=>$('#pv').innerHTML=av({n:pf.n||'?',img:pf.i},110);pv();
+const up=()=>{pf.n=$('#mn').value.slice(0,20);pf.j=$('#mj').value.slice(0,24);pf.c=+$('#mc').value;pf.f=+$('#mf').value;$('#mcv').textContent=pf.c;$('#mfv').textContent=pf.f;pv();push()};
+['mn','mj','mc','mf'].forEach(i=>$('#'+i).oninput=up);
+$('#md').onclick=()=>{$('#mc').value=rr();$('#mf').value=rr();$('#mj').value=S(JOBS);up()};
+$('#mi').onchange=e=>{const f=e.target.files[0];if(f)resize(f,d=>{pf.i=d;pv();push()},48,.5)};
+$('#b').onclick=()=>{ROOM.presence({pk:null,pf:null,a:null}).catch(()=>{});title()};push()};
+const nmo=i=>R.find(r=>r.id===i)||{n:'?'};
+const cc=(t,ids,tx,x='')=>`<div class="card"><div class="t">${esc(t)}</div><hr><div class="pics">${ids.map(i=>av({n:nmo(i).n,img:''},ids.length>3?64:100)).join('')}</div><p class="tx">${san(tx)}</p>${x}</div>`;
+const draw=()=>{
+if(v&&v.k==='card')app.innerHTML=cc(v.t,v.ids,v.tx,'<div class="t">Aguardando o anfitrião...</div>');
+else if(v&&v.k==='ask'){const my=v.to===mine;app.innerHTML=cc(v.t,[v.to],v.tx,my?`<div class="grid">${v.c.map(i=>`<button class="pk" data-i="${i}">${av({n:nmo(i).n,img:''},72)}${esc(nmo(i).n)}</button>`).join('')}</div>`:'<div class="t">Aguardando a decisão...</div>');
+if(my)app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ROOM.presence({a:{q:v.q,v:+b.dataset.i}}).catch(()=>{});v={k:'card',t:v.t,ids:[v.to],tx:'Decisão enviada. Aguarde.'};draw()})}
+else if(v&&v.k==='end'){app.innerHTML=cc('Campeão!',[v.w],'<b>'+nmo(v.w).n+'</b> leva '+(+v.p)+'% dos votos!','<button class="btn" id="b">Sair</button>');$('#b').onclick=()=>{ROOM.presence({pk:null,a:null}).catch(()=>{});title()}}
+else{formDraw();return;app.innerHTML=`<h1 style="font-size:40px">Sala online</h1><div class="card"><div class="t">${mine?'Você é '+esc(nmo(mine).n)+'. Aguarde o anfitrião começar.':'Escolha o seu participante'}</div><hr><div class="grid">${R.map(r=>{const tk=hum(r.id);return `<button class="pk" ${tk&&r.id!==mine?'disabled':''} data-i="${r.id}">${av({n:r.n,img:''},72)}${esc(r.n)}${tk&&r.id!==mine?'<br>(ocupado)':''}</button>`}).join('')}</div>${R.length?'':'<p class="tx">Aguardando o anfitrião criar a sala...</p>'}</div><button class="btn o" id="b">Sair</button>`;
+app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{mine=+b.dataset.i;ROOM.presence({pk:mine}).catch(()=>{});draw()});
+$('#b').onclick=()=>{ROOM.presence({pk:null,a:null}).catch(()=>{});title()}}};
+ROOM.on('st',m=>{const d=m.data;if(!d||typeof d!=='object')return;if(d.k==='lobby'&&Array.isArray(d.P))R=d.P.slice(0,40).map(r=>({id:+r.id,n:String(r.n).slice(0,24)}));else if(['card','ask','end'].includes(d.k))v=d;if(v||!$('#mn'))draw()});
+draw()}
+function home(){G=null;ON=0;if(PB){P=PB;PB=null}document.body.className='';const SV=ldsv(),lb=SV?(SV.al.length<=3?'Grande Final':`${SV.wk+1}ª semana`):'';
+app.innerHTML=`<h1>Irmão Grande<br>Meu Reality</h1>${SV?`<div class="card"><div class="t">Jogo salvo: ${lb}, ${SV.al.length} na casa</div><button class="btn" id="rs">Continuar jogo salvo</button><button class="btn sm o" id="ds">Apagar</button></div>`:''}<div class="card"><div class="t">Participantes (${P.length})</div><hr><div class="list">${P.map(p=>`<div class="row" tabindex="0" data-e="${p.id}">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>${esc(p.j)}</i></div><button class="x" aria-label="Remover ${esc(p.n)}" data-d="${p.id}">×</button></div>`).join('')}</div><button class="btn sm" id="add">+ Adicionar</button><button class="btn sm" id="rnd">🎲 Sortear atributos de todos</button><label style="text-align:center">Jogar como: <select id="me"><option value="">Só assistir</option>${P.map(p=>`<option value="${p.id}" ${me===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label><div class="t">Se você escolher um participante, decide quando ele for Líder, Anjo ou votar.</div></div><button class="btn o" id="tt">‹ Início</button><button class="btn" id="st">Começar o jogo</button>`;
 app.querySelectorAll('.row').forEach(r=>{r.onclick=()=>edit(g(+r.dataset.e));r.onkeydown=e=>{if(e.key==='Enter')r.click()}});
 app.querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.stopPropagation();P=P.filter(p=>p.id!==+b.dataset.d);if(me===+b.dataset.d)me=null;save();home()});
 $('#add').onclick=()=>edit();$('#rnd').onclick=()=>{P.forEach(p=>{p.c=R(1,10);p.f=R(1,10);if(!p.j)p.j=S(JOBS)});save();$('#rnd').textContent='Atributos sorteados!'};$('#me').onchange=e=>me=+e.target.value||null;
 if(SV){$('#rs').onclick=()=>play(SV);$('#ds').onclick=()=>{try{localStorage.removeItem('igbsave')}catch(e){}home()}}
+$('#tt').onclick=title;
 $('#st').onclick=()=>{if(P.length<5){alert&&0;$('#st').textContent='Precisa de pelo menos 5 participantes';return}mode()}}
 
 let cfg={pm:0,vm:0,n:12,r:2,x:1};
@@ -84,12 +152,12 @@ $('#dice').onclick=()=>{$('#c').value=R(1,10);$('#f').value=R(1,10);$('#cv').tex
 $('#sv').onclick=()=>{p.n=$('#n').value.trim()||'Sem nome';p.j=$('#j').value.trim();p.c=+$('#c').value;p.f=+$('#f').value;
 if(isNew)P.push(p);else P[P.findIndex(x=>x.id===p.id)]=p;save();home()}}
 
-const card=(t,ids,tx,b='Continuar')=>new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${ids.slice(0,6).map(i=>av(i,ids.length>3?64:100)).join('')}</div><p class="tx">${tx}</p></div><button class="btn" id="go">${b}</button>`;$('#go').onclick=r});
-const choose=(who,c,t,tx,auto)=>who!==me?Promise.resolve(auto):new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><p class="tx">${tx}</p><div class="grid">${c.map(i=>`<button class="pk" data-i="${i}">${av(i,72)}${esc(g(i).n)}</button>`).join('')}</div></div>`;app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>r(+b.dataset.i))});
+const card=(t,ids,tx,b='Continuar')=>new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${ids.slice(0,6).map(i=>av(i,ids.length>3?64:100)).join('')}</div><p class="tx">${tx}</p></div><button class="btn" id="go">${b}</button>`;$('#go').onclick=r;if(ON)bc({k:'card',t,ids:ids.slice(0,6),tx})});
+const choose=(who,c,t,tx,auto)=>ON&&who!==me&&hum(who)?rask(who,c,t,tx,auto):who!==me?Promise.resolve(auto):new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><p class="tx">${tx}</p><div class="grid">${c.map(i=>`<button class="pk" data-i="${i}">${av(i,72)}${esc(g(i).n)}</button>`).join('')}</div></div>`;app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>r(+b.dataset.i))});
 
 async function play(sv){
 let al=P.map(p=>p.id);
-if(cfg.n&&al.length>cfg.n){const rest=al.filter(x=>x!==me).sort(()=>Math.random()-.5);al=(me?[me]:[]).concat(rest).slice(0,cfg.n)}
+if(cfg.n&&al.length>cfg.n){const hs=ON?al.filter(x=>x!==me&&hum(x)):[],rest=al.filter(x=>x!==me&&!hs.includes(x)).sort(()=>Math.random()-.5);al=(me?[me]:[]).concat(hs,rest).slice(0,cfg.n)}
 let wk=0,lead=0;const A={};
 al.forEach(a=>al.forEach(b=>A[a+'_'+b]=R(-3,3)));
 if(sv){G=sv.P;al=sv.al;wk=sv.wk;lead=sv.lead;Object.assign(A,sv.A);me=sv.me;cfg={r:2,x:1,...sv.cfg}}
@@ -256,9 +324,10 @@ if(cfg.vm){const z=await ask(al,'Grande Final','Quem é o campeão?');const a=pc
 const o=al.map((id,i)=>({id,p:pc[i]})).sort((a,b)=>a.p-b.p);
 await card('Grande Final',al,`3º lugar: ${nm(o[0].id)} ${o[0].p}%<br>2º lugar: ${nm(o[1].id)} ${o[1].p}%<br>E o campeão é...`);
 app.innerHTML=`<h1>Campeão!</h1><div class="card"><div class="pics">${av(o[2].id,160)}</div><div class="big">${esc(g(o[2].id).n)}</div><p class="tx">Leva ${o[2].p}% dos votos e o prêmio de R$ 1,5 milhão.</p></div><div class="card"><div class="t">Histórico de eliminações</div><hr><p class="tx" style="font-size:20px">${hist.join('<br>')}<br>Finalistas: ${o.slice(0,2).map(x=>`${esc(g(x.id).n)} ${x.p}%`).join(', ')}</p></div><button class="btn" id="go">Jogar de novo</button>`;
+if(ON)bc({k:'end',w:o[2].id,p:o[2].p});
 try{localStorage.removeItem('igbsave')}catch(e){}
 $('#go').onclick=home}
 const oops=()=>{app.innerHTML=`<div class="card"><p class="tx">Algo deu errado. Seu jogo foi salvo no começo da semana, então é só continuar de onde parou.</p></div><button class="btn" id="go">Voltar ao início</button>`;$('#go').onclick=home};
 addEventListener('unhandledrejection',oops);addEventListener('error',oops);
-home();
+title();
 </script></body></html>
