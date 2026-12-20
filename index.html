@@ -52,6 +52,7 @@ let P=[],me=null;
 try{P=JSON.parse(localStorage.getItem('igb')||'[]')}catch(e){}
 if(!P.length)P=[['Marlene','Dona de casa'],['Tadeu','Personal trainer'],['Bianca','Influencer'],['Seu Zé','Taxista'],['Rafael','Dentista'],['Camila','Atriz'],['Gustavo','Piloto de drone'],['Lúcia','Professora']].map((x,i)=>({id:i+1,n:x[0],j:x[1],img:'',c:R(3,9),f:R(3,9)}));
 const save=()=>{try{localStorage.setItem('igb',JSON.stringify(P))}catch(e){}};
+const JOBS=['Dentista','Influencer','Motorista de app','Chef de cozinha','Personal trainer','Jornalista','Cantor(a)','Atleta','Empresário(a)','Bombeiro(a)','Arquiteto(a)','Designer','Professor(a)'];
 const ldsv=()=>{try{return JSON.parse(localStorage.getItem('igbsave'))}catch(e){return null}};
 let G=null;const g=id=>(G||P).find(p=>p.id===id),nm=id=>`<b>${esc(g(id).n)}</b>`;
 function av(id,s=96){const p=typeof id==='object'?id:g(id),h=[...p.n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
@@ -62,23 +63,23 @@ function home(){G=null;const SV=ldsv(),lb=SV?(SV.al.length<=3?'Grande Final':`${
 app.innerHTML=`<h1>Irmão Grande<br>Meu Reality</h1>${SV?`<div class="card"><div class="t">Jogo salvo: ${lb}, ${SV.al.length} na casa</div><button class="btn" id="rs">Continuar jogo salvo</button><button class="btn sm o" id="ds">Apagar</button></div>`:''}<div class="card"><div class="t">Participantes (${P.length})</div><hr><div class="list">${P.map(p=>`<div class="row" tabindex="0" data-e="${p.id}">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>${esc(p.j)}</i></div><button class="x" aria-label="Remover ${esc(p.n)}" data-d="${p.id}">×</button></div>`).join('')}</div><button class="btn sm" id="add">+ Adicionar</button><button class="btn sm" id="rnd">🎲 Sortear atributos de todos</button><label style="text-align:center">Jogar como: <select id="me"><option value="">Só assistir</option>${P.map(p=>`<option value="${p.id}" ${me===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label><div class="t">Se você escolher um participante, decide quando ele for Líder, Anjo ou votar.</div></div><button class="btn" id="st">Começar o jogo</button>`;
 app.querySelectorAll('.row').forEach(r=>{r.onclick=()=>edit(g(+r.dataset.e));r.onkeydown=e=>{if(e.key==='Enter')r.click()}});
 app.querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.stopPropagation();P=P.filter(p=>p.id!==+b.dataset.d);if(me===+b.dataset.d)me=null;save();home()});
-$('#add').onclick=()=>edit();$('#rnd').onclick=()=>{P.forEach(p=>{p.c=R(1,10);p.f=R(1,10)});save();$('#rnd').textContent='Atributos sorteados!'};$('#me').onchange=e=>me=+e.target.value||null;
+$('#add').onclick=()=>edit();$('#rnd').onclick=()=>{P.forEach(p=>{p.c=R(1,10);p.f=R(1,10);if(!p.j)p.j=S(JOBS)});save();$('#rnd').textContent='Atributos sorteados!'};$('#me').onchange=e=>me=+e.target.value||null;
 if(SV){$('#rs').onclick=()=>play(SV);$('#ds').onclick=()=>{try{localStorage.removeItem('igbsave')}catch(e){}home()}}
 $('#st').onclick=()=>{if(P.length<5){alert&&0;$('#st').textContent='Precisa de pelo menos 5 participantes';return}mode()}}
 
-let cfg={pm:0,vm:0,n:12};
+let cfg={pm:0,vm:0,n:12,r:2};
 const ask=(c,t,tx)=>choose(me,c,t,tx);
 function mode(){
 const o=(k,v,t)=>`<button class="opt ${cfg[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`;
-app.innerHTML=`<h1>Modo de jogo</h1><div class="card"><div class="orow">${o('pm',0,'Paredão simulado')}${o('pm',1,'Paredão manual')}</div><div class="orow">${o('vm',0,'Votos simulados')}${o('vm',1,'Votos manuais')}</div><div class="t">Número de participantes</div><hr><div class="orow">${[6,12,24,0].map(n=>o('n',n,n||'Todos')).join('')}</div><div class="t">Dica: nas opções manuais, você (ou seus amigos) decide quem vai ao Paredão e quem sai. Você tem ${P.length} participantes cadastrados; se faltar gente, todos jogam.</div></div><button class="btn o" id="bk">Voltar</button><button class="btn" id="go">Continuar</button>`;
+app.innerHTML=`<h1>Modo de jogo</h1><div class="card"><div class="orow">${o('pm',0,'Paredão simulado')}${o('pm',1,'Paredão manual')}</div><div class="orow">${o('vm',0,'Votos simulados')}${o('vm',1,'Votos manuais')}</div><div class="t">Ritmo do jogo</div><hr><div class="orow">${o('r',0,'Rápido')}${o('r',1,'Normal')}${o('r',2,'Lento')}</div><div class="t" style="font-size:17px">Lento tem os sete dias da semana, mais eventos e votos revelados um a um. Rápido vai direto ao ponto.</div><div class="t">Número de participantes</div><hr><div class="orow">${[6,12,24,0].map(n=>o('n',n,n||'Todos')).join('')}</div><div class="t">Dica: nas opções manuais, você (ou seus amigos) decide quem vai ao Paredão e quem sai. Você tem ${P.length} participantes cadastrados; se faltar gente, todos jogam.</div></div><button class="btn o" id="bk">Voltar</button><button class="btn" id="go">Continuar</button>`;
 app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cfg[b.dataset.k]=+b.dataset.v;mode()});
 $('#bk').onclick=home;$('#go').onclick=()=>play()}
-function edit(p0){const isNew=!p0,p=p0?{...p0}:{id:Date.now(),n:'',j:'',img:'',c:R(1,10),f:R(1,10)};
-app.innerHTML=`<h1>Edite o participante</h1><div class="card"><div class="ed"><div id="pv">${av(p,120)}</div><div class="fs"><label>Nome<input type="text" id="n" value="${esc(p.n)}" maxlength="24"></label><label>Profissão<input type="text" id="j" value="${esc(p.j)}" maxlength="28"></label><label>Carisma: <span id="cv">${p.c}</span><input type="range" min="1" max="10" id="c" value="${p.c}"></label><label>Força nas provas: <span id="fv">${p.f}</span><input type="range" min="1" max="10" id="f" value="${p.f}"></label><button class="btn sm" id="dice">🎲 Sortear Carisma e Força</button></div></div><label class="btn sm" style="display:inline-block">Escolher foto<input type="file" accept="image/*" id="im" hidden></label><button class="btn sm o" id="rm">Remover foto</button></div><button class="btn o" id="cn">Cancelar</button><button class="btn" id="sv">Salvar e sair</button>`;
+function edit(p0){const isNew=!p0,p=p0?{...p0}:{id:Date.now(),n:'',j:S(JOBS),img:'',c:R(1,10),f:R(1,10)};
+app.innerHTML=`<h1>Edite o participante</h1><div class="card"><div class="ed"><div id="pv">${av(p,120)}</div><div class="fs"><label>Nome<input type="text" id="n" value="${esc(p.n)}" maxlength="24"></label><label>Profissão<input type="text" id="j" value="${esc(p.j)}" maxlength="28"></label><button class="btn sm" id="dj">🎲 Sortear profissão</button><label>Carisma: <span id="cv">${p.c}</span><input type="range" min="1" max="10" id="c" value="${p.c}"></label><label>Força nas provas: <span id="fv">${p.f}</span><input type="range" min="1" max="10" id="f" value="${p.f}"></label><button class="btn sm" id="dice">🎲 Sortear Carisma e Força</button></div></div><label class="btn sm" style="display:inline-block">Escolher foto<input type="file" accept="image/*" id="im" hidden></label><button class="btn sm o" id="rm">Remover foto</button></div><button class="btn o" id="cn">Cancelar</button><button class="btn" id="sv">Salvar e sair</button>`;
 const pv=()=>$('#pv').innerHTML=av({...p,n:$('#n').value||'?'},120);
 $('#n').oninput=pv;$('#c').oninput=e=>$('#cv').textContent=e.target.value;$('#f').oninput=e=>$('#fv').textContent=e.target.value;
 $('#im').onchange=e=>{const f=e.target.files[0];if(f)resize(f,d=>{p.img=d;pv()})};
-$('#rm').onclick=()=>{p.img='';pv()};$('#cn').onclick=home;
+$('#dj').onclick=()=>{$('#j').value=S(JOBS.filter(j=>j!==$('#j').value))};$('#rm').onclick=()=>{p.img='';pv()};$('#cn').onclick=home;
 $('#dice').onclick=()=>{$('#c').value=R(1,10);$('#f').value=R(1,10);$('#cv').textContent=$('#c').value;$('#fv').textContent=$('#f').value};
 $('#sv').onclick=()=>{p.n=$('#n').value.trim()||'Sem nome';p.j=$('#j').value.trim();p.c=+$('#c').value;p.f=+$('#f').value;
 if(isNew)P.push(p);else P[P.findIndex(x=>x.id===p.id)]=p;save();home()}}
@@ -91,7 +92,7 @@ let al=P.map(p=>p.id);
 if(cfg.n&&al.length>cfg.n){const rest=al.filter(x=>x!==me).sort(()=>Math.random()-.5);al=(me?[me]:[]).concat(rest).slice(0,cfg.n)}
 let wk=0,lead=0;const A={};
 al.forEach(a=>al.forEach(b=>A[a+'_'+b]=R(-3,3)));
-if(sv){G=sv.P;al=sv.al;wk=sv.wk;lead=sv.lead;Object.assign(A,sv.A);me=sv.me;cfg=sv.cfg}
+if(sv){G=sv.P;al=sv.al;wk=sv.wk;lead=sv.lead;Object.assign(A,sv.A);me=sv.me;cfg={r:2,...sv.cfg}}
 const af=(a,b)=>A[a+'_'+b]+Math.random()*2,best=(a,c)=>c.reduce((m,x)=>af(a,x)>af(a,m)?x:m),worst=(a,c)=>c.reduce((m,x)=>af(a,x)<af(a,m)?x:m);
 const EV=[
 [2,'{a} e {b} discutem feio na cozinha por causa da louça.',-4],
@@ -149,37 +150,42 @@ const MO=['dormir no sofá a semana inteira.','comer só pão e água até domin
 const SN=['O clima na sala fica pesado.','A casa toda prende a respiração.','Alguém sai da sala batendo a porta.','Ninguém consegue dormir depois disso.'];
 let bag=sv?sv.bag:[],ex=sv&&sv.ex||[],hist=sv&&sv.hist||[],qs=sv?sv.qs:0;
 const ck=()=>{try{localStorage.setItem('igbsave',JSON.stringify({al,wk,lead,A,me,cfg,bag,ex,hist,qs,P:G||P}))}catch(e){}};
-const evt=async(T,p)=>{if(Math.random()>p||al.length<3)return;
+const evt=async(T,p)=>{if(Math.random()>p*[.4,1,1.2][cfg.r|0]||al.length<3)return;
 if(!bag.length)bag=EV.map((_,i)=>i).sort(()=>Math.random()-.5);
 const [n,t,d]=EV[bag.pop()],a=S(al),b=S(al.filter(x=>x!==a));
 if(n>1){A[a+'_'+b]+=d;A[b+'_'+a]+=d}
 await card(T,n>1?[a,b]:[a],t.replaceAll('{a}',nm(a)).replaceAll('{b}',nm(b)))};
+const DY=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const AMB=['A casa acorda devagar. {a} chega na cozinha antes de todo mundo e o café ainda nem começou.','{a} passa a manhã no sofá comentando tudo que acontece na casa.','O sol aparece no jardim e {a} aproveita para pegar uma cor.','{a} reclama do barulho da madrugada, mas ninguém assume nada.','A hora do almoço chega e {a} assume a panela.','{a} olha para a câmera e fala como se estivesse num programa de TV.','À tarde a casa fica quieta, e {a} aproveita para pensar no jogo.','Um temporal derruba a luz por alguns minutos e {a} faz piada no escuro.','{a} reorganiza a geladeira e quase causa uma guerra.','{a} não consegue dormir e conversa baixinho com a parede.','{a} tira um cochilo no jardim e acorda com a casa toda rindo.','O som da casa toca uma música animada e {a} começa a dançar no meio da sala.','{a} acha uma meia perdida e abre uma investigação na casa.','Chove forte e a casa inteira se reúne na sala para jogar conversa fora.'];
+const dia=async(T,i)=>{if(![[],[2,5],[0,1,2,3,4,5,6]][cfg.r|0].includes(i))return;const a=S(al);await card(`${T} · ${DY[i]}`,[a],S(AMB).replaceAll('{a}',nm(a)));if(cfg.r===2&&Math.random()<.5)await evt(T,1)};
 if(!sv)await card('Dia 1',al,`Começa o reality! ${al.length} participantes entram na casa mais vigiada do Brasil.`);
 while(al.length>3){
-ck();wk++;const T=`${wk}ª semana`;
+ck();wk++;const T=`${wk}ª semana`;await dia(T,0);
 const L=wp(al.filter(x=>x!==lead),i=>g(i).f+2);lead=L;
-await card(T,[L],`${S(PR)}<br>${nm(L)} vence e é o novo Líder da semana!`);await evt(T,.25);
+await card(T,[L],`${S(PR)}<br>${nm(L)} vence e é o novo Líder da semana!`);await evt(T,.25);await dia(T,1);
 const ic=al.filter(x=>x!==L),AJ=wp(ic,i=>g(i).f+2);
 const im=await choose(AJ,ic,'Você é o Anjo!','Quem você quer imunizar?',Math.random()<.35?AJ:best(AJ,ic));
 await card(T,AJ===im?[AJ]:[AJ,im],AJ===im?`${nm(AJ)} vence a prova do Anjo e se imuniza.`:`${nm(AJ)} vence a prova do Anjo e imuniza ${nm(im)}.`);
 {const mc=al.filter(x=>x!==AJ),mt=await choose(AJ,mc,'Castigo do Monstro','Quem recebe o Castigo do Monstro?',worst(AJ,mc));A[mt+'_'+AJ]-=2;await card('Castigo do Monstro',[AJ,mt],`${nm(AJ)} dá o Castigo do Monstro para ${nm(mt)}: ${S(MO)}`)}
-await evt(T,.25);
+await evt(T,.25);await dia(T,2);
 const nomi=al.filter(x=>x!==L&&x!==im);
 const ind=await choose(cfg.pm?me:L,nomi,cfg.pm?'Paredão manual':'Você é o Líder!',cfg.pm?'Quem o Líder indica?':'Quem vai direto ao Paredão?',worst(L,nomi));
-await card(T,[L,ind],`${nm(L)} indica ${nm(ind)} direto ao Paredão.`);
+await card(T,[L,ind],`${nm(L)} indica ${nm(ind)} direto ao Paredão.`);await dia(T,3);
 const wall=[ind],n=al.length>7?3:2;
 const at=S(al.filter(x=>x!==L&&x!==ind)),c2=nomi.filter(x=>x!==ind&&x!==at);
 if(Math.random()<.3&&c2.length){const b=await choose(at,c2,'O Big Fone tocou!','Quem você manda ao Paredão?',worst(at,c2));wall.push(b);await card('Big Fone!',[at,b],`${nm(at)} atende o Big Fone e manda ${nm(b)} ao Paredão!`)}
-if(Math.random()<.6){const s=S(al),sc=al.filter(x=>x!==s),st=await choose(s,sc,'Sincerão','Quem você quer confrontar no Sincerão?',worst(s,sc));A[s+'_'+st]-=2;A[st+'_'+s]-=3;await card('Sincerão',[s,st],`No Sincerão, ${nm(s)} solta o verbo e confronta ${nm(st)} na frente de todos. ${S(SN)}`)}
-const vt={},cv=nomi.filter(x=>!wall.includes(x));
+if(Math.random()<.6){const s=S(al),sc=al.filter(x=>x!==s),st=await choose(s,sc,'Sincerão','Quem você quer confrontar no Sincerão?',worst(s,sc));A[s+'_'+st]-=2;A[st+'_'+s]-=3;await card('Sincerão',[s,st],`No Sincerão, ${nm(s)} solta o verbo e confronta ${nm(st)} na frente de todos. ${S(SN)}`)}await dia(T,4);
+const vt={},vl=[],cv=nomi.filter(x=>!wall.includes(x));
 for(const v of cfg.pm?[]:al.filter(x=>x!==L)){const c=cv.filter(x=>x!==v);if(!c.length)continue;
-const t=await choose(v,c,'Hora do voto','Quem você vota no confessionário?',worst(v,c));vt[t]=(vt[t]||0)+1;A[v+'_'+t]-=2;A[t+'_'+v]-=1}
+const t=await choose(v,c,'Hora do voto','Quem você vota no confessionário?',worst(v,c));vt[t]=(vt[t]||0)+1;vl.push([v,t]);A[v+'_'+t]-=2;A[t+'_'+v]-=1}
+if(cfg.r===2)for(let i=0;i<vl.length;i+=3){const ch=vl.slice(i,i+3);await card('Votos da casa',ch.map(x=>x[0]),ch.map(x=>`${nm(x[0])} vota em ${nm(x[1])}`).join('<br>'))}
 const rank=Object.keys(vt).map(Number).sort((a,b)=>vt[b]-vt[a]||Math.random()-.5);
 if(cfg.pm){while(wall.length<n){const c=cv.filter(x=>!wall.includes(x));if(!c.length)break;wall.push(await ask(c,'Paredão manual',`Quem mais vai ao Paredão? (${wall.length+1} de ${n})`))}}else for(const x of rank.concat(cv))if(wall.length<n&&!wall.includes(x))wall.push(x);
 if(!cfg.pm)await card('Votação da casa',rank.slice(0,3),`Mais votados: ${rank.slice(0,3).map(x=>`${nm(x)} (${vt[x]})`).join(', ')}.`);
-await card('Paredão',wall,`Paredão formado: ${wall.map(x=>nm(x)).join(', ')}.`);await evt(T,.25);
+await card('Paredão',wall,`Paredão formado: ${wall.map(x=>nm(x)).join(', ')}.`);await evt(T,.25);await dia(T,5);
 let w2=wall;
 if(wall.length===3){const bv=wp(wall,i=>g(i).f+2);w2=wall.filter(x=>x!==bv);await card('Bate e Volta',wall,`${nm(bv)} vence a prova do Bate e Volta e escapa do Paredão!`)}
+await dia(T,6);if(cfg.r)await card('Eliminação',w2,'O Brasil já votou. Quem sai hoje?','Revelar');
 let pc=pcts(w2.map(i=>20+(10-g(i).c)*6+R(0,40)));
 if(cfg.vm){const z=await ask(w2,'Votos manuais','Quem o público elimina?');const a=pc.indexOf(Math.max(...pc)),b=w2.indexOf(z);[pc[a],pc[b]]=[pc[b],pc[a]]}
 const mi=pc.indexOf(Math.max(...pc)),out=w2[mi];
