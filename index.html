@@ -89,6 +89,7 @@ body.ty{color:#111;background-color:#f3f58f;background-image:linear-gradient(45d
 .sy{margin:6px 2px;padding:5px 9px;border-left:4px solid #f0a000;background:rgba(240,160,0,.15);border-radius:6px;font-size:17px;line-height:1.2;word-break:break-word}
 .sy b{display:block;font-size:13px;color:var(--soft);letter-spacing:.3px}
 .sy i{display:block;white-space:pre-line}
+.twb video{max-width:100%;max-height:260px;border:2px solid #000;border-radius:8px}
 .emg{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-top:2px solid #000}.emg[hidden]{display:none}.emg button{font-size:22px;background:none;border:0;cursor:pointer;color:inherit}
 
 </style><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -115,18 +116,18 @@ let WL=null,WANT=0;const wake=async()=>{try{if(WANT&&navigator.wakeLock&&documen
 const GU=()=>ROOM.peers().filter(p=>!p.isMe&&p.presence&&p.presence.pf&&p.presence.pf.n);
 const okimg=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,')&&s.length<4000&&[...s.slice(23)].every(ch=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='.includes(ch));
 const gp=p=>{const f=p.presence.pf;return{id:+f.pid||0,n:String(f.n).slice(0,20),j:String(f.j||'').slice(0,24),c:Math.min(10,Math.max(1,+f.c||5)),f:Math.min(10,Math.max(1,+f.f||5)),img:okimg(f.i)?f.i:''}};
-const bc=d=>{try{ROOM.emit('st',d).catch(()=>{})}catch(e){}};
+let LASTV=null;const bc=d=>{if(d&&['card','ask','end'].includes(d.k))LASTV=d;try{ROOM.emit('st',d).catch(()=>{})}catch(e){}};
 const hum=id=>ROOM.peers().some(p=>!p.isMe&&p.presence&&p.presence.pk===id);
 const rask=(who,c,t,tx,auto)=>new Promise(res=>{const q=Math.random().toString(36).slice(2,8);
 bc({k:'ask',q,to:who,t,tx,c});try{chSys('⏳ Aguardando',g(who).n+' está decidindo...')}catch(e){}let off=()=>{};
 const fin=v=>{off();clearTimeout(tm);res(c.includes(v)?v:auto)},tm=setTimeout(()=>fin(auto),90000);
-off=ROOM.onPeers(()=>{const p=ROOM.peers().find(p=>!p.isMe&&p.presence&&p.presence.pk===who&&p.presence.a&&p.presence.a.q===q);if(p)fin(p.presence.a.v)})});
+off=ROOM.onPeers(()=>{if(!ROOM.peers().some(x=>!x.isMe&&x.presence&&x.presence.pk===who))return fin(auto);const p=ROOM.peers().find(p=>!p.isMe&&p.presence&&p.presence.pk===who&&p.presence.a&&p.presence.a.q===q);if(p)fin(p.presence.a.v)})});
 const getroom=async()=>{
 if(typeof claude!=='undefined'){try{return await claude.use('room')}catch(e){return null}}
 if(typeof Peer==='undefined')return null;
 return{join:(name,isHost)=>new Promise((res,rej)=>{
 const full='irmaogrande-'+name;let pe;try{pe=new Peer(isHost?full:undefined)}catch(e){return rej(e)}
-const PR={},CN={},EV={},LS={};let hs=[],me='',conn=null,done=0;
+const PR={},CN={},EV={},LS={},HB={};let hs=[],me='',conn=null,done=0;
 const mkp=id=>({peer:id,isMe:id===me,presence:PR[id]||{},kind:'viewer',guest:false});
 const peers=()=>Object.keys(PR).map(mkp);
 const note=(j,l,u)=>hs.forEach(f=>{try{f({peers:peers(),joined:j||[],left:l||[],updated:u||[]})}catch(e){}});
@@ -138,7 +139,7 @@ on:(t,f)=>{(EV[t]=EV[t]||[]).push(f);return()=>{EV[t]=EV[t].filter(x=>x!==f)}},
 presence:p=>{merge(me,p);if(conn&&conn.open)conn.send({t:'pr',d:p});note([],[],[mkp(me)]);return Promise.resolve()},
 peers,
 onPeers:f=>{hs.push(f);Promise.resolve().then(()=>f({peers:peers(),joined:peers(),left:[],updated:[]}));return()=>{hs=hs.filter(x=>x!==f)}},
-seen:id=>LS[id]||0,leave:()=>{try{pe.destroy()}catch(e){}return Promise.resolve()}};
+seen:id=>HB[id]?LS[id]||0:0,to:(id,t,d)=>{try{CN[id]&&CN[id].send({t:'ev',topic:t,data:d})}catch(e){}},leave:()=>{try{pe.destroy()}catch(e){}return Promise.resolve()}};
 const tm=setTimeout(()=>{if(!done){done=1;stop();try{pe.destroy()}catch(_){}rej(new Error('timeout'))}},15000);
 const ok=()=>{if(!done){done=1;clearTimeout(tm);res(room)}};
 let tries=0,hb=null;
@@ -149,24 +150,25 @@ document.addEventListener('visibilitychange',vis);window.addEventListener('onlin
 function stop(){clearInterval(iv);clearInterval(hb);window.removeEventListener('pagehide',bye);document.removeEventListener('visibilitychange',vis);window.removeEventListener('online',chk);window.removeEventListener('pageshow',chk)}
 pe.on('disconnected',()=>setTimeout(chk,1000));
 pe.on('close',stop);
-const dial=()=>{conn=pe.connect(full);conn.on('open',()=>{ok();clearInterval(hb);hb=setInterval(()=>{try{conn.send({t:'hb'})}catch(e){}},3000);try{conn.send({t:'hb'})}catch(e){}});conn.on('data',m=>{if(m&&m.t==='ev')fire(m.topic,m.data)});conn.on('error',e=>{if(!done){done=1;clearTimeout(tm);stop();try{pe.destroy()}catch(_){}rej(e)}})};
+const dial=()=>{conn=pe.connect(full);conn.on('open',()=>{ok();clearInterval(hb);hb=setInterval(()=>{try{conn.send({t:'hb'})}catch(e){}},2000);try{conn.send({t:'hb'})}catch(e){}});conn.on('data',m=>{if(m&&m.t==='ev')fire(m.topic,m.data)});conn.on('error',e=>{if(!done){done=1;clearTimeout(tm);stop();try{pe.destroy()}catch(_){}rej(e)}})};
 pe.on('error',e=>{if(!done&&!isHost&&e&&e.type==='peer-unavailable'&&tries<3){tries++;setTimeout(dial,1500);return}
 if(!done){done=1;clearTimeout(tm);stop();try{pe.destroy()}catch(_){}rej(e)}});
 let opened=0;pe.on('open',id=>{me=id;if(opened)return;opened=1;PR[id]={};
 if(isHost){pe.on('connection',c=>{c.on('open',()=>{CN[c.peer]=c;PR[c.peer]={};note([mkp(c.peer)])});
-const gone=()=>{if(!(c.peer in PR))return;const p=mkp(c.peer);delete CN[c.peer];delete PR[c.peer];delete LS[c.peer];note([],[p])};
-c.on('data',m=>{if(!m)return;LS[c.peer]=Date.now();if(m.t==='bye'){gone();try{c.close()}catch(e){}return}if(m.t==='pr'&&m.d&&typeof m.d==='object'){merge(c.peer,m.d);note([],[],[mkp(c.peer)])}});
+const gone=()=>{if(!(c.peer in PR))return;const p=mkp(c.peer);delete CN[c.peer];delete PR[c.peer];delete LS[c.peer];delete HB[c.peer];note([],[p])};
+c.on('data',m=>{if(!m)return;LS[c.peer]=Date.now();if(m.t==='hb')HB[c.peer]=1;if(m.t==='bye'){gone();try{c.close()}catch(e){}return}if(m.t==='pr'&&m.d&&typeof m.d==='object'){merge(c.peer,m.d);note([],[],[mkp(c.peer)])}});
 c.on('close',gone)});ok()}
 else{dial()}});
 })}};
 const san=s=>esc(s).split('&lt;b&gt;').join('<b>').split('&lt;/b&gt;').join('</b>').split('&lt;br&gt;').join('<br>');
 const nope=e=>{app.innerHTML='<div class="card"><p class="tx">Não consegui conectar ao modo online. Verifique a internet e tente de novo.</p><div class="t">'+esc((e&&(e.type||e.message))||'')+'</div></div><button class="btn" id="b">Voltar</button>';$('#b').onclick=title};
-let FD=[],UN=0,chOpen=0,CHU=0,CHOFF=null,CHUN=null,SEEN={},RPK=null,RPL=null,SWT=0,RXM=null,MYN='Convidado',MYR={},KN={},JA={},AW={},CHIV=null;const EXT=typeof claude==='undefined';
+let FD=[],UN=0,chOpen=0,CHU=0,CHOFF=null,CHUN=null,SEEN={},RPK=null,RPL=null,SWT=0,RXM=null,MYN='Convidado',MYR={},KN={},JA={},AW={},SP={},CHIV=null;const EXT=typeof claude==='undefined';
 const EMO=['😀','😂','🤣','😍','😎','😭','😡','🤬','🔥','👏','🙌','👀','💀','🤡','🍿','🫣','😈','💔','❤️','👍','👎','🙏','🥳','😱'];
 const RX=['❤️','😂','🔥','😮','👏','💀'];
-const okp=s=>typeof s==='string'&&s.length<500000&&['data:image/jpeg;','data:image/gif;','data:image/png;','data:image/webp;'].some(x=>s.startsWith(x));
+const okp=s=>typeof s==='string'&&s.length<3500000&&['data:image/jpeg;','data:image/gif;','data:image/png;','data:image/webp;','data:video/mp4;','data:video/webm;'].some(x=>s.startsWith(x));
+const isV=s=>typeof s==='string'&&s.startsWith('data:video/');
 function chatOff(){try{CHOFF&&CHOFF();CHUN&&CHUN()}catch(e){}CHOFF=CHUN=null;clearInterval(CHIV);CHIV=null;const d=document.getElementById('chat');if(d)d.remove();chOpen=0}
-function chatOn(h){chatOff();CHU=h;FD=[];UN=0;SEEN={};RPK=null;RPL=null;RXM=null;MYR={};KN={};JA={};AW={};if(h)CHIV=setInterval(()=>{if(!ROOM.seen)return;const t=Date.now();Object.keys(AW).forEach(id=>{if(!(id in JA))delete AW[id]});Object.keys(JA).forEach(id=>{const s=ROOM.seen(id),lost=s&&t-s>15000;if(lost&&!AW[id]){AW[id]=1;chSys('','📴 '+KN[id]+' perdeu a conexão.')}else if(!lost&&AW[id]){delete AW[id];chSys('','✅ '+KN[id]+' voltou à sala.')}})},4000);
+function chatOn(h){chatOff();CHU=h;FD=[];UN=0;SEEN={};RPK=null;RPL=null;RXM=null;MYR={};KN={};JA={};AW={};if(h)CHIV=setInterval(()=>{if(!ROOM.seen)return;const t=Date.now();Object.keys(KN).forEach(id=>{const s=ROOM.seen(id),lost=s&&t-s>9000;if(lost&&!AW[id]){AW[id]=1;chSys('','🚪 '+KN[id]+' saiu da sala.')}else if(!lost&&AW[id]){delete AW[id];chSys('','👋 '+KN[id]+' voltou à sala.')}})},2000);
 const d=document.createElement('div');d.id='chat';document.body.appendChild(d);chRender();
 CHUN=ROOM.on('ch',m=>{const x=m.data;if(!x||typeof x!=='object')return;
 if(x.k==='msg'&&x.m&&x.m.id&&!FD.some(f=>f.id===x.m.id)){FD.push(x.m);FD=FD.slice(-60);if(!chOpen)UN++;chRender()}
@@ -178,10 +180,13 @@ if(r.cm&&r.cm.id&&!SEEN[p.peer+r.cm.id]){SEEN[p.peer+r.cm.id]=1;chPost({id:Strin
 if(r.rx&&r.rx.n&&!SEEN[p.peer+r.rx.n]){SEEN[p.peer+r.rx.n]=1;chRx(p.peer,String(r.rx.m),String(r.rx.e))}
 const n0=r.pf&&r.pf.n;
 if(n0){const q=String(n0).slice(0,20);if(!(p.peer in KN)){KN[p.peer]=q;setTimeout(()=>{if(KN[p.peer]&&!JA[p.peer]){JA[p.peer]=1;chSys('','👋 '+KN[p.peer]+' entrou na sala.')}},2500)}else KN[p.peer]=q}
-else if(p.peer in KN){if(JA[p.peer])chSys('','🚪 '+KN[p.peer]+' saiu da sala.');delete KN[p.peer];delete JA[p.peer]}});
-(c.left||[]).forEach(p=>{if(p.peer in KN){if(JA[p.peer])chSys('','🚪 '+KN[p.peer]+' saiu da sala.');delete KN[p.peer];delete JA[p.peer]}});
+else if(p.peer in KN)chLeft(p.peer)});
+(c.left||[]).forEach(p=>{chLeft(p.peer);if(SP[p.peer]){delete SP[p.peer];chSys('','👀 Um espectador saiu.')}});
+if(ON)(c.joined||[]).forEach(j=>{if(j.isMe)return;SP[j.peer]=1;catchup(j.peer);chSys('','👀 Alguém entrou para assistir.')});
 if(c.joined.length&&FD.length)ROOM.emit('ch',{k:'hist',L:FD.slice(-5).map(f=>({id:f.id,by:f.by,t:String(f.t).slice(0,f.sys?300:120),ts:f.ts,rx:f.rx||{},i:'',q:f.q,sys:f.sys,h:f.h}))}).catch(()=>{})})}
 function chPost(m){FD.push(m);FD=FD.slice(-60);if(!chOpen)UN++;chRender();ROOM.emit('ch',{k:'msg',m}).catch(()=>{})}
+function chLeft(id){if(!(id in KN))return;if(!AW[id])chSys('','🚪 '+KN[id]+' saiu da sala.');delete KN[id];delete JA[id];delete AW[id]}
+const catchup=id=>{const s=(k,x)=>{try{ROOM.to?ROOM.to(id,k,x):ROOM.emit(k,x).catch(()=>{})}catch(e){}};s('st',{k:'lobby',go:1,P:P.map(p=>({id:p.id,n:p.n.slice(0,20)}))});if(LASTV)s('st',LASTV)};
 const sysT=h=>String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
 const SEM=[[/Expuls/,'🚫'],[/Advert/,'⚠️'],[/Confus/,'💢'],[/Quarto Secreto/,'🚪'],[/Final|Campe/,'🏆'],[/Elimina/,'❌'],[/Bate e Volta/,'🔁'],[/Big Fone/,'☎️'],[/Sincer/,'🗣️'],[/Castigo/,'👹'],[/Anjo/,'😇'],[/Líder/,'👑'],[/[Vv]ot/,'🗳️'],[/Paredão/,'🔥']];
 const sem=s=>{const x=SEM.find(a=>a[0].test(s));return x?x[1]:'🏠'};
@@ -202,19 +207,35 @@ const i=$('#rxi');
 i.oninput=()=>{const e=firstEmoji(i.value);if(e){const id=RXM;RXM=null;chRxb();chReact(id,e);chFeed()}else i.value=''};
 $('#rxc').onclick=()=>{RXM=null;chRxb()};
 i.focus()}
-const qpv=m=>String(m.t||'').trim().slice(0,60)||(m.i?'📷 Foto':'Mensagem');
+const qpv=m=>String(m.t||'').trim().slice(0,60)||(m.i?(isV(m.i)?'🎬 Vídeo':'📷 Foto'):'Mensagem');
 const okq=q=>q&&typeof q==='object'&&q.id?{id:String(q.id).slice(0,12),by:String(q.by||'?').slice(0,20),t:String(q.t||'').slice(0,60)}:undefined;
 function qh(m){const q=m.q;if(!q||typeof q!=='object')return'';const oi=FD.findIndex(f=>f.id===q.id),o=oi>=0?FD[oi]:null;
-return `<div class="qt" data-q="${esc(String(q.id))}">${o&&o.i?`<img data-qn="${oi}" alt="">`:''}<div class="qb"><b>${esc(String(q.by||'?'))}</b><span>${esc(String(q.t||''))}</span></div></div>`}
+return `<div class="qt" data-q="${esc(String(q.id))}">${o&&o.i&&!isV(o.i)?`<img data-qn="${oi}" alt="">`:''}<div class="qb"><b>${esc(String(q.by||'?'))}</b><span>${esc(String(q.t||''))}</span></div></div>`}
 function chRpb(){const b=document.getElementById('rpb');if(!b)return;
 if(!RPL){b.hidden=true;b.innerHTML='';return}
 const o=FD.find(f=>f.id===RPL.id);b.hidden=false;
-b.innerHTML=`<div class="rpt">${o&&o.i?'<img alt="">':'↩'}</div><div class="rpx"><b>Em resposta a ${esc(RPL.by)}</b><i>${esc(RPL.t)}</i></div><button id="rpc" aria-label="Cancelar resposta">✕</button>`;
-if(o&&o.i&&okp(o.i)){const im=b.querySelector('img');if(im)im.src=o.i}
+b.innerHTML=`<div class="rpt">${o&&o.i&&!isV(o.i)?'<img alt="">':'↩'}</div><div class="rpx"><b>Em resposta a ${esc(RPL.by)}</b><i>${esc(RPL.t)}</i></div><button id="rpc" aria-label="Cancelar resposta">✕</button>`;
+if(o&&o.i&&!isV(o.i)&&okp(o.i)){const im=b.querySelector('img');if(im)im.src=o.i}
 $('#rpc').onclick=()=>{RPL=null;chRpb()}}
 function chReply(id){const m=FD.find(f=>f.id===id);if(!m)return;RPL={id:m.id,by:String(m.by||'?').slice(0,20),t:qpv(m)};RPK=null;chFeed();chRpb();const c=document.getElementById('cin');if(c)c.focus()}
 function chReact(m,e){if(CHU)chRx('host',m,e);else{ROOM.presence({rx:{m,e,n:Math.random().toString(36).slice(2,8)}}).catch(()=>{});
 const f=FD.find(f=>f.id===m);if(f&&okE(e)){const k=m+'|'+e,on=!MYR[k];MYR[k]=on;f.rx=f.rx&&typeof f.rx==='object'?f.rx:{};const n=(+f.rx[e]||0)+(on?1:-1);if(n>0)f.rx[e]=n;else delete f.rx[e];chRender()}}}
+function chInfo(t){FD.push({id:Math.random().toString(36).slice(2,8),by:'',t,h:'ℹ️ Aviso',ts:Date.now(),rx:{},sys:1});FD=FD.slice(-60);chRender()}
+function vidSend(f){
+if(/^video\/(mp4|webm)$/.test(f.type)&&f.size<=2000000){const r=new FileReader();r.onload=()=>chSend('',r.result);r.readAsDataURL(f);return}
+const mt=['video/mp4','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+if(!mt)return chInfo('Seu navegador não consegue reduzir esse vídeo. Envie um vídeo MP4 de até 2 MB.');
+chInfo('Preparando o vídeo. Leva o tempo do próprio vídeo (até 8 segundos) e ele vai sem som.');
+const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(f);
+v.onerror=()=>chInfo('Não consegui abrir esse vídeo.');
+v.onloadedmetadata=()=>{const k=Math.min(1,360/Math.max(v.videoWidth,v.videoHeight)),w=Math.max(2,Math.round(v.videoWidth*k/2)*2),h=Math.max(2,Math.round(v.videoHeight*k/2)*2),c=document.createElement('canvas');c.width=w;c.height=h;
+const x=c.getContext('2d'),end=Math.min(v.duration||8,8),ch=[];let stop=0;
+const rec=new MediaRecorder(c.captureStream(20),{mimeType:mt,videoBitsPerSecond:600000});
+rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+rec.onstop=()=>{URL.revokeObjectURL(v.src);const r=new FileReader();r.onload=()=>{if(r.result.length>3000000)chInfo('O vídeo ainda ficou grande demais. Tente um mais curto.');else chSend('',r.result)};r.readAsDataURL(new Blob(ch,{type:mt}))};
+const fin=()=>{if(stop)return;stop=1;try{v.pause()}catch(e){}if(rec.state!=='inactive')rec.stop()};
+const tick=()=>{if(stop)return;x.drawImage(v,0,0,w,h);if(v.ended||v.currentTime>=end)fin();else requestAnimationFrame(tick)};
+rec.start(500);v.play().then(()=>requestAnimationFrame(tick)).catch(()=>{fin();chInfo('Não consegui abrir esse vídeo.')})}}
 function chBot(){const f=document.getElementById('chf');if(f)f.scrollTop=f.scrollHeight}
 function chLocal(m){FD.push(m);FD=FD.slice(-60);chRender();chBot()}
 function chSend(t,i){const id=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
@@ -225,19 +246,20 @@ function chRender(){const d=document.getElementById('chat');if(!d)return;
 if(!chOpen){d.innerHTML=`<button class="chb" id="cho" aria-label="Abrir chat">💬${UN?`<i>${UN}</i>`:''}</button>`;$('#cho').onclick=()=>{chOpen=1;UN=0;chRender()};return}
 if(!d.querySelector('.chp')){chShell();chRpb();chRxb()}chFeed()}
 function chShell(){const d=document.getElementById('chat');
-d.innerHTML=`<div class="chp"><div class="chh"><b>Chat da casa</b><button id="chx" aria-label="Fechar">✕</button></div><div class="chf" id="chf"></div><div class="emg" id="emg" hidden>${EMO.map(e=>`<button>${e}</button>`).join('')}</div><div class="rpb" id="rxb" hidden></div><div class="rpb" id="rpb" hidden></div><div class="chc"><input type="text" id="cin" maxlength="280" placeholder="Escreva algo..."><button id="cem">😀</button>${EXT?'<label class="chl">🖼️<input type="file" accept="image/*" id="cim" hidden></label>':''}<button id="cse">Enviar</button></div></div>`;
+d.innerHTML=`<div class="chp"><div class="chh"><b>Chat da casa</b><button id="chx" aria-label="Fechar">✕</button></div><div class="chf" id="chf"></div><div class="emg" id="emg" hidden>${EMO.map(e=>`<button>${e}</button>`).join('')}</div><div class="rpb" id="rxb" hidden></div><div class="rpb" id="rpb" hidden></div><div class="chc"><input type="text" id="cin" maxlength="280" placeholder="Escreva algo..."><button id="cem">😀</button>${EXT?'<label class="chl">🖼️<input type="file" accept="image/*,video/*" id="cim" hidden></label>':''}<button id="cse">Enviar</button></div></div>`;
 $('#chx').onclick=()=>{chOpen=0;chRender()};
 $('#cem').onclick=()=>{$('#emg').hidden=!$('#emg').hidden};
 $('#emg').onclick=e=>{if(e.target.tagName==='BUTTON')$('#cin').value+=e.target.textContent};
 const go=()=>{const t=$('#cin').value.trim();if(!t)return;$('#cin').value='';chSend(t,'')};
 $('#cse').onclick=go;$('#cin').onkeydown=e=>{if(e.key==='Enter')go()};
 if(EXT)$('#cim').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
-if(f.type==='image/gif'&&f.size<350000){const r=new FileReader();r.onload=()=>chSend('',r.result);r.readAsDataURL(f)}else resize(f,x=>chSend('',x),420,.8)}}
+if(f.type.startsWith('video/'))return vidSend(f);
+if(f.type==='image/gif'){if(f.size>2000000)return chInfo('GIF grande demais. O máximo é 2 MB.');const r=new FileReader();r.onload=()=>chSend('',r.result);r.readAsDataURL(f)}else resize(f,x=>chSend('',x),420,.8)}}
 function chFeed(){const f=document.getElementById('chf');if(!f)return;const bot=f.scrollTop+f.clientHeight>=f.scrollHeight-40,st=f.scrollTop;
 f.innerHTML=FD.map((m,n)=>{if(m.sys)return `<div class="sy">${m.h?`<b>${esc(String(m.h))}</b>`:''}<i>${esc(String(m.t||''))}</i></div>`;let t=String(m.t||''),u='';
 if(EXT){const w=t.split(' ').find(x=>x.startsWith('https://')&&['.gif','.png','.jpg','.jpeg','.webp'].some(z=>x.toLowerCase().endsWith(z)));if(w){u=w;t=t.split(w).join('').trim()}}
-return `<div class="tw"><div class="twa">${esc(String(m.by||'?')[0]).toUpperCase()}</div><div class="twb" data-id="${esc(m.id)}"><b>${esc(m.by)}</b> <span>${new Date(m.ts).toTimeString().slice(0,5)}</span>${m.pend?' <span>⏳ enviando</span>':''}${qh(m)}<p>${esc(t)}</p>${m.i?`<img data-n="${n}" alt="">`:''}${u?`<img data-u="${esc(u)}" alt="">`:''}${rxl(m).length?`<div class="rxs">${rxl(m).map(e=>`<button data-m="${esc(m.id)}" data-e="${esc(e)}">${esc(e)} ${+m.rx[e]}</button>`).join('')}</div>`:''}${RPK===m.id?`<div class="rpk">${RX.map(e=>`<button data-m="${esc(m.id)}" data-e="${e}">${e}</button>`).join('')}<button class="rpp" data-m="${esc(m.id)}" aria-label="Mais emojis">+</button><button class="rpr" data-m="${esc(m.id)}">↩ Responder</button></div>`:''}</div></div>`}).join('')||'<p class="t">Nenhuma mensagem ainda. Mande a primeira! Toque numa mensagem para reagir.</p>';
-f.querySelectorAll('img[data-n]').forEach(im=>{const s=FD[+im.dataset.n].i;if(okp(s))im.src=s});
+return `<div class="tw"><div class="twa">${esc(String(m.by||'?')[0]).toUpperCase()}</div><div class="twb" data-id="${esc(m.id)}"><b>${esc(m.by)}</b> <span>${new Date(m.ts).toTimeString().slice(0,5)}</span>${m.pend?' <span>⏳ enviando</span>':''}${qh(m)}<p>${esc(t)}</p>${m.i?(isV(m.i)?`<video data-n="${n}" controls autoplay muted loop playsinline></video>`:`<img data-n="${n}" alt="">`):''}${u?`<img data-u="${esc(u)}" alt="">`:''}${rxl(m).length?`<div class="rxs">${rxl(m).map(e=>`<button data-m="${esc(m.id)}" data-e="${esc(e)}">${esc(e)} ${+m.rx[e]}</button>`).join('')}</div>`:''}${RPK===m.id?`<div class="rpk">${RX.map(e=>`<button data-m="${esc(m.id)}" data-e="${e}">${e}</button>`).join('')}<button class="rpp" data-m="${esc(m.id)}" aria-label="Mais emojis">+</button><button class="rpr" data-m="${esc(m.id)}">↩ Responder</button></div>`:''}</div></div>`}).join('')||'<p class="t">Nenhuma mensagem ainda. Mande a primeira! Toque numa mensagem para reagir.</p>';
+f.querySelectorAll('img[data-n],video[data-n]').forEach(im=>{const s=FD[+im.dataset.n].i;if(okp(s))im.src=s});
 f.querySelectorAll('img[data-u]').forEach(im=>{im.src=im.dataset.u});
 f.querySelectorAll('.rxs button,.rpk button[data-e]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();RPK=null;chReact(b.dataset.m,b.dataset.e);chFeed()});
 f.querySelectorAll('.rpr').forEach(b=>b.onclick=ev=>{ev.stopPropagation();chReply(b.dataset.m)});
@@ -268,7 +290,7 @@ const sendR=()=>ROOM.emit('st',{k:'lobby',P:lob().map(p=>({id:p.id,n:p.n.slice(0
 const draw=()=>{app.innerHTML=`<h1 style="font-size:40px">Sala online</h1>${bad?'<div class="card"><p class="tx">Só quem criou o jogo (editor) pode ser anfitrião.</p></div>':''}<div class="card"><div class="t">Código da sala</div><div class="big" style="letter-spacing:6px">${code.toUpperCase()}</div><div class="t">Amigos na sala: ${ROOM.peers().filter(p=>!p.isMe).length}</div><hr>${lob().length?`<div class="list">${lob().map(p=>`<div class="row" style="cursor:default">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>Jogador online</i></div></div>`).join('')}</div>`:'<p class="tx">Ninguém entrou ainda. Passe o código para os amigos.</p>'}<div class="t" style="font-size:16px">Precisa de 5 participantes. Com menos de 5 amigos, ligue os bots (personagens do computador, só desta sala).</div><button class="btn sm" id="bt">Completar com bots: ${BOTS?'sim':'não'}</button><div class="t">Peça aos amigos para abrirem este link, tocarem em Entrar na sala e digitarem o código.<br>Deixe esta tela aberta e o celular desbloqueado até todos entrarem.</div></div><button class="btn o" id="b">Voltar</button><button class="btn" id="go">Começar</button>`;
 $('#bt').onclick=()=>{BOTS=BOTS?0:1;draw()};$('#b').onclick=()=>{off();ROOM.leave().catch(()=>{});title()};$('#go').onclick=()=>{const l=lob(),all=BOTS?l.concat(mkb(Math.max(0,5-l.length))):l;
 if(all.length<5){$('#go').textContent=BOTS?'Precisa de pelo menos 5 participantes':'Precisa de 5: chame mais amigos ou ligue os bots';return}
-off();PB=P;P=all;me=null;ON=1;ROOM.emit('st',{k:'lobby',P:P.map(p=>({id:p.id,n:p.n.slice(0,20)}))}).catch(()=>{});mode()}};
+off();PB=P;P=all;me=null;ON=1;ROOM.emit('st',{k:'lobby',go:1,P:P.map(p=>({id:p.id,n:p.n.slice(0,20)}))}).catch(()=>{});LASTV=null;mode()}};
 const off=ROOM.onPeers(ch=>{if(ch.joined.length)sendR();draw()});sendR();draw()}
 async function entrar(){document.body.className='';
 app.innerHTML=`<h1 style="font-size:40px">Entrar na sala</h1><div class="card"><div class="t">Digite o código da sala</div><input type="text" id="cd" maxlength="12" autocapitalize="characters" style="text-align:center;font-size:30px;letter-spacing:4px;margin:12px 0"><div class="t" id="er"></div></div><button class="btn o" id="b">Voltar</button><button class="btn" id="go">Entrar</button>`;
@@ -280,7 +302,7 @@ $('#er').textContent='Conectando...';
 try{ROOM=await L.join('ig'+c)}catch(e){const ty=e&&e.type;$('#er').textContent=ty==='peer-unavailable'?'Sala não encontrada. Confira o código e peça para o anfitrião deixar a tela da sala aberta.':'Não foi possível entrar ('+((e&&(ty||e.message))||'erro')+').';return}
 chatOn(0);sala()}}
 function sala(){
-let R=[],v=null;
+let R=[],v=null,live=0;
 const rr=()=>1+Math.floor(Math.random()*10);
 const pf={pid:Math.floor(1e9+Math.random()*1e9),n:'',j:S(JOBS),c:rr(),f:rr(),i:''};
 let mine=pf.pid;
@@ -295,14 +317,15 @@ $('#b').onclick=()=>{ROOM.presence({pk:null,pf:null,a:null}).catch(()=>{});title
 const nmo=i=>R.find(r=>r.id===i)||{n:'?'};
 const cc=(t,ids,tx,x='')=>`<div class="card"><div class="t">${esc(t)}</div><hr><div class="pics">${ids.map(i=>av({n:nmo(i).n,img:''},ids.length>3?64:100)).join('')}</div><p class="tx">${san(tx)}</p>${x}</div>`;
 const draw=()=>{
-if(v&&v.k==='card')app.innerHTML=cc(v.t,v.ids,v.tx,'<div class="t">Aguardando o anfitrião...</div>');
+if(v&&v.k==='card')app.innerHTML=cc(v.t,v.ids,v.tx,`<div class="t">${live&&!R.some(r=>r.id===mine)?'Você está assistindo':'Aguardando o anfitrião...'}</div>`);
 else if(v&&v.k==='ask'){const my=v.to===mine;app.innerHTML=cc(v.t,[v.to],v.tx,my?`<div class="grid">${v.c.map(i=>`<button class="pk" data-i="${i}">${av({n:nmo(i).n,img:''},72)}${esc(nmo(i).n)}</button>`).join('')}</div>`:'<div class="t">Aguardando a decisão...</div>');
 if(my)app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ROOM.presence({a:{q:v.q,v:+b.dataset.i}}).catch(()=>{});v={k:'card',t:v.t,ids:[v.to],tx:'Decisão enviada. Aguarde.'};draw()})}
 else if(v&&v.k==='end'){app.innerHTML=cc('Campeão!',[v.w],'<b>'+nmo(v.w).n+'</b> leva '+(+v.p)+'% dos votos!','<button class="btn" id="b">Sair</button>');$('#b').onclick=()=>{ROOM.presence({pk:null,a:null}).catch(()=>{});title()}}
+else if(live&&!R.some(r=>r.id===mine)){app.innerHTML=`<h1 style="font-size:40px">Partida em andamento</h1><div class="card"><p class="tx">A partida já começou, então você entra só para assistir. Acompanhe as cartas e converse no chat.</p></div><button class="btn o" id="b">Sair</button>`;$('#b').onclick=()=>{ROOM.presence({pk:null,pf:null,a:null}).catch(()=>{});title()}}
 else{formDraw();return;app.innerHTML=`<h1 style="font-size:40px">Sala online</h1><div class="card"><div class="t">${mine?'Você é '+esc(nmo(mine).n)+'. Aguarde o anfitrião começar.':'Escolha o seu participante'}</div><hr><div class="grid">${R.map(r=>{const tk=hum(r.id);return `<button class="pk" ${tk&&r.id!==mine?'disabled':''} data-i="${r.id}">${av({n:r.n,img:''},72)}${esc(r.n)}${tk&&r.id!==mine?'<br>(ocupado)':''}</button>`}).join('')}</div>${R.length?'':'<p class="tx">Aguardando o anfitrião criar a sala...</p>'}</div><button class="btn o" id="b">Sair</button>`;
 app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{mine=+b.dataset.i;ROOM.presence({pk:mine}).catch(()=>{});draw()});
 $('#b').onclick=()=>{ROOM.presence({pk:null,a:null}).catch(()=>{});title()}}};
-ROOM.on('st',m=>{const d=m.data;if(!d||typeof d!=='object')return;if(d.k==='lobby'&&Array.isArray(d.P))R=d.P.slice(0,40).map(r=>({id:+r.id,n:String(r.n).slice(0,24)}));else if(['card','ask','end'].includes(d.k))v=d;if(v||!$('#mn'))draw()});
+ROOM.on('st',m=>{const d=m.data;if(!d||typeof d!=='object')return;if(d.k==='lobby'&&Array.isArray(d.P)){R=d.P.slice(0,40).map(r=>({id:+r.id,n:String(r.n).slice(0,24)}));if(d.go)live=1}else if(['card','ask','end'].includes(d.k))v=d;if(v||live||!$('#mn'))draw()});
 draw()}
 function home(){G=null;ON=0;GAME=0;if(PB){P=PB;PB=null}document.body.className='';const SV=ldsv(),lb=SV?(SV.al.length<=3?'Grande Final':`${SV.wk+1}ª semana`):'';
 app.innerHTML=`<h1>Irmão Grande<br>Meu Reality</h1>${SV?`<div class="card"><div class="t">Jogo salvo: ${lb}, ${SV.al.length} na casa</div><button class="btn" id="rs">Continuar jogo salvo</button><button class="btn sm o" id="ds">Apagar</button></div>`:''}<div class="card"><div class="t">Participantes (${P.length})</div><hr><div class="list">${P.map(p=>`<div class="row" tabindex="0" data-e="${p.id}">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>${esc(p.j)}</i></div><button class="x" aria-label="Remover ${esc(p.n)}" data-d="${p.id}">×</button></div>`).join('')}</div><button class="btn sm" id="add">+ Adicionar</button><button class="btn sm" id="rnd">🎲 Sortear atributos de todos</button><label style="text-align:center">Jogar como: <select id="me"><option value="">Só assistir</option>${P.map(p=>`<option value="${p.id}" ${me===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label><div class="t">Se você escolher um participante, decide quando ele for Líder, Anjo ou votar.</div></div><button class="btn o" id="tt">‹ Início</button><button class="btn" id="st">Começar o jogo</button>`;
