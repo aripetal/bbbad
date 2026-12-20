@@ -126,7 +126,7 @@ if(typeof claude!=='undefined'){try{return await claude.use('room')}catch(e){ret
 if(typeof Peer==='undefined')return null;
 return{join:(name,isHost)=>new Promise((res,rej)=>{
 const full='irmaogrande-'+name;let pe;try{pe=new Peer(isHost?full:undefined)}catch(e){return rej(e)}
-const PR={},CN={},EV={};let hs=[],me='',conn=null,done=0;
+const PR={},CN={},EV={},LS={};let hs=[],me='',conn=null,done=0;
 const mkp=id=>({peer:id,isMe:id===me,presence:PR[id]||{},kind:'viewer',guest:false});
 const peers=()=>Object.keys(PR).map(mkp);
 const note=(j,l,u)=>hs.forEach(f=>{try{f({peers:peers(),joined:j||[],left:l||[],updated:u||[]})}catch(e){}});
@@ -138,34 +138,35 @@ on:(t,f)=>{(EV[t]=EV[t]||[]).push(f);return()=>{EV[t]=EV[t].filter(x=>x!==f)}},
 presence:p=>{merge(me,p);if(conn&&conn.open)conn.send({t:'pr',d:p});note([],[],[mkp(me)]);return Promise.resolve()},
 peers,
 onPeers:f=>{hs.push(f);Promise.resolve().then(()=>f({peers:peers(),joined:peers(),left:[],updated:[]}));return()=>{hs=hs.filter(x=>x!==f)}},
-leave:()=>{try{pe.destroy()}catch(e){}return Promise.resolve()}};
+seen:id=>LS[id]||0,leave:()=>{try{pe.destroy()}catch(e){}return Promise.resolve()}};
 const tm=setTimeout(()=>{if(!done){done=1;stop();try{pe.destroy()}catch(_){}rej(new Error('timeout'))}},15000);
 const ok=()=>{if(!done){done=1;clearTimeout(tm);res(room)}};
-let tries=0;
+let tries=0,hb=null;
 const chk=()=>{if(pe.destroyed)return;if(pe.disconnected){try{pe.reconnect()}catch(_){}}};
 const iv=setInterval(chk,4000);
-const vis=()=>{if(document.visibilityState==='visible')chk()};
+const vis=()=>{if(document.visibilityState==='visible'){chk();try{if(conn&&conn.open)conn.send({t:'hb'})}catch(e){}}};const bye=()=>{try{if(conn&&conn.open)conn.send({t:'bye'})}catch(e){}};window.addEventListener('pagehide',bye);
 document.addEventListener('visibilitychange',vis);window.addEventListener('online',chk);window.addEventListener('pageshow',chk);
-function stop(){clearInterval(iv);document.removeEventListener('visibilitychange',vis);window.removeEventListener('online',chk);window.removeEventListener('pageshow',chk)}
+function stop(){clearInterval(iv);clearInterval(hb);window.removeEventListener('pagehide',bye);document.removeEventListener('visibilitychange',vis);window.removeEventListener('online',chk);window.removeEventListener('pageshow',chk)}
 pe.on('disconnected',()=>setTimeout(chk,1000));
 pe.on('close',stop);
-const dial=()=>{conn=pe.connect(full);conn.on('open',ok);conn.on('data',m=>{if(m&&m.t==='ev')fire(m.topic,m.data)});conn.on('error',e=>{if(!done){done=1;clearTimeout(tm);stop();try{pe.destroy()}catch(_){}rej(e)}})};
+const dial=()=>{conn=pe.connect(full);conn.on('open',()=>{ok();clearInterval(hb);hb=setInterval(()=>{try{conn.send({t:'hb'})}catch(e){}},3000);try{conn.send({t:'hb'})}catch(e){}});conn.on('data',m=>{if(m&&m.t==='ev')fire(m.topic,m.data)});conn.on('error',e=>{if(!done){done=1;clearTimeout(tm);stop();try{pe.destroy()}catch(_){}rej(e)}})};
 pe.on('error',e=>{if(!done&&!isHost&&e&&e.type==='peer-unavailable'&&tries<3){tries++;setTimeout(dial,1500);return}
 if(!done){done=1;clearTimeout(tm);stop();try{pe.destroy()}catch(_){}rej(e)}});
 let opened=0;pe.on('open',id=>{me=id;if(opened)return;opened=1;PR[id]={};
 if(isHost){pe.on('connection',c=>{c.on('open',()=>{CN[c.peer]=c;PR[c.peer]={};note([mkp(c.peer)])});
-c.on('data',m=>{if(m&&m.t==='pr'&&m.d&&typeof m.d==='object'){merge(c.peer,m.d);note([],[],[mkp(c.peer)])}});
-c.on('close',()=>{const p=mkp(c.peer);delete CN[c.peer];delete PR[c.peer];note([],[p])})});ok()}
+const gone=()=>{if(!(c.peer in PR))return;const p=mkp(c.peer);delete CN[c.peer];delete PR[c.peer];delete LS[c.peer];note([],[p])};
+c.on('data',m=>{if(!m)return;LS[c.peer]=Date.now();if(m.t==='bye'){gone();try{c.close()}catch(e){}return}if(m.t==='pr'&&m.d&&typeof m.d==='object'){merge(c.peer,m.d);note([],[],[mkp(c.peer)])}});
+c.on('close',gone)});ok()}
 else{dial()}});
 })}};
 const san=s=>esc(s).split('&lt;b&gt;').join('<b>').split('&lt;/b&gt;').join('</b>').split('&lt;br&gt;').join('<br>');
 const nope=e=>{app.innerHTML='<div class="card"><p class="tx">Não consegui conectar ao modo online. Verifique a internet e tente de novo.</p><div class="t">'+esc((e&&(e.type||e.message))||'')+'</div></div><button class="btn" id="b">Voltar</button>';$('#b').onclick=title};
-let FD=[],UN=0,chOpen=0,CHU=0,CHOFF=null,CHUN=null,SEEN={},RPK=null,RPL=null,SWT=0,RXM=null,MYN='Convidado',MYR={},KN={},JA={};const EXT=typeof claude==='undefined';
+let FD=[],UN=0,chOpen=0,CHU=0,CHOFF=null,CHUN=null,SEEN={},RPK=null,RPL=null,SWT=0,RXM=null,MYN='Convidado',MYR={},KN={},JA={},AW={},CHIV=null;const EXT=typeof claude==='undefined';
 const EMO=['😀','😂','🤣','😍','😎','😭','😡','🤬','🔥','👏','🙌','👀','💀','🤡','🍿','🫣','😈','💔','❤️','👍','👎','🙏','🥳','😱'];
 const RX=['❤️','😂','🔥','😮','👏','💀'];
 const okp=s=>typeof s==='string'&&s.length<500000&&['data:image/jpeg;','data:image/gif;','data:image/png;','data:image/webp;'].some(x=>s.startsWith(x));
-function chatOff(){try{CHOFF&&CHOFF();CHUN&&CHUN()}catch(e){}CHOFF=CHUN=null;const d=document.getElementById('chat');if(d)d.remove();chOpen=0}
-function chatOn(h){chatOff();CHU=h;FD=[];UN=0;SEEN={};RPK=null;RPL=null;RXM=null;MYR={};KN={};JA={};
+function chatOff(){try{CHOFF&&CHOFF();CHUN&&CHUN()}catch(e){}CHOFF=CHUN=null;clearInterval(CHIV);CHIV=null;const d=document.getElementById('chat');if(d)d.remove();chOpen=0}
+function chatOn(h){chatOff();CHU=h;FD=[];UN=0;SEEN={};RPK=null;RPL=null;RXM=null;MYR={};KN={};JA={};AW={};if(h)CHIV=setInterval(()=>{if(!ROOM.seen)return;const t=Date.now();Object.keys(AW).forEach(id=>{if(!(id in JA))delete AW[id]});Object.keys(JA).forEach(id=>{const s=ROOM.seen(id),lost=s&&t-s>15000;if(lost&&!AW[id]){AW[id]=1;chSys('','📴 '+KN[id]+' perdeu a conexão.')}else if(!lost&&AW[id]){delete AW[id];chSys('','✅ '+KN[id]+' voltou à sala.')}})},4000);
 const d=document.createElement('div');d.id='chat';document.body.appendChild(d);chRender();
 CHUN=ROOM.on('ch',m=>{const x=m.data;if(!x||typeof x!=='object')return;
 if(x.k==='msg'&&x.m&&x.m.id&&!FD.some(f=>f.id===x.m.id)){FD.push(x.m);FD=FD.slice(-60);if(!chOpen)UN++;chRender()}
@@ -329,7 +330,7 @@ $('#dice').onclick=()=>{$('#c').value=R(1,10);$('#f').value=R(1,10);$('#cv').tex
 $('#sv').onclick=()=>{p.n=$('#n').value.trim()||'Sem nome';p.j=$('#j').value.trim();p.c=+$('#c').value;p.f=+$('#f').value;
 if(isNew)P.push(p);else P[P.findIndex(x=>x.id===p.id)]=p;save();home()}}
 
-const card=(t,ids,tx,b='Continuar')=>new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${ids.slice(0,6).map(i=>av(i,ids.length>3?64:100)).join('')}</div><p class="tx">${tx}</p></div><button class="btn" id="go">${b}</button>`;$('#go').onclick=()=>{if(ON)chSys(sem(t+' '+tx)+' '+t,tx);r()};if(ON)bc({k:'card',t,ids:ids.slice(0,6),tx})});
+const card=(t,ids,tx,b='Continuar')=>new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${ids.slice(0,6).map(i=>av(i,ids.length>3?64:100)).join('')}</div><p class="tx">${tx}</p></div><button class="btn" id="go">${b}</button>`;$('#go').onclick=r;if(ON){bc({k:'card',t,ids:ids.slice(0,6),tx});chSys(sem(t+' '+tx)+' '+t,tx)}});
 const choose=(who,c,t,tx,auto)=>ON&&who!==me&&hum(who)?rask(who,c,t,tx,auto):who!==me?Promise.resolve(auto):new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><p class="tx">${tx}</p><div class="grid">${c.map(i=>`<button class="pk" data-i="${i}">${av(i,72)}${esc(g(i).n)}</button>`).join('')}</div></div>`;app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>r(+b.dataset.i))});
 
 async function play(sv){GAME=1;
