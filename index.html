@@ -132,14 +132,14 @@ if(typeof claude!=='undefined'){try{return await claude.use('room')}catch(e){ret
 if(typeof mqtt==='undefined')return null;
 return{join:(name,isHost)=>new Promise((res,rej)=>{
 const B=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],base='irmaogrande/v1/'+name,me=Math.random().toString(36).slice(2,10);
-const PR={},EV={};let hs=[],cl=null,bi=0,done=0,hostOn=0;
+const PR={},EV={},cls=[];let hs=[],act=null,done=0;
 const mkp=id=>({peer:id,isMe:id===me,presence:PR[id]||{},kind:'viewer',guest:false});
 const peers=()=>Object.keys(PR).map(mkp);
 const note=(j,l,u)=>hs.forEach(f=>{try{f({peers:peers(),joined:j||[],left:l||[],updated:u||[]})}catch(e){}});
 const merge=(id,d)=>{const o={...(PR[id]||{}),...d};for(const k in o)if(o[k]===null)delete o[k];PR[id]=o};
 const fire=(t,d)=>(EV[t]||[]).forEach(f=>{try{f({topic:t,data:d,isMe:false})}catch(e){}});
-const pub=(t,o,r)=>{try{cl.publish(t,JSON.stringify(o),{qos:0,retain:!!r})}catch(e){}};
-const fail=e=>{if(!done){done=1;clearTimeout(tm);try{cl.end(true)}catch(x){}rej(e)}};
+const pub=(t,o,r)=>{const s=JSON.stringify(o);(isHost?cls:[act]).forEach(c=>{try{if(c&&c.connected)c.publish(t,s,{qos:0,retain:!!r})}catch(e){}})};
+const fail=e=>{if(!done){done=1;clearTimeout(tm);cls.forEach(c=>{try{c.end(true)}catch(x){}});rej(e)}};
 const ok=()=>{if(!done){done=1;clearTimeout(tm);res(room)}};
 const room={
 emit:(t,d)=>{pub(base+'/ev',{topic:t,data:d});return Promise.resolve()},
@@ -147,24 +147,23 @@ on:(t,f)=>{(EV[t]=EV[t]||[]).push(f);return()=>{EV[t]=EV[t].filter(x=>x!==f)}},
 presence:p=>{merge(me,p);if(!isHost)pub(base+'/pr/'+me,p);note([],[],[mkp(me)]);return Promise.resolve()},
 peers,
 onPeers:f=>{hs.push(f);Promise.resolve().then(()=>f({peers:peers(),joined:peers(),left:[],updated:[]}));return()=>{hs=hs.filter(x=>x!==f)}},
-leave:()=>{try{if(isHost)pub(base+'/host',{on:0},1);else pub(base+'/pr/'+me,{gone:1});cl.end()}catch(e){}return Promise.resolve()}};
-const tm=setTimeout(()=>fail({type:'tempo-esgotado'}),25000);
-const go=()=>{
-cl=mqtt.connect(B[bi],{connectTimeout:7000,reconnectPeriod:3000,will:isHost?{topic:base+'/host',payload:'{"on":0}',qos:0,retain:true}:{topic:base+'/pr/'+me,payload:'{"gone":1}',qos:0,retain:false}});
-let cn=0;
-cl.on('connect',()=>{cn=1;PR[me]=PR[me]||{};
-if(isHost){cl.subscribe(base+'/pr/+');pub(base+'/host',{on:1},1);ok()}
-else{cl.subscribe(base+'/host');cl.subscribe(base+'/ev');pub(base+'/pr/'+me,{hello:1});
-setTimeout(()=>{if(!done&&!hostOn)fail({type:'sala-nao-encontrada'})},7000)}});
-cl.on('message',(t,m)=>{let o;try{o=JSON.parse(m.toString())}catch(e){return}
+leave:()=>{try{if(isHost)pub(base+'/host',{on:0},1);else pub(base+'/pr/'+me,{gone:1});cls.forEach(c=>c.end())}catch(e){}return Promise.resolve()}};
+const tm=setTimeout(()=>fail({type:cls.some(c=>c.connected)?'sala-nao-encontrada':'sem-conexao'}),14000);
+B.forEach(u=>{
+const c=mqtt.connect(u,{connectTimeout:8000,reconnectPeriod:3000,will:isHost?{topic:base+'/host',payload:'{"on":0}',qos:0,retain:true}:{topic:base+'/pr/'+me,payload:'{"gone":1}',qos:0,retain:false}});
+cls.push(c);
+c.on('connect',()=>{PR[me]=PR[me]||{};
+if(isHost){c.subscribe(base+'/pr/+');c.publish(base+'/host','{"on":1}',{qos:0,retain:true});ok()}
+else{c.subscribe(base+'/host');c.subscribe(base+'/ev')}});
+c.on('message',(t,m)=>{let o;try{o=JSON.parse(m.toString())}catch(e){return}
 if(!o||typeof o!=='object')return;
-if(isHost&&t.startsWith(base+'/pr/')){const id=t.split('/').pop();
+if(isHost){if(!t.startsWith(base+'/pr/'))return;const id=t.split('/').pop();
 if(o.gone){const p=mkp(id);delete PR[id];note([],[p]);return}
-const nw=!PR[id];merge(id,o);note(nw?[mkp(id)]:[],[],nw?[]:[mkp(id)])}
-else if(!isHost&&t===base+'/host'){if(o.on){hostOn=1;ok()}else hostOn=0}
-else if(!isHost&&t===base+'/ev')fire(o.topic,o.data)});
-cl.on('error',()=>{if(!cn&&!done&&bi<B.length-1){bi++;try{cl.end(true)}catch(e){}go()}})};
-go()})}};
+const nw=!PR[id];merge(id,o);note(nw?[mkp(id)]:[],[],nw?[]:[mkp(id)]);return}
+if(t===base+'/host'){if(o.on&&!act&&!done){act=c;cls.forEach(x=>{if(x!==c)try{x.end()}catch(e){}});pub(base+'/pr/'+me,{hello:1});ok()}}
+else if(t===base+'/ev'&&c===act)fire(o.topic,o.data)});
+c.on('error',()=>{})});
+})}};
 const san=s=>esc(s).split('&lt;b&gt;').join('<b>').split('&lt;/b&gt;').join('</b>').split('&lt;br&gt;').join('<br>');
 const nope=e=>{app.innerHTML='<div class="card"><p class="tx">Não consegui conectar ao modo online. Verifique a internet e tente de novo.</p><div class="t">'+esc((e&&(e.type||e.message))||'')+'</div></div><button class="btn" id="b">Voltar</button>';$('#b').onclick=title};
 let FD=[],UN=0,chOpen=0,CHU=0,CHOFF=null,CHUN=null,SEEN={},RPK=null,RPL=null,SWT=0,RXM=null,MYN='Convidado',MYR={},KN={},JA={},AW={},SP={},CHIV=null;const EXT=typeof claude==='undefined';
@@ -284,7 +283,7 @@ app.innerHTML=`<div class="tl"><h1>IRMÃO<br>Grande</h1><div class="amp">&amp; M
 $('#n1').onclick=home;$('#n2').onclick=onl;$('#n3').onclick=man}
 function man(){app.innerHTML=`<h1 style="font-size:40px">Manual</h1><div class="card" style="text-align:left"><p class="tx" style="font-size:20px">1. Monte o elenco: nome, profissão, foto, Carisma e Força.<br>2. Escolha o modo: Paredão e votos simulados ou manuais, ritmo e número de participantes.<br>3. Toda semana: prova do Líder, prova do Anjo, Castigo do Monstro, indicação, Big Fone, Sincerão, votação e Paredão.<br>4. O público decide quem sai. Com 6 na casa, o Quarto Secreto traz alguém de volta.<br>5. Brigas e confusões podem render advertência e expulsão.<br>6. Com 3 finalistas, sai o campeão.<br>Online: o anfitrião toca o jogo e cada amigo controla um participante no próprio celular.</p></div><button class="btn" id="b">Voltar</button>`;$('#b').onclick=title}
 function onl(){app.innerHTML=`<h1 style="font-size:40px">Jogo online</h1><div class="card"><p class="tx" style="font-size:20px">O anfitrião (dono do jogo) toca a partida. Cada amigo abre este mesmo link, toca em Entrar na sala, digita o código e escolhe um participante. Todos precisam abrir este mesmo link.</p></div><button class="btn y" id="h">Criar sala</button><button class="btn w" id="j">Entrar na sala</button><button class="btn o" id="b">Voltar</button>`;$('#h').onclick=host;$('#j').onclick=entrar;$('#b').onclick=title}
-async function host(){document.body.className='';if(PB){P=PB;PB=null}G=null;me=null;ON=0;const L=await getroom();if(!L)return nope();
+async function host(){document.body.className='';app.innerHTML='<div class="card"><p class="tx">Criando a sala...</p></div>';if(PB){P=PB;PB=null}G=null;me=null;ON=0;const L=await getroom();if(!L)return nope();
 const code=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[R(0,30)]).join('');
 try{ROOM=await L.join('ig'+code,1)}catch(e){return nope(e)}chatOn(1);WANT=1;wake();
 let bad=0;
@@ -308,7 +307,7 @@ $('#go').onclick=async()=>{const c=$('#cd').value.trim().toLowerCase().replace(/
 if(c.length<4){$('#er').textContent='Código inválido.';return}
 const L=await getroom();if(!L)return nope();
 $('#er').textContent='Conectando...';
-try{ROOM=await L.join('ig'+c)}catch(e){const ty=e&&e.type;$('#er').textContent=ty==='peer-unavailable'?'Sala não encontrada. Confira o código e peça para o anfitrião deixar a tela da sala aberta.':'Não foi possível entrar ('+((e&&(ty||e.message))||'erro')+').';return}
+$('#er').textContent='Conectando...';try{ROOM=await L.join('ig'+c)}catch(e){const ty=e&&e.type;$('#er').textContent=ty==='peer-unavailable'?'Sala não encontrada. Confira o código e peça para o anfitrião deixar a tela da sala aberta.':'Não foi possível entrar ('+((e&&(ty||e.message))||'erro')+').';return}
 chatOn(0);sala()}}
 function sala(){
 let R=[],v=null,live=0;
