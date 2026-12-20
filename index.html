@@ -49,7 +49,8 @@ body.ty{color:#111;background-color:#f3f58f;background-image:linear-gradient(45d
 .sub{display:inline-block;background:#000;color:#fff;font-family:'Lilita One',sans-serif;font-size:clamp(14px,3.6vw,22px);padding:4px 14px;border-radius:6px;letter-spacing:.5px;text-transform:uppercase}
 .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:34px 0 14px}
 .btn.w{background:#fff}.btn.y{background:#ffe24a}.pk:disabled{opacity:.4;cursor:default}
-</style></head><body><div id="app"></div>
+</style><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),S=a=>a[R(0,a.length-1)];
@@ -77,17 +78,43 @@ const rask=(who,c,t,tx,auto)=>new Promise(res=>{const q=Math.random().toString(3
 bc({k:'ask',q,to:who,t,tx,c});let off=()=>{};
 const fin=v=>{off();clearTimeout(tm);res(c.includes(v)?v:auto)},tm=setTimeout(()=>fin(auto),90000);
 off=ROOM.onPeers(()=>{const p=ROOM.peers().find(p=>!p.isMe&&p.presence&&p.presence.pk===who&&p.presence.a&&p.presence.a.q===q);if(p)fin(p.presence.a.v)})});
-const getroom=async()=>{try{return typeof claude!=='undefined'?await claude.use('room'):null}catch(e){return null}};
+const getroom=async()=>{
+if(typeof claude!=='undefined'){try{return await claude.use('room')}catch(e){return null}}
+if(typeof Peer==='undefined')return null;
+return{join:(name,isHost)=>new Promise((res,rej)=>{
+const full='irmaogrande-'+name;let pe;try{pe=new Peer(isHost?full:undefined)}catch(e){return rej(e)}
+const PR={},CN={},EV={};let hs=[],me='',conn=null,done=0;
+const mkp=id=>({peer:id,isMe:id===me,presence:PR[id]||{},kind:'viewer',guest:false});
+const peers=()=>Object.keys(PR).map(mkp);
+const note=(j,l,u)=>hs.forEach(f=>{try{f({peers:peers(),joined:j||[],left:l||[],updated:u||[]})}catch(e){}});
+const merge=(id,d)=>{const o={...(PR[id]||{}),...d};for(const k in o)if(o[k]===null)delete o[k];PR[id]=o};
+const fire=(t,d)=>(EV[t]||[]).forEach(f=>{try{f({topic:t,data:d,isMe:false})}catch(e){}});
+const room={
+emit:(t,d)=>{Object.values(CN).forEach(c=>{try{c.send({t:'ev',topic:t,data:d})}catch(e){}});return Promise.resolve()},
+on:(t,f)=>{(EV[t]=EV[t]||[]).push(f);return()=>{EV[t]=EV[t].filter(x=>x!==f)}},
+presence:p=>{merge(me,p);if(conn&&conn.open)conn.send({t:'pr',d:p});note([],[],[mkp(me)]);return Promise.resolve()},
+peers,
+onPeers:f=>{hs.push(f);Promise.resolve().then(()=>f({peers:peers(),joined:peers(),left:[],updated:[]}));return()=>{hs=hs.filter(x=>x!==f)}},
+leave:()=>{try{pe.destroy()}catch(e){}return Promise.resolve()}};
+const tm=setTimeout(()=>{if(!done){done=1;rej(new Error('timeout'))}},12000);
+const ok=()=>{if(!done){done=1;clearTimeout(tm);res(room)}};
+pe.on('error',e=>{if(!done){done=1;clearTimeout(tm);rej(e)}});
+pe.on('open',id=>{me=id;PR[id]={};
+if(isHost){pe.on('connection',c=>{c.on('open',()=>{CN[c.peer]=c;PR[c.peer]={};note([mkp(c.peer)])});
+c.on('data',m=>{if(m&&m.t==='pr'&&m.d&&typeof m.d==='object'){merge(c.peer,m.d);note([],[],[mkp(c.peer)])}});
+c.on('close',()=>{const p=mkp(c.peer);delete CN[c.peer];delete PR[c.peer];note([],[p])})});ok()}
+else{conn=pe.connect(full);conn.on('open',ok);conn.on('data',m=>{if(m&&m.t==='ev')fire(m.topic,m.data)});conn.on('error',e=>{if(!done){done=1;rej(e)}})}});
+})}};
 const san=s=>esc(s).split('&lt;b&gt;').join('<b>').split('&lt;/b&gt;').join('</b>').split('&lt;br&gt;').join('<br>');
-const nope=e=>{app.innerHTML='<div class="card"><p class="tx">O modo online só funciona no link do jogo dentro do Claude, para quem está logado e tem acesso.</p><div class="t">'+esc((e&&(e.type||e.message))||'')+'</div></div><button class="btn" id="b">Voltar</button>';$('#b').onclick=title};
+const nope=e=>{app.innerHTML='<div class="card"><p class="tx">Não consegui conectar ao modo online. Verifique a internet e tente de novo.</p><div class="t">'+esc((e&&(e.type||e.message))||'')+'</div></div><button class="btn" id="b">Voltar</button>';$('#b').onclick=title};
 function title(){document.body.className='ty';
 app.innerHTML=`<div class="tl"><h1>IRMÃO<br>Grande</h1><div class="amp">&amp; Meu Reality</div><div class="sub">A casa é sua. Os erros também.</div></div><div class="nav"><button class="btn y" id="n1">Jogar</button><button class="btn w" id="n2">Online</button><button class="btn w" id="n3">Manual</button></div><p class="tx" style="font-size:17px">+18 · jogo de ficção · salva sozinho</p>`;
 $('#n1').onclick=home;$('#n2').onclick=onl;$('#n3').onclick=man}
 function man(){app.innerHTML=`<h1 style="font-size:40px">Manual</h1><div class="card" style="text-align:left"><p class="tx" style="font-size:20px">1. Monte o elenco: nome, profissão, foto, Carisma e Força.<br>2. Escolha o modo: Paredão e votos simulados ou manuais, ritmo e número de participantes.<br>3. Toda semana: prova do Líder, prova do Anjo, Castigo do Monstro, indicação, Big Fone, Sincerão, votação e Paredão.<br>4. O público decide quem sai. Com 6 na casa, o Quarto Secreto traz alguém de volta.<br>5. Brigas e confusões podem render advertência e expulsão.<br>6. Com 3 finalistas, sai o campeão.<br>Online: o anfitrião toca o jogo e cada amigo controla um participante no próprio celular.</p></div><button class="btn" id="b">Voltar</button>`;$('#b').onclick=title}
-function onl(){app.innerHTML=`<h1 style="font-size:40px">Jogo online</h1><div class="card"><p class="tx" style="font-size:20px">O anfitrião (dono do jogo) toca a partida. Cada amigo abre este mesmo link, toca em Entrar na sala, digita o código e escolhe um participante. Todos precisam estar logados no Claude e ter acesso ao link.</p></div><button class="btn y" id="h">Criar sala</button><button class="btn w" id="j">Entrar na sala</button><button class="btn o" id="b">Voltar</button>`;$('#h').onclick=host;$('#j').onclick=entrar;$('#b').onclick=title}
+function onl(){app.innerHTML=`<h1 style="font-size:40px">Jogo online</h1><div class="card"><p class="tx" style="font-size:20px">O anfitrião (dono do jogo) toca a partida. Cada amigo abre este mesmo link, toca em Entrar na sala, digita o código e escolhe um participante. Todos precisam abrir este mesmo link.</p></div><button class="btn y" id="h">Criar sala</button><button class="btn w" id="j">Entrar na sala</button><button class="btn o" id="b">Voltar</button>`;$('#h').onclick=host;$('#j').onclick=entrar;$('#b').onclick=title}
 async function host(){document.body.className='';const L=await getroom();if(!L)return nope();
 const code=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[R(0,30)]).join('');
-try{ROOM=await L.join('ig'+code)}catch(e){return nope(e)}
+try{ROOM=await L.join('ig'+code,1)}catch(e){return nope(e)}
 let bad=0;
 const sendR=()=>ROOM.emit('st',{k:'lobby',P:P.map(p=>({id:p.id,n:p.n.slice(0,20)}))}).catch(()=>{bad=1;draw()});
 const draw=()=>{app.innerHTML=`<h1 style="font-size:40px">Sala online</h1>${bad?'<div class="card"><p class="tx">Só quem criou o jogo (editor) pode ser anfitrião.</p></div>':''}<div class="card"><div class="t">Código da sala</div><div class="big" style="letter-spacing:6px">${code.toUpperCase()}</div><div class="t">Amigos na sala: ${ROOM.peers().filter(p=>!p.isMe).length}</div><hr><div class="list">${P.concat(GU().map(gp)).map(p=>`<div class="row" style="cursor:default">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>${hum(p.id)?'Jogador online':'Controlado pelo jogo'}</i></div></div>`).join('')}</div><div class="t">Peça aos amigos para abrirem este link, tocarem em Entrar na sala e digitarem o código.</div></div><button class="btn o" id="b">Voltar</button><button class="btn" id="go">Começar</button>`;
