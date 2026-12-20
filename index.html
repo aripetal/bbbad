@@ -86,6 +86,9 @@ body.ty{color:#111;background-color:#f3f58f;background-image:linear-gradient(45d
 .chc input[type=text]{flex:1;min-width:0;font-size:18px}
 .chc button{font:inherit;font-size:20px;cursor:pointer;background:#f0f43a;border:3px solid #000;border-radius:8px;color:#111;padding:2px 10px}
 .chl{font-size:22px;cursor:pointer}
+.sy{margin:6px 2px;padding:5px 9px;border-left:4px solid #f0a000;background:rgba(240,160,0,.15);border-radius:6px;font-size:17px;line-height:1.2;word-break:break-word}
+.sy b{display:block;font-size:13px;color:var(--soft);letter-spacing:.3px}
+.sy i{display:block;white-space:pre-line}
 .emg{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-top:2px solid #000}.emg[hidden]{display:none}.emg button{font-size:22px;background:none;border:0;cursor:pointer;color:inherit}
 
 </style><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -115,7 +118,7 @@ const gp=p=>{const f=p.presence.pf;return{id:+f.pid||0,n:String(f.n).slice(0,20)
 const bc=d=>{try{ROOM.emit('st',d).catch(()=>{})}catch(e){}};
 const hum=id=>ROOM.peers().some(p=>!p.isMe&&p.presence&&p.presence.pk===id);
 const rask=(who,c,t,tx,auto)=>new Promise(res=>{const q=Math.random().toString(36).slice(2,8);
-bc({k:'ask',q,to:who,t,tx,c});let off=()=>{};
+bc({k:'ask',q,to:who,t,tx,c});try{chSys('⏳ Aguardando',g(who).n+' está decidindo...')}catch(e){}let off=()=>{};
 const fin=v=>{off();clearTimeout(tm);res(c.includes(v)?v:auto)},tm=setTimeout(()=>fin(auto),90000);
 off=ROOM.onPeers(()=>{const p=ROOM.peers().find(p=>!p.isMe&&p.presence&&p.presence.pk===who&&p.presence.a&&p.presence.a.q===q);if(p)fin(p.presence.a.v)})});
 const getroom=async()=>{
@@ -157,12 +160,12 @@ else{dial()}});
 })}};
 const san=s=>esc(s).split('&lt;b&gt;').join('<b>').split('&lt;/b&gt;').join('</b>').split('&lt;br&gt;').join('<br>');
 const nope=e=>{app.innerHTML='<div class="card"><p class="tx">Não consegui conectar ao modo online. Verifique a internet e tente de novo.</p><div class="t">'+esc((e&&(e.type||e.message))||'')+'</div></div><button class="btn" id="b">Voltar</button>';$('#b').onclick=title};
-let FD=[],UN=0,chOpen=0,CHU=0,CHOFF=null,CHUN=null,SEEN={},RPK=null,RPL=null,SWT=0,RXM=null,MYN='Convidado',MYR={};const EXT=typeof claude==='undefined';
+let FD=[],UN=0,chOpen=0,CHU=0,CHOFF=null,CHUN=null,SEEN={},RPK=null,RPL=null,SWT=0,RXM=null,MYN='Convidado',MYR={},KN={},JA={};const EXT=typeof claude==='undefined';
 const EMO=['😀','😂','🤣','😍','😎','😭','😡','🤬','🔥','👏','🙌','👀','💀','🤡','🍿','🫣','😈','💔','❤️','👍','👎','🙏','🥳','😱'];
 const RX=['❤️','😂','🔥','😮','👏','💀'];
 const okp=s=>typeof s==='string'&&s.length<500000&&['data:image/jpeg;','data:image/gif;','data:image/png;','data:image/webp;'].some(x=>s.startsWith(x));
 function chatOff(){try{CHOFF&&CHOFF();CHUN&&CHUN()}catch(e){}CHOFF=CHUN=null;const d=document.getElementById('chat');if(d)d.remove();chOpen=0}
-function chatOn(h){chatOff();CHU=h;FD=[];UN=0;SEEN={};RPK=null;RPL=null;RXM=null;MYR={};
+function chatOn(h){chatOff();CHU=h;FD=[];UN=0;SEEN={};RPK=null;RPL=null;RXM=null;MYR={};KN={};JA={};
 const d=document.createElement('div');d.id='chat';document.body.appendChild(d);chRender();
 CHUN=ROOM.on('ch',m=>{const x=m.data;if(!x||typeof x!=='object')return;
 if(x.k==='msg'&&x.m&&x.m.id&&!FD.some(f=>f.id===x.m.id)){FD.push(x.m);FD=FD.slice(-60);if(!chOpen)UN++;chRender()}
@@ -171,9 +174,19 @@ else if(x.k==='hist'&&Array.isArray(x.L)){x.L.forEach(q=>{if(q&&q.id&&!FD.some(f
 else if(x.k==='rx'){const f=FD.find(f=>f.id===x.m);if(f&&x.r){f.rx=x.r;chRender()}}});
 if(h)CHOFF=ROOM.onPeers(c=>{c.peers.forEach(p=>{if(p.isMe)return;const r=p.presence||{},nm=(r.pf&&r.pf.n)||'Convidado';
 if(r.cm&&r.cm.id&&!SEEN[p.peer+r.cm.id]){SEEN[p.peer+r.cm.id]=1;chPost({id:String(r.cm.id).slice(0,12),by:String(nm).slice(0,20),t:String(r.cm.t||'').slice(0,280),i:okp(r.cm.i)?r.cm.i:'',ts:Date.now(),rx:{},q:okq(r.cm.q)})}
-if(r.rx&&r.rx.n&&!SEEN[p.peer+r.rx.n]){SEEN[p.peer+r.rx.n]=1;chRx(p.peer,String(r.rx.m),String(r.rx.e))}});
-if(c.joined.length&&FD.length)ROOM.emit('ch',{k:'hist',L:FD.slice(-5).map(f=>({id:f.id,by:f.by,t:String(f.t).slice(0,120),ts:f.ts,rx:f.rx||{},i:'',q:f.q}))}).catch(()=>{})})}
+if(r.rx&&r.rx.n&&!SEEN[p.peer+r.rx.n]){SEEN[p.peer+r.rx.n]=1;chRx(p.peer,String(r.rx.m),String(r.rx.e))}
+const n0=r.pf&&r.pf.n;
+if(n0){const q=String(n0).slice(0,20);if(!(p.peer in KN)){KN[p.peer]=q;setTimeout(()=>{if(KN[p.peer]&&!JA[p.peer]){JA[p.peer]=1;chSys('','👋 '+KN[p.peer]+' entrou na sala.')}},2500)}else KN[p.peer]=q}
+else if(p.peer in KN){if(JA[p.peer])chSys('','🚪 '+KN[p.peer]+' saiu da sala.');delete KN[p.peer];delete JA[p.peer]}});
+(c.left||[]).forEach(p=>{if(p.peer in KN){if(JA[p.peer])chSys('','🚪 '+KN[p.peer]+' saiu da sala.');delete KN[p.peer];delete JA[p.peer]}});
+if(c.joined.length&&FD.length)ROOM.emit('ch',{k:'hist',L:FD.slice(-5).map(f=>({id:f.id,by:f.by,t:String(f.t).slice(0,f.sys?300:120),ts:f.ts,rx:f.rx||{},i:'',q:f.q,sys:f.sys,h:f.h}))}).catch(()=>{})})}
 function chPost(m){FD.push(m);FD=FD.slice(-60);if(!chOpen)UN++;chRender();ROOM.emit('ch',{k:'msg',m}).catch(()=>{})}
+const sysT=h=>String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+const SEM=[[/Expuls/,'🚫'],[/Advert/,'⚠️'],[/Confus/,'💢'],[/Quarto Secreto/,'🚪'],[/Final|Campe/,'🏆'],[/Elimina/,'❌'],[/Bate e Volta/,'🔁'],[/Big Fone/,'☎️'],[/Sincer/,'🗣️'],[/Castigo/,'👹'],[/Anjo/,'😇'],[/Líder/,'👑'],[/[Vv]ot/,'🗳️'],[/Paredão/,'🔥']];
+const sem=s=>{const x=SEM.find(a=>a[0].test(s));return x?x[1]:'🏠'};
+function chSys(h,x){const t=sysT(x).trim().slice(0,300);if(!t||!CHU||!document.getElementById('chat'))return;
+const m={id:Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3),by:'',t,h:sysT(h).trim().slice(0,60),ts:Date.now(),rx:{},sys:1};
+FD.push(m);FD=FD.slice(-60);chRender();ROOM.emit('ch',{k:'msg',m}).catch(()=>{})}
 function chRx(w,mid,e){const f=FD.find(f=>f.id===mid);if(!f||!okE(e))return;f.rp=f.rp||{};f.rx=f.rx||{};if(!f.rx[e]&&Object.keys(f.rx).length>=12)return;const a=f.rp[e]=f.rp[e]||[],i=a.indexOf(w);i<0?a.push(w):a.splice(i,1);if(a.length)f.rx[e]=a.length;else{delete f.rx[e];delete f.rp[e]}chRender();ROOM.emit('ch',{k:'rx',m:mid,r:f.rx}).catch(()=>{})}
 const EMR=/\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])?)*/u;
 const firstEmoji=str=>{str=String(str||'');try{for(const {segment:g} of new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(str))if(EMR.test(g))return g.length<=24?g:null}catch(_){}const m=str.match(EMR);return m?m[0]:null};
@@ -220,7 +233,7 @@ $('#cse').onclick=go;$('#cin').onkeydown=e=>{if(e.key==='Enter')go()};
 if(EXT)$('#cim').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
 if(f.type==='image/gif'&&f.size<350000){const r=new FileReader();r.onload=()=>chSend('',r.result);r.readAsDataURL(f)}else resize(f,x=>chSend('',x),420,.8)}}
 function chFeed(){const f=document.getElementById('chf');if(!f)return;const bot=f.scrollTop+f.clientHeight>=f.scrollHeight-40,st=f.scrollTop;
-f.innerHTML=FD.map((m,n)=>{let t=String(m.t||''),u='';
+f.innerHTML=FD.map((m,n)=>{if(m.sys)return `<div class="sy">${m.h?`<b>${esc(String(m.h))}</b>`:''}<i>${esc(String(m.t||''))}</i></div>`;let t=String(m.t||''),u='';
 if(EXT){const w=t.split(' ').find(x=>x.startsWith('https://')&&['.gif','.png','.jpg','.jpeg','.webp'].some(z=>x.toLowerCase().endsWith(z)));if(w){u=w;t=t.split(w).join('').trim()}}
 return `<div class="tw"><div class="twa">${esc(String(m.by||'?')[0]).toUpperCase()}</div><div class="twb" data-id="${esc(m.id)}"><b>${esc(m.by)}</b> <span>${new Date(m.ts).toTimeString().slice(0,5)}</span>${m.pend?' <span>⏳ enviando</span>':''}${qh(m)}<p>${esc(t)}</p>${m.i?`<img data-n="${n}" alt="">`:''}${u?`<img data-u="${esc(u)}" alt="">`:''}${rxl(m).length?`<div class="rxs">${rxl(m).map(e=>`<button data-m="${esc(m.id)}" data-e="${esc(e)}">${esc(e)} ${+m.rx[e]}</button>`).join('')}</div>`:''}${RPK===m.id?`<div class="rpk">${RX.map(e=>`<button data-m="${esc(m.id)}" data-e="${e}">${e}</button>`).join('')}<button class="rpp" data-m="${esc(m.id)}" aria-label="Mais emojis">+</button><button class="rpr" data-m="${esc(m.id)}">↩ Responder</button></div>`:''}</div></div>`}).join('')||'<p class="t">Nenhuma mensagem ainda. Mande a primeira! Toque numa mensagem para reagir.</p>';
 f.querySelectorAll('img[data-n]').forEach(im=>{const s=FD[+im.dataset.n].i;if(okp(s))im.src=s});
@@ -316,7 +329,7 @@ $('#dice').onclick=()=>{$('#c').value=R(1,10);$('#f').value=R(1,10);$('#cv').tex
 $('#sv').onclick=()=>{p.n=$('#n').value.trim()||'Sem nome';p.j=$('#j').value.trim();p.c=+$('#c').value;p.f=+$('#f').value;
 if(isNew)P.push(p);else P[P.findIndex(x=>x.id===p.id)]=p;save();home()}}
 
-const card=(t,ids,tx,b='Continuar')=>new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${ids.slice(0,6).map(i=>av(i,ids.length>3?64:100)).join('')}</div><p class="tx">${tx}</p></div><button class="btn" id="go">${b}</button>`;$('#go').onclick=r;if(ON)bc({k:'card',t,ids:ids.slice(0,6),tx})});
+const card=(t,ids,tx,b='Continuar')=>new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${ids.slice(0,6).map(i=>av(i,ids.length>3?64:100)).join('')}</div><p class="tx">${tx}</p></div><button class="btn" id="go">${b}</button>`;$('#go').onclick=()=>{if(ON)chSys(sem(t+' '+tx)+' '+t,tx);r()};if(ON)bc({k:'card',t,ids:ids.slice(0,6),tx})});
 const choose=(who,c,t,tx,auto)=>ON&&who!==me&&hum(who)?rask(who,c,t,tx,auto):who!==me?Promise.resolve(auto):new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><p class="tx">${tx}</p><div class="grid">${c.map(i=>`<button class="pk" data-i="${i}">${av(i,72)}${esc(g(i).n)}</button>`).join('')}</div></div>`;app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>r(+b.dataset.i))});
 
 async function play(sv){GAME=1;
@@ -448,6 +461,7 @@ await card('Confusão na casa',[a,b],S(XP).replaceAll('{a}',nm(a)).replaceAll('{
 wn[a]=(wn[a]||0)+1;
 if(wn[a]>1||Math.random()<.2){al=al.filter(x=>x!==a);if(lead===a)lead=0;hist.push(`${wk}ª semana: ${esc(g(a).n)} expulso(a)`);await card('Expulsão',[a],`A produção decide: ${nm(a)} está fora do programa!${a===me?' O jogo continua sem você.':''}`)}
 else await card('Advertência',[a],`A produção dá uma advertência a ${nm(a)}. Mais uma confusão e a expulsão é certa.`)};
+if(ON&&!sv)chSys('🎬 Início','A partida começou! Na casa: '+al.map(i=>g(i).n).join(', ')+'.');
 if(!sv)await card('Dia 1',al,`Começa o reality! ${al.length} participantes entram na casa mais vigiada do Brasil.`);
 while(al.length>3){
 ck();wk++;const T=`${wk}ª semana`;await dia(T,0);
@@ -488,7 +502,7 @@ if(cfg.vm){const z=await ask(al,'Grande Final','Quem é o campeão?');const a=pc
 const o=al.map((id,i)=>({id,p:pc[i]})).sort((a,b)=>a.p-b.p);
 await card('Grande Final',al,`3º lugar: ${nm(o[0].id)} ${o[0].p}%<br>2º lugar: ${nm(o[1].id)} ${o[1].p}%<br>E o campeão é...`);
 app.innerHTML=`<h1>Campeão!</h1><div class="card"><div class="pics">${av(o[2].id,160)}</div><div class="big">${esc(g(o[2].id).n)}</div><p class="tx">Leva ${o[2].p}% dos votos e o prêmio de R$ 1,5 milhão.</p></div><div class="card"><div class="t">Histórico de eliminações</div><hr><p class="tx" style="font-size:20px">${hist.join('<br>')}<br>Finalistas: ${o.slice(0,2).map(x=>`${esc(g(x.id).n)} ${x.p}%`).join(', ')}</p></div><button class="btn" id="go">Jogar de novo</button>`;
-if(ON)bc({k:'end',w:o[2].id,p:o[2].p});
+if(ON){bc({k:'end',w:o[2].id,p:o[2].p});chSys('🏆 Campeão',g(o[2].id).n+' é o campeão e leva '+o[2].p+'% dos votos!')}
 if(!ON){try{localStorage.removeItem('igbsave')}catch(e){}}
 $('#go').onclick=home}
 const oops=ev=>{if(!GAME)return;const m=String((ev&&(ev.reason&&ev.reason.message||ev.message))||'').slice(0,160);app.innerHTML=`<div class="card"><p class="tx">Algo deu errado. Seu jogo foi salvo no começo da semana, então é só continuar de onde parou.</p><div class="t">${esc(m)}</div></div><button class="btn" id="go">Voltar ao início</button>`;$('#go').onclick=home};
