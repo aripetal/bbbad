@@ -1,393 +1,200 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Irmão Grande: Meu Reality</title>
+<meta name="claude:search" content="Simulador de reality show no estilo do Big Brother Brasil e do jogo Irmão Grande & Brasileiro. Você cadastra participantes com nome, profissão, foto e atributos, e acompanha Líder, Anjo, Big Fone, votação, Paredão, Bate e Volta e a final. Visual de cartas pretas e brancas sobre fundo azul xadrez.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Colagem de quadrados</title>
-<meta name="claude:search" content="Ferramenta para montar colagens de fotos em quadrados. A pessoa escolhe quantos quadrados quer, envia as fotos e escolhe o formato da imagem final (quadrado, retângulo, retrato, panorama, stories ou círculo), depois baixa o resultado. Também chamado de photo grid, mosaico de fotos ou criador de colagem.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand+SC&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#E7E9EE;--panel:#FFFFFF;--ink:#15171C;--muted:#5B6270;--line:#CBD0DA;--accent:#2740F5;--accent-ink:#FFFFFF;--soft:#EEF0F6;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161B;--panel:#1D2027;--ink:#EDEFF4;--muted:#9AA1AF;--line:#313642;--accent:#8796FF;--accent-ink:#0E1122;--soft:#262A33;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14161B;--panel:#1D2027;--ink:#EDEFF4;--muted:#9AA1AF;--line:#313642;--accent:#8796FF;--accent-ink:#0E1122;--soft:#262A33;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em;font-weight:700}
-.lead{margin:0 0 24px;color:var(--muted);max-width:60ch}
-.app{display:grid;grid-template-columns:minmax(300px,360px) 1fr;gap:20px;align-items:start}
-@media (max-width:820px){.app{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
-.panel section+section{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
-h2{font-size:15px;margin:0 0 10px;font-weight:700}
-.row{display:flex;gap:10px;align-items:center}
-input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
-input[type=number]{width:64px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:inherit;text-align:center}
-select{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:inherit}
-input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--soft);padding:2px}
-label.field{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;margin:10px 0 4px}
-label.field output{color:var(--muted);font-variant-numeric:tabular-nums}
-button{font:inherit;cursor:pointer;color:var(--ink)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.drop{display:block;border:1.5px dashed var(--line);border-radius:8px;padding:18px 12px;text-align:center;cursor:pointer;background:var(--soft)}
-.drop:hover,.drop.over,.drop:focus-within{border-color:var(--accent)}
-.drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.drop b{display:block}
-.drop span{color:var(--muted);font-size:14px}
-.count{font-size:14px;color:var(--muted);margin:10px 0 0;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font-size:14px}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px;max-height:180px;overflow:auto}
-.thumb{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--soft)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:1;padding:0}
-.formats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fmt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:13px}
-.fmt[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.fmt .box{width:30px;height:30px;display:grid;place-items:center}
-.fmt .shape{background:var(--muted);border-radius:2px}
-.fmt[aria-pressed=true] .shape{background:var(--accent)}
-.fmt small{color:var(--muted);font-size:12px}
-.check{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px}
-.check input{accent-color:var(--accent);width:16px;height:16px}
-.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px;align-items:center;min-height:320px}
-.canvaswrap{width:100%;display:grid;place-items:center}
-canvas{max-width:100%;max-height:72vh;width:auto;height:auto;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.btn{padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-weight:500}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
-.status{min-height:22px;color:var(--muted);font-size:14px;text-align:center;margin:0}
-canvas{touch-action:none;cursor:grab}
-.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;width:100%}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.segbtn{padding:8px 12px;border:0;background:var(--soft);font-size:14px}
-.segbtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
-.zoomrow{display:flex;gap:8px;align-items:center;font-size:14px}
-.zoomrow input[type=range]{width:140px;flex:none}
-.hint{margin:0;font-size:14px;color:var(--muted);text-align:center}
-@media (prefers-reduced-motion:no-preference){.fmt,.btn,.drop{transition:border-color .15s,background .15s}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>Colagem de quadrados</h1>
-  <p class="lead">Escolha quantos quadrados quer, envie as fotos e defina o formato. A colagem se monta sozinha.</p>
-  <div class="app">
-    <div class="panel">
-      <section>
-        <h2>Quantidade de quadrados</h2>
-        <div class="row">
-          <input type="range" id="nRange" min="1" max="60" value="9" aria-label="Quantidade de quadrados">
-          <input type="number" id="nNum" min="1" max="60" value="9" aria-label="Quantidade de quadrados">
-        </div>
-      </section>
-      <section>
-        <h2>Fotos</h2>
-        <label class="drop" id="drop">
-          <input type="file" id="file" accept="image/*" multiple>
-          <b>Escolher fotos</b>
-          <span>ou arraste os arquivos para cá</span>
-        </label>
-        <p class="count"><span id="photoCount">Nenhuma foto enviada</span><span id="photoActions"></span></p>
-        <div class="thumbs" id="thumbs"></div>
-      </section>
-      <section>
-        <h2>Formato da imagem</h2>
-        <div class="formats" id="formats"></div>
-      </section>
-      <section>
-        <h2>Ajustes</h2>
-        <label class="field" for="gap">Espaço entre quadrados <output id="gapO">16</output></label>
-        <input type="range" id="gap" min="0" max="80" value="16" style="width:100%">
-        <label class="field" for="round">Cantos arredondados <output id="roundO">0</output></label>
-        <input type="range" id="round" min="0" max="100" value="0" style="width:100%">
-        <label class="field" for="fit">Encaixe da foto</label>
-        <select id="fit"><option value="cover">Preencher o quadrado (corta as bordas)</option><option value="contain">Mostrar a foto inteira</option></select>
-        <label class="field" for="bg">Cor do fundo <input type="color" id="bg" value="#ffffff"></label>
-        <label class="check"><input type="checkbox" id="repeat" checked> Repetir fotos se faltar para os quadrados</label>
-      </section>
-    </div>
-    <div class="stage">
-      <div class="canvaswrap"><canvas id="cv" role="img" aria-label="Prévia da colagem"></canvas></div>
-      <div class="tools">
-        <div class="seg" role="group" aria-label="O que arrastar faz">
-          <button type="button" class="segbtn" id="mSwap" aria-pressed="true">Trocar de lugar</button>
-          <button type="button" class="segbtn" id="mFrame" aria-pressed="false">Mover dentro do quadrado</button>
-        </div>
-        <label class="zoomrow" for="zoom">Zoom <input type="range" id="zoom" min="100" max="400" value="100" disabled> <button class="link" id="center" type="button">Centralizar</button></label>
-      </div>
-      <p class="hint" id="hint">Arraste um quadrado sobre outro para trocar as fotos de lugar.</p>
-      <div class="actions">
-        <button class="btn" id="shuffle" type="button">Embaralhar</button>
-        <button class="btn primary" id="save" type="button">Baixar colagem</button>
-      </div>
-      <p class="status" id="status" role="status" aria-live="polite"></p>
-    </div>
-  </div>
-</div>
+:root{--bg:#7ab4e6;--bg2:#6aa5d8;--card:#f6f6f6;--ink:#111;--soft:#555;--field:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f3b57;--bg2:#1a3250;--card:#262a30;--ink:#f2f2f2;--soft:#b5b9c2;--field:#1b1e23}}
+:root[data-theme="dark"]{--bg:#1f3b57;--bg2:#1a3250;--card:#262a30;--ink:#f2f2f2;--soft:#b5b9c2;--field:#1b1e23}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Patrick Hand SC','Comic Sans MS',cursive,sans-serif;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(45deg,var(--bg2) 25%,transparent 25%,transparent 75%,var(--bg2) 75%),linear-gradient(45deg,var(--bg2) 25%,transparent 25%,transparent 75%,var(--bg2) 75%);background-size:64px 64px;background-position:0 0,32px 32px}
+#app{max-width:680px;margin:0 auto;padding:18px 14px 40px;text-align:center}
+h1{font-family:'Lilita One','Impact',sans-serif;font-weight:400;color:#fff;font-size:clamp(34px,9vw,58px);line-height:1;margin:10px 0 18px;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000}
+.card{background:var(--card);border:4px solid #000;border-radius:6px;padding:16px;margin:0 auto 20px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.t{font-size:22px;color:var(--soft)}
+hr{border:0;border-top:1px solid var(--soft);opacity:.4;margin:10px 0 14px}
+.tx{font-size:clamp(20px,5vw,26px);line-height:1.3;margin:14px 6px 4px}
+.pics{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.av{border:4px solid #000;border-radius:4px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:700;text-shadow:2px 2px 0 #000;flex:none;outline:2px solid var(--soft);outline-offset:1px}
+.btn{font:inherit;font-size:26px;background:#f0f43a;color:#111;border:4px solid #000;border-radius:10px;padding:8px 34px;cursor:pointer;box-shadow:0 4px 0 #000;margin:6px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.btn.sm{font-size:20px;padding:5px 16px}.btn.o{background:#ff9a6b}
+.btn:focus-visible,.pk:focus-visible,.row:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.list{max-height:46vh;overflow-y:auto;text-align:left;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;border:3px solid #000;border-radius:8px;padding:6px 10px;margin:8px 4px;cursor:pointer;background:var(--field)}
+.row .av{width:52px;height:52px;font-size:26px}
+.row div:nth-child(2){flex:1;font-size:21px;line-height:1.1}.row i{color:var(--soft);font-style:normal;font-size:17px}
+.x{font:inherit;font-size:28px;background:none;border:0;color:var(--ink);cursor:pointer;padding:0 8px}
+label{display:block;text-align:left;font-size:20px;margin:8px 0}
+input[type=text],select{font:inherit;font-size:20px;width:100%;border:3px solid #000;border-radius:6px;padding:6px 8px;background:var(--field);color:var(--ink)}
+input[type=range]{width:100%;accent-color:#f0a000}
+select{width:auto}
+.ed{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;justify-content:center}.fs{flex:1;min-width:220px}
+.grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.pk{font:inherit;font-size:18px;background:var(--field);color:var(--ink);border:3px solid #000;border-radius:8px;padding:6px;cursor:pointer;width:104px}
+.pk .av{margin:0 auto 4px}.pk:hover{background:#f0f43a;color:#111}
+.big{font-family:'Lilita One',sans-serif;font-size:34px;margin:8px 0}
+.orow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0 16px}
+.opt{font:inherit;font-size:22px;color:var(--ink);background:var(--field);border:3px solid #000;border-radius:8px;padding:6px 16px;cursor:pointer;opacity:.7}
+.opt.on{background:#f0f43a;color:#111;opacity:1;box-shadow:0 3px 0 #000}
+.opt:focus-visible{outline:4px solid #fff;outline-offset:2px}
+</style></head><body><div id="app"></div>
 <script>
-const $=s=>document.querySelector(s);
-const FORMATS=[
- {n:'Quadrado',r:[1,1]},{n:'Retângulo',r:[4,3]},{n:'Retrato',r:[3,4]},
- {n:'Panorama',r:[16,9]},{n:'Stories',r:[9,16]},{n:'Círculo',r:[1,1],circle:true}];
-const S={n:9,fmt:0,gap:16,round:0,bg:'#ffffff',fit:'cover',repeat:true,photos:[],map:[],adj:[],sel:-1,mode:'swap'};
-const LONG=2400, MAXPHOTOS=120;
-const cv=$('#cv');
-let dl=null;
-try{ if(window.claude&&claude.use){ claude.use('downloads').then(d=>{dl=d}).catch(()=>{}); } }catch(e){}
+const $=s=>document.querySelector(s),app=$('#app');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),S=a=>a[R(0,a.length-1)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wp=(ids,f)=>{let t=ids.reduce((s,i)=>s+f(i),0),r=Math.random()*t;for(const i of ids){r-=f(i);if(r<=0)return i}return ids[0]};
+const pcts=w=>{const s=w.reduce((a,b)=>a+b,0),r=w.map(x=>Math.round(100*x/s));r[r.length-1]+=100-r.reduce((a,b)=>a+b,0);return r};
+let P=[],me=null;
+try{P=JSON.parse(localStorage.getItem('igb')||'[]')}catch(e){}
+if(!P.length)P=[['Marlene','Dona de casa'],['Tadeu','Personal trainer'],['Bianca','Influencer'],['Seu Zé','Taxista'],['Rafael','Dentista'],['Camila','Atriz'],['Gustavo','Piloto de drone'],['Lúcia','Professora']].map((x,i)=>({id:i+1,n:x[0],j:x[1],img:'',c:R(3,9),f:R(3,9)}));
+const save=()=>{try{localStorage.setItem('igb',JSON.stringify(P))}catch(e){}};
+const ldsv=()=>{try{return JSON.parse(localStorage.getItem('igbsave'))}catch(e){return null}};
+let G=null;const g=id=>(G||P).find(p=>p.id===id),nm=id=>`<b>${esc(g(id).n)}</b>`;
+function av(id,s=96){const p=typeof id==='object'?id:g(id),h=[...p.n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
+return `<div class="av" style="width:${s}px;height:${s}px;${p.img?`background-image:url(${p.img})`:`background:hsl(${h} 55% 45%)`}">${p.img?'':esc((p.n[0]||'?').toUpperCase())}</div>`}
+function resize(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,128,128);cb(c.toDataURL('image/jpeg',.8))};i.src=r.result};r.readAsDataURL(f)}
 
-function say(t){ $('#status').textContent=t||''; }
+function home(){G=null;const SV=ldsv(),lb=SV?(SV.al.length<=3?'Grande Final':`${SV.wk+1}ª semana`):'';
+app.innerHTML=`<h1>Irmão Grande<br>Meu Reality</h1>${SV?`<div class="card"><div class="t">Jogo salvo: ${lb}, ${SV.al.length} na casa</div><button class="btn" id="rs">Continuar jogo salvo</button><button class="btn sm o" id="ds">Apagar</button></div>`:''}<div class="card"><div class="t">Participantes (${P.length})</div><hr><div class="list">${P.map(p=>`<div class="row" tabindex="0" data-e="${p.id}">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>${esc(p.j)}</i></div><button class="x" aria-label="Remover ${esc(p.n)}" data-d="${p.id}">×</button></div>`).join('')}</div><button class="btn sm" id="add">+ Adicionar</button><button class="btn sm" id="rnd">🎲 Sortear atributos de todos</button><label style="text-align:center">Jogar como: <select id="me"><option value="">Só assistir</option>${P.map(p=>`<option value="${p.id}" ${me===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label><div class="t">Se você escolher um participante, decide quando ele for Líder, Anjo ou votar.</div></div><button class="btn" id="st">Começar o jogo</button>`;
+app.querySelectorAll('.row').forEach(r=>{r.onclick=()=>edit(g(+r.dataset.e));r.onkeydown=e=>{if(e.key==='Enter')r.click()}});
+app.querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.stopPropagation();P=P.filter(p=>p.id!==+b.dataset.d);if(me===+b.dataset.d)me=null;save();home()});
+$('#add').onclick=()=>edit();$('#rnd').onclick=()=>{P.forEach(p=>{p.c=R(1,10);p.f=R(1,10)});save();$('#rnd').textContent='Atributos sorteados!'};$('#me').onchange=e=>me=+e.target.value||null;
+if(SV){$('#rs').onclick=()=>play(SV);$('#ds').onclick=()=>{try{localStorage.removeItem('igbsave')}catch(e){}home()}}
+$('#st').onclick=()=>{if(P.length<5){alert&&0;$('#st').textContent='Precisa de pelo menos 5 participantes';return}mode()}}
 
-/* formato */
-const fmtWrap=$('#formats');
-FORMATS.forEach((f,i)=>{
-  const b=document.createElement('button');
-  b.type='button'; b.className='fmt'; b.setAttribute('aria-pressed',i===0);
-  const [a,c]=f.r, m=Math.max(a,c), w=Math.round(26*a/m), h=Math.round(26*c/m);
-  b.innerHTML='<span class="box"><span class="shape" style="width:'+w+'px;height:'+h+'px;'+(f.circle?'border-radius:50%':'')+'"></span></span><span>'+f.n+'</span><small>'+(f.circle?'redondo':a+':'+c)+'</small>';
-  b.onclick=()=>{S.fmt=i;[...fmtWrap.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));draw()};
-  fmtWrap.appendChild(b);
-});
+let cfg={pm:0,vm:0,n:12};
+const ask=(c,t,tx)=>choose(me,c,t,tx);
+function mode(){
+const o=(k,v,t)=>`<button class="opt ${cfg[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`;
+app.innerHTML=`<h1>Modo de jogo</h1><div class="card"><div class="orow">${o('pm',0,'Paredão simulado')}${o('pm',1,'Paredão manual')}</div><div class="orow">${o('vm',0,'Votos simulados')}${o('vm',1,'Votos manuais')}</div><div class="t">Número de participantes</div><hr><div class="orow">${[6,12,24,0].map(n=>o('n',n,n||'Todos')).join('')}</div><div class="t">Dica: nas opções manuais, você (ou seus amigos) decide quem vai ao Paredão e quem sai. Você tem ${P.length} participantes cadastrados; se faltar gente, todos jogam.</div></div><button class="btn o" id="bk">Voltar</button><button class="btn" id="go">Continuar</button>`;
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cfg[b.dataset.k]=+b.dataset.v;mode()});
+$('#bk').onclick=home;$('#go').onclick=()=>play()}
+function edit(p0){const isNew=!p0,p=p0?{...p0}:{id:Date.now(),n:'',j:'',img:'',c:R(1,10),f:R(1,10)};
+app.innerHTML=`<h1>Edite o participante</h1><div class="card"><div class="ed"><div id="pv">${av(p,120)}</div><div class="fs"><label>Nome<input type="text" id="n" value="${esc(p.n)}" maxlength="24"></label><label>Profissão<input type="text" id="j" value="${esc(p.j)}" maxlength="28"></label><label>Carisma: <span id="cv">${p.c}</span><input type="range" min="1" max="10" id="c" value="${p.c}"></label><label>Força nas provas: <span id="fv">${p.f}</span><input type="range" min="1" max="10" id="f" value="${p.f}"></label><button class="btn sm" id="dice">🎲 Sortear Carisma e Força</button></div></div><label class="btn sm" style="display:inline-block">Escolher foto<input type="file" accept="image/*" id="im" hidden></label><button class="btn sm o" id="rm">Remover foto</button></div><button class="btn o" id="cn">Cancelar</button><button class="btn" id="sv">Salvar e sair</button>`;
+const pv=()=>$('#pv').innerHTML=av({...p,n:$('#n').value||'?'},120);
+$('#n').oninput=pv;$('#c').oninput=e=>$('#cv').textContent=e.target.value;$('#f').oninput=e=>$('#fv').textContent=e.target.value;
+$('#im').onchange=e=>{const f=e.target.files[0];if(f)resize(f,d=>{p.img=d;pv()})};
+$('#rm').onclick=()=>{p.img='';pv()};$('#cn').onclick=home;
+$('#dice').onclick=()=>{$('#c').value=R(1,10);$('#f').value=R(1,10);$('#cv').textContent=$('#c').value;$('#fv').textContent=$('#f').value};
+$('#sv').onclick=()=>{p.n=$('#n').value.trim()||'Sem nome';p.j=$('#j').value.trim();p.c=+$('#c').value;p.f=+$('#f').value;
+if(isNew)P.push(p);else P[P.findIndex(x=>x.id===p.id)]=p;save();home()}}
 
-/* quantidade */
-function setN(v){ v=Math.max(1,Math.min(60,parseInt(v)||1)); S.n=v; $('#nRange').value=v; $('#nNum').value=v; updateCount(); draw(); }
-$('#nRange').oninput=e=>setN(e.target.value);
-$('#nNum').onchange=e=>setN(e.target.value);
+const card=(t,ids,tx,b='Continuar')=>new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${ids.slice(0,6).map(i=>av(i,ids.length>3?64:100)).join('')}</div><p class="tx">${tx}</p></div><button class="btn" id="go">${b}</button>`;$('#go').onclick=r});
+const choose=(who,c,t,tx,auto)=>who!==me?Promise.resolve(auto):new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><p class="tx">${tx}</p><div class="grid">${c.map(i=>`<button class="pk" data-i="${i}">${av(i,72)}${esc(g(i).n)}</button>`).join('')}</div></div>`;app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>r(+b.dataset.i))});
 
-/* ajustes */
-$('#gap').oninput=e=>{S.gap=+e.target.value;$('#gapO').textContent=S.gap;draw()};
-$('#round').oninput=e=>{S.round=+e.target.value;$('#roundO').textContent=S.round+'%';draw()};
-$('#fit').onchange=e=>{S.fit=e.target.value;setMode(S.mode);syncZoom();draw()};
-$('#bg').oninput=e=>{S.bg=e.target.value;draw()};
-$('#repeat').onchange=e=>{S.repeat=e.target.checked;draw()};
-
-/* fotos */
-function loadImg(file){
-  return new Promise(res=>{
-    const url=URL.createObjectURL(file), img=new Image();
-    img.onload=()=>res({img,url,name:file.name});
-    img.onerror=()=>{URL.revokeObjectURL(url);res(null)};
-    img.src=url;
-  });
-}
-async function addFiles(list){
-  const files=[...list].filter(f=>f.type.startsWith('image/')).slice(0,MAXPHOTOS-S.photos.length);
-  if(!files.length){say('Escolha arquivos de imagem (JPG, PNG, WebP).');return}
-  say('Carregando fotos…');
-  const got=(await Promise.all(files.map(loadImg))).filter(Boolean);
-  S.photos.push(...got);
-  say(got.length<files.length?'Algumas fotos não puderam ser abertas.':'');
-  renderThumbs(); updateCount(); draw();
-}
-$('#file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
-const drop=$('#drop');
-['dragover','dragenter'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
-['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
-
-function renderThumbs(){
-  const box=$('#thumbs'); box.textContent='';
-  S.photos.forEach((p,i)=>{
-    const d=document.createElement('div'); d.className='thumb';
-    const im=document.createElement('img'); im.src=p.url; im.alt='';
-    const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.setAttribute('aria-label','Remover foto '+(i+1));
-    x.onclick=()=>{URL.revokeObjectURL(p.url);S.photos.splice(i,1);S.map=[];S.adj=[];S.sel=-1;syncZoom();renderThumbs();updateCount();draw()};
-    d.append(im,x); box.appendChild(d);
-  });
-}
-function updateCount(){
-  const p=S.photos.length, n=S.n, c=$('#photoCount'), a=$('#photoActions'); a.textContent='';
-  if(!p){c.textContent='Nenhuma foto enviada';return}
-  c.textContent=p+(p===1?' foto':' fotos')+' para '+n+(n===1?' quadrado':' quadrados');
-  if(p>n&&p<=60){
-    const b=document.createElement('button'); b.type='button'; b.className='link'; b.textContent='Usar todas as '+p;
-    b.onclick=()=>setN(p); a.appendChild(b);
-  } else if(p>n){ c.textContent+=' (as primeiras '+n+' entram)'; }
-  if(p){
-    const k=document.createElement('button'); k.type='button'; k.className='link'; k.textContent=' Limpar';
-    k.onclick=()=>{S.photos.forEach(x=>URL.revokeObjectURL(x.url));S.photos=[];S.map=[];S.adj=[];S.sel=-1;syncZoom();renderThumbs();updateCount();draw()};
-    a.appendChild(k);
-  }
-}
-$('#shuffle').onclick=()=>{
-  const a=S.photos; if(a.length<2){say('Envie ao menos 2 fotos para embaralhar.');return}
-  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-  say(''); S.map=[];S.adj=[];S.sel=-1; syncZoom(); renderThumbs(); draw();
-};
-
-/* grade */
-function cells(n,W,H,g){
-  const iw=W-2*g, ih=H-2*g; let best=null;
-  for(let c=1;c<=n;c++){
-    const r=Math.ceil(n/c), cw=(iw-(c-1)*g)/c, ch=(ih-(r-1)*g)/r;
-    if(cw<=4||ch<=4) continue;
-    const s=Math.abs(Math.log(cw/ch));
-    if(!best||s<best.s) best={c,r,s};
-  }
-  if(!best){const c=Math.ceil(Math.sqrt(n));best={c,r:Math.ceil(n/c)}}
-  const {c,r}=best, ch=(ih-(r-1)*g)/r, out=[];
-  for(let ri=0;ri<r;ri++){
-    const k=ri<r-1?c:n-(r-1)*c, cw=(iw-(k-1)*g)/k;
-    for(let j=0;j<k;j++) out.push({x:g+j*(cw+g),y:g+ri*(ch+g),w:cw,h:ch});
-  }
-  return out;
-}
-function idxOf(i){
-  const m=S.map[i]; if(m!==undefined) return m;
-  const n=S.photos.length;
-  if(i<n) return i;
-  return (S.repeat&&n)?i%n:-1;
-}
-function photoFor(i){ const k=idxOf(i); return k>=0?(S.photos[k]||null):null; }
-function geom(c,p,i,over){
-  const a=over||S.adj[i]||{x:0,y:0,z:1}, iw=p.img.naturalWidth, ih=p.img.naturalHeight;
-  const sc=Math.max(c.w/iw,c.h/ih)*a.z, sw=c.w/sc, sh=c.h/sc, fx=iw-sw, fy=ih-sh;
-  return {sc,sw,sh,fx,fy,sx:fx/2+a.x*fx/2,sy:fy/2+a.y*fy/2};
-}
-function dims(L){const r=FORMATS[S.fmt].r[0]/FORMATS[S.fmt].r[1];return r>=1?[L,Math.round(L/r)]:[Math.round(L*r),L]}
-/* tamanho em que nenhuma foto é reduzida (limitado ao que o navegador aguenta) */
-function nativeLong(){
-  const [W,H]=dims(LONG); let k=1;
-  cells(S.n,W,H,S.gap).forEach((c,i)=>{
-    const p=photoFor(i); if(!p) return;
-    const iw=p.img.naturalWidth, ih=p.img.naturalHeight;
-    const za=(S.adj[i]||{z:1}).z;
-    const sc=S.fit==='cover'?Math.max(c.w/iw,c.h/ih)*za:Math.min(c.w/iw,c.h/ih);
-    k=Math.max(k,1/sc);
-  });
-  let L=LONG*k; L=Math.min(L,16000);
-  const [w,h]=dims(L); if(w*h>170e6) L*=Math.sqrt(170e6/(w*h));
-  return Math.round(L);
-}
-function paint(canvas,preview,Lout){
-  const f=FORMATS[S.fmt];
-  const [W,H]=dims(Lout||LONG);
-  const gk=Math.max(W,H)/LONG;
-  canvas.width=W; canvas.height=H;
-  const ctx=canvas.getContext('2d');
-  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-  ctx.clearRect(0,0,W,H);
-  ctx.save();
-  if(f.circle){ctx.beginPath();ctx.arc(W/2,H/2,W/2,0,Math.PI*2);ctx.clip()}
-  ctx.fillStyle=S.bg; ctx.fillRect(0,0,W,H);
-  const cl=cells(S.n,W,H,S.gap*gk); if(preview) lastCells=cl;
-  cl.forEach((c,i)=>{
-    const rad=Math.min(c.w,c.h)/2*S.round/100, p=photoFor(i);
-    ctx.save();
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(c.x,c.y,c.w,c.h,rad); else ctx.rect(c.x,c.y,c.w,c.h);
-    ctx.clip();
-    if(p){
-      const iw=p.img.naturalWidth, ih=p.img.naturalHeight;
-      if(S.fit==='cover'){
-        const g=geom(c,p,i);
-        ctx.drawImage(p.img,g.sx,g.sy,g.sw,g.sh,c.x,c.y,c.w,c.h);
-      } else {
-        ctx.fillStyle='rgba(128,128,128,.15)'; ctx.fillRect(c.x,c.y,c.w,c.h);
-        const sc=Math.min(c.w/iw,c.h/ih), dw=iw*sc, dh=ih*sc;
-        ctx.drawImage(p.img,c.x+(c.w-dw)/2,c.y+(c.h-dh)/2,dw,dh);
-      }
-    } else if(preview){
-      ctx.fillStyle='rgba(128,128,128,.2)'; ctx.fillRect(c.x,c.y,c.w,c.h);
-      ctx.fillStyle='rgba(110,116,130,.9)';
-      ctx.font='600 '+Math.max(18,Math.min(c.w,c.h)/4)+'px "Schibsted Grotesk",system-ui,sans-serif';
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(String(i+1),c.x+c.w/2,c.y+c.h/2);
-    }
-    ctx.restore();
-  });
-  if(preview){
-    const mark=(c,dash)=>{ctx.lineWidth=10;ctx.strokeStyle='#2740F5';ctx.setLineDash(dash?[30,20]:[]);ctx.strokeRect(c.x+5,c.y+5,c.w-10,c.h-10);ctx.setLineDash([])};
-    if(S.sel>=0&&cl[S.sel]) mark(cl[S.sel],false);
-    if(drag&&S.mode==='swap'&&drag.moved&&drag.target>=0&&drag.target!==drag.i&&cl[drag.target]) mark(cl[drag.target],true);
-  }
-  ctx.restore();
-}
-let lastCells=[],drag=null;
-let raf=0;
-function draw(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>paint(cv,true)); }
-
-/* mover imagens */
-function setMode(m){
-  S.mode=m;
-  $('#mSwap').setAttribute('aria-pressed',m==='swap');
-  $('#mFrame').setAttribute('aria-pressed',m==='frame');
-  $('#hint').textContent=m==='swap'
-    ?'Arraste um quadrado sobre outro para trocar as fotos de lugar.'
-    :(S.fit==='cover'?'Arraste a foto dentro do quadrado para escolher o que aparece. Use o zoom para aproximar.':'Com "Mostrar a foto inteira" não há o que mover. Troque o encaixe para "Preencher o quadrado".');
-  cv.style.cursor=m==='swap'?'grab':'move';
-}
-function syncZoom(){
-  const z=$('#zoom'), ok=S.sel>=0&&!!photoFor(S.sel)&&S.fit==='cover';
-  z.disabled=!ok; z.value=ok?Math.round((S.adj[S.sel]||{z:1}).z*100):100;
-}
-function cellAt(e){
-  const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*cv.width/r.width, y=(e.clientY-r.top)*cv.height/r.height;
-  return {i:lastCells.findIndex(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h),x,y};
-}
-function swapSlots(i,j){
-  const a=idxOf(i), b=idxOf(j);
-  S.map[i]=b; S.map[j]=a;
-  const t=S.adj[i]; S.adj[i]=S.adj[j]; S.adj[j]=t;
-  S.sel=j;
-}
-$('#mSwap').onclick=()=>setMode('swap');
-$('#mFrame').onclick=()=>setMode('frame');
-cv.addEventListener('pointerdown',e=>{
-  const h=cellAt(e); if(h.i<0) return;
-  S.sel=h.i; syncZoom();
-  drag={i:h.i,x:h.x,y:h.y,a:{...(S.adj[h.i]||{x:0,y:0,z:1})},target:-1,moved:false};
-  cv.setPointerCapture(e.pointerId); draw();
-});
-cv.addEventListener('pointermove',e=>{
-  if(!drag) return;
-  const h=cellAt(e), dx=h.x-drag.x, dy=h.y-drag.y;
-  if(Math.abs(dx)+Math.abs(dy)>6) drag.moved=true;
-  if(S.mode==='swap'){ drag.target=h.i; }
-  else{
-    const p=photoFor(drag.i), c=lastCells[drag.i];
-    if(p&&c&&S.fit==='cover'){
-      const g=geom(c,p,drag.i,drag.a);
-      const nx=g.fx>0?drag.a.x-dx/g.sc/(g.fx/2):0, ny=g.fy>0?drag.a.y-dy/g.sc/(g.fy/2):0;
-      S.adj[drag.i]={x:Math.max(-1,Math.min(1,nx)),y:Math.max(-1,Math.min(1,ny)),z:drag.a.z};
-    }
-  }
-  draw();
-});
-const endDrag=()=>{
-  if(!drag) return;
-  if(S.mode==='swap'&&drag.moved&&drag.target>=0&&drag.target!==drag.i) swapSlots(drag.i,drag.target);
-  drag=null; syncZoom(); draw();
-};
-cv.addEventListener('pointerup',endDrag);
-cv.addEventListener('pointercancel',endDrag);
-$('#zoom').oninput=e=>{
-  if(S.sel<0) return;
-  const a=S.adj[S.sel]||{x:0,y:0,z:1};
-  S.adj[S.sel]={x:a.x,y:a.y,z:e.target.value/100}; draw();
-};
-$('#center').onclick=()=>{ if(S.sel>=0){ delete S.adj[S.sel]; syncZoom(); draw(); } };
-
-/* baixar */
-$('#save').onclick=()=>{
-  if(!S.photos.length){say('Envie as fotos primeiro.');return}
-  say('Gerando a colagem em alta qualidade…');
-  const t=document.createElement('canvas'); const first=nativeLong(); let L=first;
-  const make=()=>{ paint(t,false,L); t.toBlob(async blob=>{
-    if(!blob&&L>1500){L=Math.round(L*0.75);make();return}
-    if(!blob){say('Não consegui gerar a imagem. Tente com menos fotos.');return}
-    const note=L<first?' O tamanho máximo que este aparelho aguenta foi usado.':'';
-    if(!dl){say('Aqui o download direto não está disponível. Clique com o botão direito na colagem e escolha salvar imagem.');return}
-    try{ await dl.save({filename:'colagem.png',data:blob}); say('Colagem salva em '+t.width+'×'+t.height+' px.'+note); }
-    catch(e){ if(!e||e.code!=='declined') say('Não consegui salvar. Tente de novo.'); }
-  },'image/png'); };
-  make();
-};
-
-updateCount(); draw();
-</script>
-</body>
-</html>
+async function play(sv){
+let al=P.map(p=>p.id);
+if(cfg.n&&al.length>cfg.n){const rest=al.filter(x=>x!==me).sort(()=>Math.random()-.5);al=(me?[me]:[]).concat(rest).slice(0,cfg.n)}
+let wk=0,lead=0;const A={};
+al.forEach(a=>al.forEach(b=>A[a+'_'+b]=R(-3,3)));
+if(sv){G=sv.P;al=sv.al;wk=sv.wk;lead=sv.lead;Object.assign(A,sv.A);me=sv.me;cfg=sv.cfg}
+const af=(a,b)=>A[a+'_'+b]+Math.random()*2,best=(a,c)=>c.reduce((m,x)=>af(a,x)>af(a,m)?x:m),worst=(a,c)=>c.reduce((m,x)=>af(a,x)<af(a,m)?x:m);
+const EV=[
+[2,'{a} e {b} discutem feio na cozinha por causa da louça.',-4],
+[2,'{a} e {b} viram melhores amigos depois de uma conversa na varanda.',4],
+[2,'{a} e {b} fazem uma aliança e prometem votar juntos até o fim.',5],
+[2,'{a} e {b} brigam na festa por causa de um comentário no confessionário.',-5],
+[2,'{a} acusa {b} de comer o último pedaço de bolo da despensa.',-3],
+[2,'{a} e {b} ficam acordados até as 4h da manhã falando da vida.',3],
+[2,'{a} conta um segredo para {b}, que jura guardar.',3],
+[2,'{a} descobre que {b} fez fofoca pelas costas e fecha a cara.',-4],
+[2,'{a} e {b} dançam juntos na festa e a casa inteira comenta.',3],
+[2,'{a} pede desculpas a {b} depois de uma briga, e a paz volta ao quarto.',3],
+[2,'{a} corta o cabelo de {b} e o resultado divide a casa.',1],
+[2,'{a} e {b} disputam quem toma banho primeiro e a fila vira confusão.',-2],
+[2,'{a} ensina {b} a cozinhar e os dois se divertem no fogão.',3],
+[2,'{a} e {b} trocam olhares durante o jantar e a casa já aposta num casal.',3],
+[2,'{a} empresta a roupa preferida para {b} e a amizade fica mais forte.',2],
+[2,'{a} diz que {b} ronca demais e os dois quase não se falam no café.',-3],
+[2,'{a} e {b} jogam truco contra a casa e vencem juntos.',3],
+[2,'{a} reclama alto que {b} nunca ajuda na limpeza.',-3],
+[2,'{a} defende {b} numa discussão e ganha um novo aliado.',4],
+[2,'{a} e {b} fazem uma dancinha na piscina e rendem a noite toda.',2],
+[2,'{a} acha que {b} está se fazendo de vítima e solta uma indireta no almoço.',-3],
+[2,'{a} e {b} choram abraçados depois de falar de saudade de casa.',4],
+[2,'{a} aposta com {b} quem aguenta mais tempo sem falar. {b} perde em dois minutos.',1],
+[2,'{a} tira {b} para dançar no meio da sala e ninguém entende nada.',2],
+[2,'{a} joga uma indireta sobre {b} e o clima pesa na casa.',-3],
+[2,'{a} e {b} fazem as pazes depois de uma semana sem se falar.',4],
+[2,'{a} diz que vai votar em {b} e o assunto vira briga na sala.',-5],
+[2,'{a} troca de cama com {b} e a troca causa o maior bafafá no quarto.',-1],
+[1,'{a} acorda cedo, faz café para todo mundo e ninguém agradece.',0],
+[1,'{a} passa o dia treinando para a próxima prova e jura que vai ganhar.',0],
+[1,'{a} fica 40 minutos no confessionário falando sem parar.',0],
+[1,'{a} tenta consertar o chuveiro e deixa a casa sem água quente.',0],
+[1,'{a} inventa uma receita nova e metade da casa se arrepende.',0],
+[1,'{a} dorme no sofá e perde o almoço inteiro.',0],
+[1,'{a} descobre que o pão acabou e faz um discurso sobre responsabilidade.',0],
+[1,'{a} começa a cantar no banho e acorda a casa toda.',0],
+[1,'{a} lê a mão de todo mundo e acerta só o que já era óbvio.',0],
+[1,'{a} organiza uma noite de cinema, mas esquece a pipoca.',0],
+[1,'{a} perde a chave do armário e revira o quarto inteiro.',0],
+[1,'{a} faz um discurso emocionado na sala e termina em aplausos.',0],
+[1,'{a} tenta contar uma piada, ninguém entende e só {a} ri.',0],
+[1,'{a} planta uma horta no jardim e promete colher até o fim do jogo.',0],
+[1,'{a} passa a noite olhando para o teto e se pergunta se vale a pena jogar.',0],
+[1,'{a} aparece de pijama de dinossauro na sala e vira assunto o dia todo.',0],
+[1,'{a} perde a hora da prova e chega correndo, sem fôlego.',0],
+[1,'{a} treina uma coreografia para a festa e esquece tudo na hora H.',0],
+[1,'{a} dá um “bom dia” tão alto que a casa inteira acorda de susto.',0],
+[1,'{a} reclama que o almoço estava sem sal e vira o assunto do dia.',0],
+[1,'{a} decide fazer jejum de fofoca por um dia. Dura três horas.',0],
+[1,'{a} faz uma maratona de alongamento no jardim e a casa assiste.',0]];
+const PR=['Prova de resistência: todos seguram uma alavanca debaixo do sol.','Prova de memória: quem erra a sequência de luzes está fora.','Prova de equilíbrio sobre um tronco molhado.','Prova de pontaria com bolas de tinta.','Prova de quiz sobre a vida dos colegas de casa.','Prova de obstáculos na lama.','Prova de sorte: cada um escolhe uma porta misteriosa.','Prova de resistência na água gelada.','Prova de velocidade montando um quebra-cabeça gigante.','Prova de pergunta e resposta valendo o poder.'];
+const MO=['dormir no sofá a semana inteira.','comer só pão e água até domingo.','usar uma fantasia de monstro por três dias.','lavar toda a louça da casa.','ficar sem chuveiro quente até o Paredão.','acordar às 6h com uma sirene.'];
+const SN=['O clima na sala fica pesado.','A casa toda prende a respiração.','Alguém sai da sala batendo a porta.','Ninguém consegue dormir depois disso.'];
+let bag=sv?sv.bag:[],ex=sv&&sv.ex||[],hist=sv&&sv.hist||[],qs=sv?sv.qs:0;
+const ck=()=>{try{localStorage.setItem('igbsave',JSON.stringify({al,wk,lead,A,me,cfg,bag,ex,hist,qs,P:G||P}))}catch(e){}};
+const evt=async(T,p)=>{if(Math.random()>p||al.length<3)return;
+if(!bag.length)bag=EV.map((_,i)=>i).sort(()=>Math.random()-.5);
+const [n,t,d]=EV[bag.pop()],a=S(al),b=S(al.filter(x=>x!==a));
+if(n>1){A[a+'_'+b]+=d;A[b+'_'+a]+=d}
+await card(T,n>1?[a,b]:[a],t.replaceAll('{a}',nm(a)).replaceAll('{b}',nm(b)))};
+if(!sv)await card('Dia 1',al,`Começa o reality! ${al.length} participantes entram na casa mais vigiada do Brasil.`);
+while(al.length>3){
+ck();wk++;const T=`${wk}ª semana`;
+const L=wp(al.filter(x=>x!==lead),i=>g(i).f+2);lead=L;
+await card(T,[L],`${S(PR)}<br>${nm(L)} vence e é o novo Líder da semana!`);await evt(T,.25);
+const ic=al.filter(x=>x!==L),AJ=wp(ic,i=>g(i).f+2);
+const im=await choose(AJ,ic,'Você é o Anjo!','Quem você quer imunizar?',Math.random()<.35?AJ:best(AJ,ic));
+await card(T,AJ===im?[AJ]:[AJ,im],AJ===im?`${nm(AJ)} vence a prova do Anjo e se imuniza.`:`${nm(AJ)} vence a prova do Anjo e imuniza ${nm(im)}.`);
+{const mc=al.filter(x=>x!==AJ),mt=await choose(AJ,mc,'Castigo do Monstro','Quem recebe o Castigo do Monstro?',worst(AJ,mc));A[mt+'_'+AJ]-=2;await card('Castigo do Monstro',[AJ,mt],`${nm(AJ)} dá o Castigo do Monstro para ${nm(mt)}: ${S(MO)}`)}
+await evt(T,.25);
+const nomi=al.filter(x=>x!==L&&x!==im);
+const ind=await choose(cfg.pm?me:L,nomi,cfg.pm?'Paredão manual':'Você é o Líder!',cfg.pm?'Quem o Líder indica?':'Quem vai direto ao Paredão?',worst(L,nomi));
+await card(T,[L,ind],`${nm(L)} indica ${nm(ind)} direto ao Paredão.`);
+const wall=[ind],n=al.length>7?3:2;
+const at=S(al.filter(x=>x!==L&&x!==ind)),c2=nomi.filter(x=>x!==ind&&x!==at);
+if(Math.random()<.3&&c2.length){const b=await choose(at,c2,'O Big Fone tocou!','Quem você manda ao Paredão?',worst(at,c2));wall.push(b);await card('Big Fone!',[at,b],`${nm(at)} atende o Big Fone e manda ${nm(b)} ao Paredão!`)}
+if(Math.random()<.6){const s=S(al),sc=al.filter(x=>x!==s),st=await choose(s,sc,'Sincerão','Quem você quer confrontar no Sincerão?',worst(s,sc));A[s+'_'+st]-=2;A[st+'_'+s]-=3;await card('Sincerão',[s,st],`No Sincerão, ${nm(s)} solta o verbo e confronta ${nm(st)} na frente de todos. ${S(SN)}`)}
+const vt={},cv=nomi.filter(x=>!wall.includes(x));
+for(const v of cfg.pm?[]:al.filter(x=>x!==L)){const c=cv.filter(x=>x!==v);if(!c.length)continue;
+const t=await choose(v,c,'Hora do voto','Quem você vota no confessionário?',worst(v,c));vt[t]=(vt[t]||0)+1;A[v+'_'+t]-=2;A[t+'_'+v]-=1}
+const rank=Object.keys(vt).map(Number).sort((a,b)=>vt[b]-vt[a]||Math.random()-.5);
+if(cfg.pm){while(wall.length<n){const c=cv.filter(x=>!wall.includes(x));if(!c.length)break;wall.push(await ask(c,'Paredão manual',`Quem mais vai ao Paredão? (${wall.length+1} de ${n})`))}}else for(const x of rank.concat(cv))if(wall.length<n&&!wall.includes(x))wall.push(x);
+if(!cfg.pm)await card('Votação da casa',rank.slice(0,3),`Mais votados: ${rank.slice(0,3).map(x=>`${nm(x)} (${vt[x]})`).join(', ')}.`);
+await card('Paredão',wall,`Paredão formado: ${wall.map(x=>nm(x)).join(', ')}.`);await evt(T,.25);
+let w2=wall;
+if(wall.length===3){const bv=wp(wall,i=>g(i).f+2);w2=wall.filter(x=>x!==bv);await card('Bate e Volta',wall,`${nm(bv)} vence a prova do Bate e Volta e escapa do Paredão!`)}
+let pc=pcts(w2.map(i=>20+(10-g(i).c)*6+R(0,40)));
+if(cfg.vm){const z=await ask(w2,'Votos manuais','Quem o público elimina?');const a=pc.indexOf(Math.max(...pc)),b=w2.indexOf(z);[pc[a],pc[b]]=[pc[b],pc[a]]}
+const mi=pc.indexOf(Math.max(...pc)),out=w2[mi];
+await card('Eliminação',w2,`${w2.map((x,i)=>`${nm(x)} ${pc[i]}%`).join(' · ')}<br>${nm(out)} é eliminado(a) com ${pc[mi]}% dos votos.${out===me?' O jogo continua sem você.':''}`);
+al=al.filter(x=>x!==out);ex.push(out);hist.push(`${wk}ª semana: ${esc(g(out).n)} (${pc[mi]}%)`);
+if(al.length===6&&ex.length>1&&!qs){qs=1;const c=ex.slice(-2);let pq=pcts(c.map(i=>20+g(i).c*6+R(0,40)));if(cfg.vm){const z=await ask(c,'Quarto Secreto','Quem volta para a casa?');const a=pq.indexOf(Math.max(...pq)),b=c.indexOf(z);[pq[a],pq[b]]=[pq[b],pq[a]]}const r=c[pq.indexOf(Math.max(...pq))];al.push(r);ex=ex.filter(x=>x!==r);await card('Quarto Secreto',c,`Os dois últimos eliminados estavam no Quarto Secreto. ${c.map((x,i)=>`${nm(x)} ${pq[i]}%`).join(' · ')}<br>${nm(r)} volta para a casa!`)}
+await evt(T,.4)}
+ck();const pc=pcts(al.map(i=>g(i).c*5+R(0,45)));
+if(cfg.vm){const z=await ask(al,'Grande Final','Quem é o campeão?');const a=pc.indexOf(Math.max(...pc)),b=al.indexOf(z);[pc[a],pc[b]]=[pc[b],pc[a]]}
+const o=al.map((id,i)=>({id,p:pc[i]})).sort((a,b)=>a.p-b.p);
+await card('Grande Final',al,`3º lugar: ${nm(o[0].id)} ${o[0].p}%<br>2º lugar: ${nm(o[1].id)} ${o[1].p}%<br>E o campeão é...`);
+app.innerHTML=`<h1>Campeão!</h1><div class="card"><div class="pics">${av(o[2].id,160)}</div><div class="big">${esc(g(o[2].id).n)}</div><p class="tx">Leva ${o[2].p}% dos votos e o prêmio de R$ 1,5 milhão.</p></div><div class="card"><div class="t">Histórico de eliminações</div><hr><p class="tx" style="font-size:20px">${hist.join('<br>')}<br>Finalistas: ${o.slice(0,2).map(x=>`${esc(g(x.id).n)} ${x.p}%`).join(', ')}</p></div><button class="btn" id="go">Jogar de novo</button>`;
+try{localStorage.removeItem('igbsave')}catch(e){}
+$('#go').onclick=home}
+const oops=()=>{app.innerHTML=`<div class="card"><p class="tx">Algo deu errado. Seu jogo foi salvo no começo da semana, então é só continuar de onde parou.</p></div><button class="btn" id="go">Voltar ao início</button>`;$('#go').onclick=home};
+addEventListener('unhandledrejection',oops);addEventListener('error',oops);
+home();
+</script></body></html>
