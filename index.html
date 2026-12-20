@@ -94,7 +94,7 @@ body.ty{color:#111;background-color:#f3f58f;background-image:linear-gradient(45d
 
 .at{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:16px;margin-top:4px;color:var(--soft)}.at b{color:var(--ink)}
 .mb{display:inline-block;width:46px;height:8px;border:2px solid #000;border-radius:5px;background:var(--card);vertical-align:middle;overflow:hidden;margin-left:5px}.mf{display:block;height:100%;background:#f0a000}
-</style><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</style><script src="https://unpkg.com/mqtt@5.3.5/dist/mqtt.min.js"></script>
 </head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
@@ -129,42 +129,42 @@ const fin=v=>{off();clearTimeout(tm);res(c.includes(v)?v:auto)},tm=setTimeout(()
 off=ROOM.onPeers(()=>{if(!ROOM.peers().some(x=>!x.isMe&&x.presence&&x.presence.pk===who))return fin(auto);const p=ROOM.peers().find(p=>!p.isMe&&p.presence&&p.presence.pk===who&&p.presence.a&&p.presence.a.q===q);if(p)fin(p.presence.a.v)})});
 const getroom=async()=>{
 if(typeof claude!=='undefined'){try{return await claude.use('room')}catch(e){return null}}
-if(typeof Peer==='undefined')return null;
+if(typeof mqtt==='undefined')return null;
 return{join:(name,isHost)=>new Promise((res,rej)=>{
-const full='irmaogrande-'+name;let pe;try{pe=new Peer(isHost?full:undefined)}catch(e){return rej(e)}
-const PR={},CN={},EV={},LS={},HB={};let hs=[],me='',conn=null,done=0;
+const B=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],base='irmaogrande/v1/'+name,me=Math.random().toString(36).slice(2,10);
+const PR={},EV={};let hs=[],cl=null,bi=0,done=0,hostOn=0;
 const mkp=id=>({peer:id,isMe:id===me,presence:PR[id]||{},kind:'viewer',guest:false});
 const peers=()=>Object.keys(PR).map(mkp);
 const note=(j,l,u)=>hs.forEach(f=>{try{f({peers:peers(),joined:j||[],left:l||[],updated:u||[]})}catch(e){}});
 const merge=(id,d)=>{const o={...(PR[id]||{}),...d};for(const k in o)if(o[k]===null)delete o[k];PR[id]=o};
 const fire=(t,d)=>(EV[t]||[]).forEach(f=>{try{f({topic:t,data:d,isMe:false})}catch(e){}});
+const pub=(t,o,r)=>{try{cl.publish(t,JSON.stringify(o),{qos:0,retain:!!r})}catch(e){}};
+const fail=e=>{if(!done){done=1;clearTimeout(tm);try{cl.end(true)}catch(x){}rej(e)}};
+const ok=()=>{if(!done){done=1;clearTimeout(tm);res(room)}};
 const room={
-emit:(t,d)=>{Object.values(CN).forEach(c=>{try{c.send({t:'ev',topic:t,data:d})}catch(e){}});return Promise.resolve()},
+emit:(t,d)=>{pub(base+'/ev',{topic:t,data:d});return Promise.resolve()},
 on:(t,f)=>{(EV[t]=EV[t]||[]).push(f);return()=>{EV[t]=EV[t].filter(x=>x!==f)}},
-presence:p=>{merge(me,p);if(conn&&conn.open)conn.send({t:'pr',d:p});note([],[],[mkp(me)]);return Promise.resolve()},
+presence:p=>{merge(me,p);if(!isHost)pub(base+'/pr/'+me,p);note([],[],[mkp(me)]);return Promise.resolve()},
 peers,
 onPeers:f=>{hs.push(f);Promise.resolve().then(()=>f({peers:peers(),joined:peers(),left:[],updated:[]}));return()=>{hs=hs.filter(x=>x!==f)}},
-seen:id=>HB[id]?LS[id]||0:0,to:(id,t,d)=>{try{CN[id]&&CN[id].send({t:'ev',topic:t,data:d})}catch(e){}},leave:()=>{try{pe.destroy()}catch(e){}return Promise.resolve()}};
-const tm=setTimeout(()=>{if(!done){done=1;stop();try{pe.destroy()}catch(_){}rej(new Error('timeout'))}},15000);
-const ok=()=>{if(!done){done=1;clearTimeout(tm);res(room)}};
-let tries=0,hb=null;
-const chk=()=>{if(pe.destroyed)return;if(pe.disconnected){try{pe.reconnect()}catch(_){}}};
-const iv=setInterval(chk,4000);
-const vis=()=>{if(document.visibilityState==='visible'){chk();try{if(conn&&conn.open)conn.send({t:'hb'})}catch(e){}}};const bye=()=>{try{if(conn&&conn.open)conn.send({t:'bye'})}catch(e){}};window.addEventListener('pagehide',bye);
-document.addEventListener('visibilitychange',vis);window.addEventListener('online',chk);window.addEventListener('pageshow',chk);
-function stop(){clearInterval(iv);clearInterval(hb);window.removeEventListener('pagehide',bye);document.removeEventListener('visibilitychange',vis);window.removeEventListener('online',chk);window.removeEventListener('pageshow',chk)}
-pe.on('disconnected',()=>setTimeout(chk,1000));
-pe.on('close',stop);
-const dial=()=>{conn=pe.connect(full);conn.on('open',()=>{ok();clearInterval(hb);hb=setInterval(()=>{try{conn.send({t:'hb'})}catch(e){}},2000);try{conn.send({t:'hb'})}catch(e){}});conn.on('data',m=>{if(m&&m.t==='ev')fire(m.topic,m.data)});conn.on('error',e=>{if(!done){done=1;clearTimeout(tm);stop();try{pe.destroy()}catch(_){}rej(e)}})};
-pe.on('error',e=>{if(!done&&!isHost&&e&&e.type==='peer-unavailable'&&tries<3){tries++;setTimeout(dial,1500);return}
-if(!done){done=1;clearTimeout(tm);stop();try{pe.destroy()}catch(_){}rej(e)}});
-let opened=0;pe.on('open',id=>{me=id;if(opened)return;opened=1;PR[id]={};
-if(isHost){pe.on('connection',c=>{c.on('open',()=>{CN[c.peer]=c;PR[c.peer]={};note([mkp(c.peer)])});
-const gone=()=>{if(!(c.peer in PR))return;const p=mkp(c.peer);delete CN[c.peer];delete PR[c.peer];delete LS[c.peer];delete HB[c.peer];note([],[p])};
-c.on('data',m=>{if(!m)return;LS[c.peer]=Date.now();if(m.t==='hb')HB[c.peer]=1;if(m.t==='bye'){gone();try{c.close()}catch(e){}return}if(m.t==='pr'&&m.d&&typeof m.d==='object'){merge(c.peer,m.d);note([],[],[mkp(c.peer)])}});
-c.on('close',gone)});ok()}
-else{dial()}});
-})}};
+leave:()=>{try{if(isHost)pub(base+'/host',{on:0},1);else pub(base+'/pr/'+me,{gone:1});cl.end()}catch(e){}return Promise.resolve()}};
+const tm=setTimeout(()=>fail({type:'tempo-esgotado'}),25000);
+const go=()=>{
+cl=mqtt.connect(B[bi],{connectTimeout:7000,reconnectPeriod:3000,will:isHost?{topic:base+'/host',payload:'{"on":0}',qos:0,retain:true}:{topic:base+'/pr/'+me,payload:'{"gone":1}',qos:0,retain:false}});
+let cn=0;
+cl.on('connect',()=>{cn=1;PR[me]=PR[me]||{};
+if(isHost){cl.subscribe(base+'/pr/+');pub(base+'/host',{on:1},1);ok()}
+else{cl.subscribe(base+'/host');cl.subscribe(base+'/ev');pub(base+'/pr/'+me,{hello:1});
+setTimeout(()=>{if(!done&&!hostOn)fail({type:'sala-nao-encontrada'})},7000)}});
+cl.on('message',(t,m)=>{let o;try{o=JSON.parse(m.toString())}catch(e){return}
+if(!o||typeof o!=='object')return;
+if(isHost&&t.startsWith(base+'/pr/')){const id=t.split('/').pop();
+if(o.gone){const p=mkp(id);delete PR[id];note([],[p]);return}
+const nw=!PR[id];merge(id,o);note(nw?[mkp(id)]:[],[],nw?[]:[mkp(id)])}
+else if(!isHost&&t===base+'/host'){if(o.on){hostOn=1;ok()}else hostOn=0}
+else if(!isHost&&t===base+'/ev')fire(o.topic,o.data)});
+cl.on('error',()=>{if(!cn&&!done&&bi<B.length-1){bi++;try{cl.end(true)}catch(e){}go()}})};
+go()})}};
 const san=s=>esc(s).split('&lt;b&gt;').join('<b>').split('&lt;/b&gt;').join('</b>').split('&lt;br&gt;').join('<br>');
 const nope=e=>{app.innerHTML='<div class="card"><p class="tx">Não consegui conectar ao modo online. Verifique a internet e tente de novo.</p><div class="t">'+esc((e&&(e.type||e.message))||'')+'</div></div><button class="btn" id="b">Voltar</button>';$('#b').onclick=title};
 let FD=[],UN=0,chOpen=0,CHU=0,CHOFF=null,CHUN=null,SEEN={},RPK=null,RPL=null,SWT=0,RXM=null,MYN='Convidado',MYR={},KN={},JA={},AW={},SP={},CHIV=null;const EXT=typeof claude==='undefined';
@@ -259,7 +259,7 @@ const go=()=>{const t=$('#cin').value.trim();if(!t)return;$('#cin').value='';chS
 $('#cse').onclick=go;$('#cin').onkeydown=e=>{if(e.key==='Enter')go()};
 if(EXT)$('#cim').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
 if(f.type.startsWith('video/'))return vidSend(f);
-if(f.type==='image/gif'){if(f.size>2000000)return chInfo('GIF grande demais. O máximo é 2 MB.');const r=new FileReader();r.onload=()=>chSend('',r.result);r.readAsDataURL(f)}else resize(f,x=>chSend('',x),420,.8)}}
+if(f.type==='image/gif'){if(f.size>2000000)return chInfo('GIF grande demais. O máximo é 2 MB.');const r=new FileReader();r.onload=()=>chSend('',r.result);r.readAsDataURL(f)}else resize(f,x=>chSend('',x),360,.7)}}
 function chFeed(){const f=document.getElementById('chf');if(!f)return;const bot=f.scrollTop+f.clientHeight>=f.scrollHeight-40,st=f.scrollTop;
 f.innerHTML=FD.map((m,n)=>{if(m.sys)return `<div class="sy">${m.h?`<b>${esc(String(m.h))}</b>`:''}<i>${esc(String(m.t||''))}</i></div>`;let t=String(m.t||''),u='';
 if(EXT){const w=t.split(' ').find(x=>x.startsWith('https://')&&['.gif','.png','.jpg','.jpeg','.webp'].some(z=>x.toLowerCase().endsWith(z)));if(w){u=w;t=t.split(w).join('').trim()}}
