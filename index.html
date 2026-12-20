@@ -92,6 +92,8 @@ body.ty{color:#111;background-color:#f3f58f;background-image:linear-gradient(45d
 .twb video{max-width:100%;max-height:260px;border:2px solid #000;border-radius:8px}
 .emg{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-top:2px solid #000}.emg[hidden]{display:none}.emg button{font-size:22px;background:none;border:0;cursor:pointer;color:inherit}
 
+.at{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:16px;margin-top:4px;color:var(--soft)}.at b{color:var(--ink)}
+.mb{display:inline-block;width:46px;height:8px;border:2px solid #000;border-radius:5px;background:var(--card);vertical-align:middle;overflow:hidden;margin-left:5px}.mf{display:block;height:100%;background:#f0a000}
 </style><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head><body><div id="app"></div>
 <script>
@@ -109,17 +111,20 @@ const ldsv=()=>{try{return JSON.parse(localStorage.getItem('igbsave'))}catch(e){
 let G=null;const g=id=>(G||P).find(p=>p.id===id),nm=id=>`<b>${esc(g(id).n)}</b>`;
 function av(id,s=96){const p=typeof id==='object'?id:g(id),h=[...p.n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
 return `<div class="av" style="width:${s}px;height:${s}px;${p.img?`background-image:url(${p.img})`:`background:hsl(${h} 55% 45%)`}">${p.img?'':esc((p.n[0]||'?').toUpperCase())}</div>`}
+const mb=v=>`<span class="mb"><span class="mf" style="width:${Math.round(v*10)}%"></span></span>`;
+const attrs=p=>`<div class="at"><span>Carisma <b>${p.c}</b>${mb(p.c)}</span><span>Força <b>${p.f}</b>${mb(p.f)}</span></div>`;
+const prow=(p,eu)=>`<div class="row" style="cursor:default">${av(p,64)}<div><b>${esc(p.n)}${eu?' (você)':''}</b><br><i>${esc(p.j||'Sem profissão')}</i>${attrs(p)}</div></div>`;
 function resize(f,cb,sz,qq){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=Math.min(i.width,i.height),Z=Math.min(sz||360,s);c.width=c.height=Z;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,Z,Z);cb(c.toDataURL('image/jpeg',qq||.9))};i.src=r.result};r.readAsDataURL(f)}
 
 let ROOM=null,ON=0,PB=null,GAME=0;
 let WL=null,WANT=0;const wake=async()=>{try{if(WANT&&navigator.wakeLock&&document.visibilityState==='visible'&&!(WL&&!WL.released))WL=await navigator.wakeLock.request('screen')}catch(_){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 const GU=()=>ROOM.peers().filter(p=>!p.isMe&&p.presence&&p.presence.pf&&p.presence.pf.n);
-const okimg=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,')&&s.length<4000&&[...s.slice(23)].every(ch=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='.includes(ch));
+const okimg=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,')&&s.length<12000&&[...s.slice(23)].every(ch=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='.includes(ch));
 const gp=p=>{const f=p.presence.pf;return{id:+f.pid||0,n:String(f.n).slice(0,20),j:String(f.j||'').slice(0,24),c:Math.min(10,Math.max(1,+f.c||5)),f:Math.min(10,Math.max(1,+f.f||5)),img:okimg(f.i)?f.i:''}};
 let LASTV=null;const bc=d=>{if(d&&['card','ask','end'].includes(d.k))LASTV=d;try{ROOM.emit('st',d).catch(()=>{})}catch(e){}};
 const hum=id=>ROOM.peers().some(p=>!p.isMe&&p.presence&&p.presence.pk===id);
 const rask=(who,c,t,tx,auto)=>new Promise(res=>{const q=Math.random().toString(36).slice(2,8);
-bc({k:'ask',q,to:who,t,tx,c});try{chSys('⏳ Aguardando',g(who).n+' está decidindo...')}catch(e){}let off=()=>{};
+bc({k:'ask',q,to:who,t,tx,c});try{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${av(who,100)}</div><p class="tx">${nm(who)} está decidindo...</p></div>`}catch(e){}try{chSys('⏳ Aguardando',g(who).n+' está decidindo...')}catch(e){}let off=()=>{};
 const fin=v=>{off();clearTimeout(tm);res(c.includes(v)?v:auto)},tm=setTimeout(()=>fin(auto),90000);
 off=ROOM.onPeers(()=>{if(!ROOM.peers().some(x=>!x.isMe&&x.presence&&x.presence.pk===who))return fin(auto);const p=ROOM.peers().find(p=>!p.isMe&&p.presence&&p.presence.pk===who&&p.presence.a&&p.presence.a.q===q);if(p)fin(p.presence.a.v)})});
 const getroom=async()=>{
@@ -286,12 +291,16 @@ let bad=0;
 const lob=()=>GU().map(gp).filter(x=>x.id>0);let BOTS=0;
 const BN=['Dani','Rui','Vera','Caio','Nina','Beto','Lia','Otto','Duda','Hugo'];
 const mkb=n=>{const used=lob().map(p=>p.n.toLowerCase()),nn=BN.filter(x=>!used.includes(x.toLowerCase())).sort(()=>Math.random()-.5);return Array.from({length:n},(_,i)=>({id:9001+i,n:nn[i]||('Bot '+(i+1)),j:S(JOBS),img:'',c:R(3,9),f:R(3,9)}))};
-const sendR=()=>ROOM.emit('st',{k:'lobby',P:lob().map(p=>({id:p.id,n:p.n.slice(0,20)}))}).catch(()=>{bad=1;draw()});
-const draw=()=>{app.innerHTML=`<h1 style="font-size:40px">Sala online</h1>${bad?'<div class="card"><p class="tx">Só quem criou o jogo (editor) pode ser anfitrião.</p></div>':''}<div class="card"><div class="t">Código da sala</div><div class="big" style="letter-spacing:6px">${code.toUpperCase()}</div><div class="t">Amigos na sala: ${ROOM.peers().filter(p=>!p.isMe).length}</div><hr>${lob().length?`<div class="list">${lob().map(p=>`<div class="row" style="cursor:default">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>Jogador online</i></div></div>`).join('')}</div>`:'<p class="tx">Ninguém entrou ainda. Passe o código para os amigos.</p>'}<div class="t" style="font-size:16px">Precisa de 5 participantes. Com menos de 5 amigos, ligue os bots (personagens do computador, só desta sala).</div><button class="btn sm" id="bt">Completar com bots: ${BOTS?'sim':'não'}</button><div class="t">Peça aos amigos para abrirem este link, tocarem em Entrar na sala e digitarem o código.<br>Deixe esta tela aberta e o celular desbloqueado até todos entrarem.</div></div><button class="btn o" id="b">Voltar</button><button class="btn" id="go">Começar</button>`;
+let lastSig='',tmr=null,started=0;
+const GA=()=>ROOM.peers().filter(p=>!p.isMe);
+const pend=`<div class="row" style="cursor:default">${av({n:'?',img:''},64)}<div><b>Novo jogador</b><br><i>Escolhendo nome e foto...</i></div></div>`;
+const pub=p=>({id:p.id,n:p.n.slice(0,20),j:p.j,c:p.c,f:p.f,i:p.img});
+const sendR=force=>{clearTimeout(tmr);tmr=setTimeout(()=>{if(started)return;const L2=lob().map(pub),sig=JSON.stringify(L2);if(!force&&sig===lastSig)return;lastSig=sig;ROOM.emit('st',{k:'lobby',P:L2}).catch(()=>{bad=1;draw()})},force?0:500)};
+const draw=()=>{app.innerHTML=`<h1 style="font-size:40px">Sala online</h1>${bad?'<div class="card"><p class="tx">Só quem criou o jogo (editor) pode ser anfitrião.</p></div>':''}<div class="card"><div class="t">Código da sala</div><div class="big" style="letter-spacing:6px">${code.toUpperCase()}</div><div class="t">Amigos na sala: ${ROOM.peers().filter(p=>!p.isMe).length}</div><hr>${GA().length?`<div class="list">${GA().map(p=>{const x=p.presence&&p.presence.pf&&p.presence.pf.n?gp(p):null;return x&&x.id>0?prow(x):pend}).join('')}</div>`:'<p class="tx">Ninguém entrou ainda. Passe o código para os amigos.</p>'}<div class="t" style="font-size:16px">Precisa de 5 participantes. Com menos de 5 amigos, ligue os bots (personagens do computador, só desta sala).</div><button class="btn sm" id="bt">Completar com bots: ${BOTS?'sim':'não'}</button><div class="t">Peça aos amigos para abrirem este link, tocarem em Entrar na sala e digitarem o código.<br>Deixe esta tela aberta e o celular desbloqueado até todos entrarem.</div></div><button class="btn o" id="b">Voltar</button><button class="btn" id="go">Começar</button>`;
 $('#bt').onclick=()=>{BOTS=BOTS?0:1;draw()};$('#b').onclick=()=>{off();ROOM.leave().catch(()=>{});title()};$('#go').onclick=()=>{const l=lob(),all=BOTS?l.concat(mkb(Math.max(0,5-l.length))):l;
 if(all.length<5){$('#go').textContent=BOTS?'Precisa de pelo menos 5 participantes':'Precisa de 5: chame mais amigos ou ligue os bots';return}
-off();PB=P;P=all;me=null;ON=1;ROOM.emit('st',{k:'lobby',go:1,P:P.map(p=>({id:p.id,n:p.n.slice(0,20)}))}).catch(()=>{});LASTV=null;mode()}};
-const off=ROOM.onPeers(ch=>{if(ch.joined.length)sendR();draw()});sendR();draw()}
+started=1;off();PB=P;P=all;me=null;ON=1;ROOM.emit('st',{k:'lobby',go:1,P:P.map(p=>({id:p.id,n:p.n.slice(0,20)}))}).catch(()=>{});LASTV=null;mode()}};
+const off1=ROOM.onPeers(ch=>{sendR(!!ch.joined.length);draw()});const off=()=>{clearTimeout(tmr);off1()};sendR(1);draw()}
 async function entrar(){document.body.className='';
 app.innerHTML=`<h1 style="font-size:40px">Entrar na sala</h1><div class="card"><div class="t">Digite o código da sala</div><input type="text" id="cd" maxlength="12" autocapitalize="characters" style="text-align:center;font-size:30px;letter-spacing:4px;margin:12px 0"><div class="t" id="er"></div></div><button class="btn o" id="b">Voltar</button><button class="btn" id="go">Entrar</button>`;
 $('#b').onclick=onl;
@@ -307,14 +316,15 @@ const rr=()=>1+Math.floor(Math.random()*10);
 const pf={pid:Math.floor(1e9+Math.random()*1e9),n:'',j:S(JOBS),c:rr(),f:rr(),i:''};
 let mine=pf.pid;
 const push=()=>{MYN=String(pf.n||'').slice(0,20)||'Convidado';ROOM.presence({pk:pf.pid,pf:{...pf}}).catch(()=>{})};
-const formDraw=()=>{app.innerHTML=`<h1 style="font-size:40px">Seu participante</h1><div class="card"><div class="ed"><div id="pv"></div><div class="fs"><label>Nome<input type="text" id="mn" maxlength="20" value="${esc(pf.n)}"></label><label>Profissão<input type="text" id="mj" maxlength="24" value="${esc(pf.j)}"></label><label>Carisma: <span id="mcv">${pf.c}</span><input type="range" min="1" max="10" id="mc" value="${pf.c}"></label><label>Força nas provas: <span id="mfv">${pf.f}</span><input type="range" min="1" max="10" id="mf" value="${pf.f}"></label></div></div><button class="btn sm" id="md">🎲 Sortear</button><label class="btn sm" style="display:inline-block">Foto<input type="file" accept="image/*" id="mi" hidden></label></div><div class="t">Preencha o nome e aguarde o anfitrião começar.</div><button class="btn o" id="b">Sair</button>`;
+const formDraw=()=>{app.innerHTML=`<h1 style="font-size:40px">Seu participante</h1><div class="card"><div class="ed"><div id="pv"></div><div class="fs"><label>Nome<input type="text" id="mn" maxlength="20" value="${esc(pf.n)}"></label><label>Profissão<input type="text" id="mj" maxlength="24" value="${esc(pf.j)}"></label><label>Carisma: <span id="mcv">${pf.c}</span><input type="range" min="1" max="10" id="mc" value="${pf.c}"></label><label>Força nas provas: <span id="mfv">${pf.f}</span><input type="range" min="1" max="10" id="mf" value="${pf.f}"></label></div></div><button class="btn sm" id="md">🎲 Sortear</button><label class="btn sm" style="display:inline-block">Foto<input type="file" accept="image/*" id="mi" hidden></label></div><div class="t">Preencha o nome e aguarde o anfitrião começar.</div><div id="who"></div><button class="btn o" id="b">Sair</button>`;
 const pv=()=>$('#pv').innerHTML=av({n:pf.n||'?',img:pf.i},110);pv();
 const up=()=>{pf.n=$('#mn').value.slice(0,20);pf.j=$('#mj').value.slice(0,24);pf.c=+$('#mc').value;pf.f=+$('#mf').value;$('#mcv').textContent=pf.c;$('#mfv').textContent=pf.f;pv();push()};
 ['mn','mj','mc','mf'].forEach(i=>$('#'+i).oninput=up);
 $('#md').onclick=()=>{$('#mc').value=rr();$('#mf').value=rr();$('#mj').value=S(JOBS);up()};
-$('#mi').onchange=e=>{const f=e.target.files[0];if(f)resize(f,d=>{pf.i=d;pv();push()},48,.5)};
-$('#b').onclick=()=>{ROOM.presence({pk:null,pf:null,a:null}).catch(()=>{});title()};push()};
+$('#mi').onchange=e=>{const f=e.target.files[0];if(!f)return;const ok=d=>{pf.i=d;pv();push()};resize(f,d=>{if(d.length<11500)ok(d);else resize(f,ok,56,.4)},72,.6)};
+$('#b').onclick=()=>{ROOM.presence({pk:null,pf:null,a:null}).catch(()=>{});title()};push();whoDraw()};
 const nmo=i=>R.find(r=>r.id===i)||{n:'?'};
+const whoDraw=()=>{const e=$('#who');if(!e)return;e.innerHTML=R.length?`<div class="card"><div class="t">Na sala (${R.length})</div><hr><div class="list">${R.map(r=>prow(r,r.id===mine)).join('')}</div></div>`:''};
 const cc=(t,ids,tx,x='')=>`<div class="card"><div class="t">${esc(t)}</div><hr><div class="pics">${ids.map(i=>av({n:nmo(i).n,img:''},ids.length>3?64:100)).join('')}</div><p class="tx">${san(tx)}</p>${x}</div>`;
 const draw=()=>{
 if(v&&v.k==='card')app.innerHTML=cc(v.t,v.ids,v.tx,`<div class="t">${live&&!R.some(r=>r.id===mine)?'Você está assistindo':'Aguardando o anfitrião...'}</div>`);
@@ -325,7 +335,7 @@ else if(live&&!R.some(r=>r.id===mine)){app.innerHTML=`<h1 style="font-size:40px"
 else{formDraw();return;app.innerHTML=`<h1 style="font-size:40px">Sala online</h1><div class="card"><div class="t">${mine?'Você é '+esc(nmo(mine).n)+'. Aguarde o anfitrião começar.':'Escolha o seu participante'}</div><hr><div class="grid">${R.map(r=>{const tk=hum(r.id);return `<button class="pk" ${tk&&r.id!==mine?'disabled':''} data-i="${r.id}">${av({n:r.n,img:''},72)}${esc(r.n)}${tk&&r.id!==mine?'<br>(ocupado)':''}</button>`}).join('')}</div>${R.length?'':'<p class="tx">Aguardando o anfitrião criar a sala...</p>'}</div><button class="btn o" id="b">Sair</button>`;
 app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{mine=+b.dataset.i;ROOM.presence({pk:mine}).catch(()=>{});draw()});
 $('#b').onclick=()=>{ROOM.presence({pk:null,a:null}).catch(()=>{});title()}}};
-ROOM.on('st',m=>{const d=m.data;if(!d||typeof d!=='object')return;if(d.k==='lobby'&&Array.isArray(d.P)){R=d.P.slice(0,40).map(r=>({id:+r.id,n:String(r.n).slice(0,24)}));if(d.go)live=1}else if(['card','ask','end'].includes(d.k))v=d;if(v||live||!$('#mn'))draw()});
+ROOM.on('st',m=>{const d=m.data;if(!d||typeof d!=='object')return;if(d.k==='lobby'&&Array.isArray(d.P)){R=d.P.slice(0,40).map(r=>({id:+r.id,n:String(r.n).slice(0,24),j:String(r.j||'').slice(0,24),c:Math.min(10,Math.max(1,+r.c||5)),f:Math.min(10,Math.max(1,+r.f||5)),img:okimg(r.i)?r.i:''}));if(d.go)live=1}else if(['card','ask','end'].includes(d.k))v=d;if(v||live||!$('#mn'))draw();else whoDraw()});
 draw()}
 function home(){G=null;ON=0;GAME=0;if(PB){P=PB;PB=null}document.body.className='';const SV=ldsv(),lb=SV?(SV.al.length<=3?'Grande Final':`${SV.wk+1}ª semana`):'';
 app.innerHTML=`<h1>Irmão Grande<br>Meu Reality</h1>${SV?`<div class="card"><div class="t">Jogo salvo: ${lb}, ${SV.al.length} na casa</div><button class="btn" id="rs">Continuar jogo salvo</button><button class="btn sm o" id="ds">Apagar</button></div>`:''}<div class="card"><div class="t">Participantes (${P.length})</div><hr><div class="list">${P.map(p=>`<div class="row" tabindex="0" data-e="${p.id}">${av(p,52)}<div><b>${esc(p.n)}</b><br><i>${esc(p.j)}</i></div><button class="x" aria-label="Remover ${esc(p.n)}" data-d="${p.id}">×</button></div>`).join('')}</div><button class="btn sm" id="add">+ Adicionar</button><button class="btn sm" id="rnd">🎲 Sortear atributos de todos</button><label style="text-align:center">Jogar como: <select id="me"><option value="">Só assistir</option>${P.map(p=>`<option value="${p.id}" ${me===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label><div class="t">Se você escolher um participante, decide quando ele for Líder, Anjo ou votar.</div></div><button class="btn o" id="tt">‹ Início</button><button class="btn" id="st">Começar o jogo</button>`;
@@ -337,10 +347,10 @@ $('#tt').onclick=title;
 $('#st').onclick=()=>{if(P.length<5){alert&&0;$('#st').textContent='Precisa de pelo menos 5 participantes';return}mode()}}
 
 let cfg={pm:0,vm:0,n:12,r:2,x:1};
-const ask=(c,t,tx)=>choose(me,c,t,tx);
+const ask=(c,t,tx)=>choose(me,c,t,tx,undefined,1);
 function mode(){
 const o=(k,v,t)=>`<button class="opt ${cfg[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`;
-app.innerHTML=`<h1>Modo de jogo</h1><div class="card"><div class="orow">${o('pm',0,'Paredão simulado')}${o('pm',1,'Paredão manual')}</div><div class="orow">${o('vm',0,'Votos simulados')}${o('vm',1,'Votos manuais')}</div><div class="t">Ritmo do jogo</div><hr><div class="orow">${o('r',0,'Rápido')}${o('r',1,'Normal')}${o('r',2,'Lento')}</div><div class="t" style="font-size:17px">Lento tem os sete dias da semana, mais eventos e votos revelados um a um. Rápido vai direto ao ponto.</div><div class="t">Falas +18 (palavrões e clima quente)</div><hr><div class="orow">${o('x',1,'Ligadas')}${o('x',0,'Desligadas')}</div><div class="t">Número de participantes</div><hr><div class="orow">${[6,12,24,0].map(n=>o('n',n,n||'Todos')).join('')}</div><div class="t">Dica: nas opções manuais, você (ou seus amigos) decide quem vai ao Paredão e quem sai. Você tem ${P.length} participantes cadastrados; se faltar gente, todos jogam.</div></div><button class="btn o" id="bk">Voltar</button><button class="btn" id="go">Continuar</button>`;
+app.innerHTML=`<h1>Modo de jogo</h1><div class="card"><div class="orow">${o('pm',0,'Paredão simulado')}${o('pm',1,'Paredão manual')}</div><div class="orow">${o('vm',0,'Votos simulados')}${o('vm',1,'Votos manuais')}</div><div class="t">Ritmo do jogo</div><hr><div class="orow">${o('r',0,'Rápido')}${o('r',1,'Normal')}${o('r',2,'Lento')}</div><div class="t" style="font-size:17px">Lento tem os sete dias da semana, mais eventos e votos revelados um a um. Rápido vai direto ao ponto.</div><div class="t">Falas +18 (palavrões e clima quente)</div><hr><div class="orow">${o('x',1,'Ligadas')}${o('x',0,'Desligadas')}</div><div class="t">Número de participantes</div><hr><div class="orow">${[6,12,24,0].map(n=>o('n',n,n||'Todos')).join('')}</div><div class="t">Dica: nas opções manuais, quem criou a sala (anfitrião) decide quem vai ao Paredão e quem sai, e pode usar o botão 🎲 Na sorte. Mas se o Líder ou o Anjo for um jogador de verdade, só ele escolhe. Com 3 vagas no Paredão, a última é sempre da casa: todos os jogadores votam, menos em si mesmos. Você tem ${P.length} participantes cadastrados; se faltar gente, todos jogam.</div></div><button class="btn o" id="bk">Voltar</button><button class="btn" id="go">Continuar</button>`;
 app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cfg[b.dataset.k]=+b.dataset.v;mode()});
 $('#bk').onclick=home;$('#go').onclick=()=>play()}
 function edit(p0){const isNew=!p0,p=p0?{...p0}:{id:Date.now(),n:'',j:S(JOBS),img:'',c:R(1,10),f:R(1,10)};
@@ -354,7 +364,7 @@ $('#sv').onclick=()=>{p.n=$('#n').value.trim()||'Sem nome';p.j=$('#j').value.tri
 if(isNew)P.push(p);else P[P.findIndex(x=>x.id===p.id)]=p;save();home()}}
 
 const card=(t,ids,tx,b='Continuar')=>new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><div class="pics">${ids.slice(0,6).map(i=>av(i,ids.length>3?64:100)).join('')}</div><p class="tx">${tx}</p></div><button class="btn" id="go">${b}</button>`;$('#go').onclick=r;if(ON){bc({k:'card',t,ids:ids.slice(0,6),tx});chSys(sem(t+' '+tx)+' '+t,tx)}});
-const choose=(who,c,t,tx,auto)=>ON&&who!==me&&hum(who)?rask(who,c,t,tx,auto):who!==me?Promise.resolve(auto):new Promise(r=>{app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><p class="tx">${tx}</p><div class="grid">${c.map(i=>`<button class="pk" data-i="${i}">${av(i,72)}${esc(g(i).n)}</button>`).join('')}</div></div>`;app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>r(+b.dataset.i))});
+const choose=(who,c,t,tx,auto,luck)=>ON&&who!==me&&hum(who)?rask(who,c,t,tx,auto):who!==me?Promise.resolve(auto):new Promise(r=>{if(ON)bc({k:'card',t,ids:[],tx:'O anfitrião está decidindo...'});app.innerHTML=`<div class="card"><div class="t">${t}</div><hr><p class="tx">${tx}</p><div class="grid">${c.map(i=>`<button class="pk" data-i="${i}">${av(i,72)}${esc(g(i).n)}</button>`).join('')}</div>${luck?'<button class="btn sm" id="lk">🎲 Na sorte</button>':''}</div>`;app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>r(+b.dataset.i));if(luck)$('#lk').onclick=()=>r(S(c))});
 
 async function play(sv){GAME=1;
 let al=P.map(p=>p.id);
@@ -497,19 +507,22 @@ await card(T,AJ===im?[AJ]:[AJ,im],AJ===im?`${nm(AJ)} vence a prova do Anjo e se 
 {const mc=al.filter(x=>x!==AJ),mt=await choose(AJ,mc,'Castigo do Monstro','Quem recebe o Castigo do Monstro?',worst(AJ,mc));A[mt+'_'+AJ]-=2;await card('Castigo do Monstro',[AJ,mt],`${nm(AJ)} dá o Castigo do Monstro para ${nm(mt)}: ${S(MO)}`)}
 await evt(T,.25);await dia(T,2);
 const nomi=al.filter(x=>x!==L&&x!==im);
-const ind=await choose(cfg.pm?me:L,nomi,cfg.pm?'Paredão manual':'Você é o Líder!',cfg.pm?'Quem o Líder indica?':'Quem vai direto ao Paredão?',worst(L,nomi));
+const pL=L===me||(ON&&hum(L));
+const ind=pL?await choose(L,nomi,'Você é o Líder!','Quem vai direto ao Paredão?',worst(L,nomi)):await choose(cfg.pm?me:L,nomi,cfg.pm?'Paredão manual':'Você é o Líder!',cfg.pm?`Quem ${nm(L)} indica ao Paredão?`:'Quem vai direto ao Paredão?',worst(L,nomi),cfg.pm);
 await card(T,[L,ind],`${nm(L)} indica ${nm(ind)} direto ao Paredão.`);await dia(T,3);
 const wall=[ind],n=al.length>7?3:2;
 const at=S(al.filter(x=>x!==L&&x!==ind)),c2=nomi.filter(x=>x!==ind&&x!==at);
 if(Math.random()<.3&&c2.length){const b=await choose(at,c2,'O Big Fone tocou!','Quem você manda ao Paredão?',worst(at,c2));wall.push(b);await card('Big Fone!',[at,b],`${nm(at)} atende o Big Fone e manda ${nm(b)} ao Paredão!`)}
 if(Math.random()<.6){const s=S(al),sc=al.filter(x=>x!==s),st=await choose(s,sc,'Sincerão','Quem você quer confrontar no Sincerão?',worst(s,sc));A[s+'_'+st]-=2;A[st+'_'+s]-=3;await card('Sincerão',[s,st],`No Sincerão, ${nm(s)} solta o verbo e confronta ${nm(st)} na frente de todos. ${S(SN)}`)}await dia(T,4);
-const vt={},vl=[],cv=nomi.filter(x=>!wall.includes(x));
-for(const v of cfg.pm?[]:al.filter(x=>x!==L)){const c=cv.filter(x=>x!==v);if(!c.length)continue;
-const t=await choose(v,c,'Hora do voto','Quem você vota no confessionário?',worst(v,c));vt[t]=(vt[t]||0)+1;vl.push([v,t]);A[v+'_'+t]-=2;A[t+'_'+v]-=1}
+const hv=cfg.pm&&n===3;
+if(cfg.pm){while(wall.length<(hv?n-1:n)){const c=nomi.filter(x=>!wall.includes(x));if(!c.length)break;wall.push(await ask(c,'Paredão manual',`Quem mais vai ao Paredão? (${wall.length+1} de ${n})${hv?'<br>A última vaga é da casa: todos votam.':''}`))}}
+const vt={},vl=[],cv=nomi.filter(x=>!wall.includes(x)),pre=wall.length;
+for(const v of (!cfg.pm||hv)?al.filter(x=>x!==L):[]){const c=cv.filter(x=>x!==v);if(!c.length)continue;
+const t=await choose(v,c,'Hora do voto','Quem você quer mandar ao Paredão? Não vale votar em você mesmo.',worst(v,c));vt[t]=(vt[t]||0)+1;vl.push([v,t]);A[v+'_'+t]-=2;A[t+'_'+v]-=1}
 if(cfg.r===2)for(let i=0;i<vl.length;i+=3){const ch=vl.slice(i,i+3);await card('Votos da casa',ch.map(x=>x[0]),ch.map(x=>`${nm(x[0])} vota em ${nm(x[1])}`).join('<br>'))}
 const rank=Object.keys(vt).map(Number).sort((a,b)=>vt[b]-vt[a]||Math.random()-.5);
-if(cfg.pm){while(wall.length<n){const c=cv.filter(x=>!wall.includes(x));if(!c.length)break;wall.push(await ask(c,'Paredão manual',`Quem mais vai ao Paredão? (${wall.length+1} de ${n})`))}}else for(const x of rank.concat(cv))if(wall.length<n&&!wall.includes(x))wall.push(x);
-if(!cfg.pm)await card('Votação da casa',rank.slice(0,3),`Mais votados: ${rank.slice(0,3).map(x=>`${nm(x)} (${vt[x]})`).join(', ')}.`);
+for(const x of rank.concat(cv))if(wall.length<n&&!wall.includes(x))wall.push(x);
+if(!cfg.pm||hv)await card('Votação da casa',rank.slice(0,3),`Mais votados: ${rank.slice(0,3).map(x=>`${nm(x)} (${vt[x]})`).join(', ')}.${hv&&wall.length>pre?`<br>${nm(wall[wall.length-1])} é a escolha da casa para o Paredão.`:''}`);
 await card('Paredão',wall,`Paredão formado: ${wall.map(x=>nm(x)).join(', ')}.`);await evt(T,.25);await dia(T,5);
 let w2=wall;
 if(wall.length===3){const bv=wp(wall,i=>g(i).f+2);w2=wall.filter(x=>x!==bv);await card('Bate e Volta',wall,`${nm(bv)} vence a prova do Bate e Volta e escapa do Paredão!`)}
