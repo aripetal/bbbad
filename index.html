@@ -67,11 +67,11 @@ $('#add').onclick=()=>edit();$('#rnd').onclick=()=>{P.forEach(p=>{p.c=R(1,10);p.
 if(SV){$('#rs').onclick=()=>play(SV);$('#ds').onclick=()=>{try{localStorage.removeItem('igbsave')}catch(e){}home()}}
 $('#st').onclick=()=>{if(P.length<5){alert&&0;$('#st').textContent='Precisa de pelo menos 5 participantes';return}mode()}}
 
-let cfg={pm:0,vm:0,n:12,r:2};
+let cfg={pm:0,vm:0,n:12,r:2,x:1};
 const ask=(c,t,tx)=>choose(me,c,t,tx);
 function mode(){
 const o=(k,v,t)=>`<button class="opt ${cfg[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</button>`;
-app.innerHTML=`<h1>Modo de jogo</h1><div class="card"><div class="orow">${o('pm',0,'Paredão simulado')}${o('pm',1,'Paredão manual')}</div><div class="orow">${o('vm',0,'Votos simulados')}${o('vm',1,'Votos manuais')}</div><div class="t">Ritmo do jogo</div><hr><div class="orow">${o('r',0,'Rápido')}${o('r',1,'Normal')}${o('r',2,'Lento')}</div><div class="t" style="font-size:17px">Lento tem os sete dias da semana, mais eventos e votos revelados um a um. Rápido vai direto ao ponto.</div><div class="t">Número de participantes</div><hr><div class="orow">${[6,12,24,0].map(n=>o('n',n,n||'Todos')).join('')}</div><div class="t">Dica: nas opções manuais, você (ou seus amigos) decide quem vai ao Paredão e quem sai. Você tem ${P.length} participantes cadastrados; se faltar gente, todos jogam.</div></div><button class="btn o" id="bk">Voltar</button><button class="btn" id="go">Continuar</button>`;
+app.innerHTML=`<h1>Modo de jogo</h1><div class="card"><div class="orow">${o('pm',0,'Paredão simulado')}${o('pm',1,'Paredão manual')}</div><div class="orow">${o('vm',0,'Votos simulados')}${o('vm',1,'Votos manuais')}</div><div class="t">Ritmo do jogo</div><hr><div class="orow">${o('r',0,'Rápido')}${o('r',1,'Normal')}${o('r',2,'Lento')}</div><div class="t" style="font-size:17px">Lento tem os sete dias da semana, mais eventos e votos revelados um a um. Rápido vai direto ao ponto.</div><div class="t">Falas +18 (palavrões e clima quente)</div><hr><div class="orow">${o('x',1,'Ligadas')}${o('x',0,'Desligadas')}</div><div class="t">Número de participantes</div><hr><div class="orow">${[6,12,24,0].map(n=>o('n',n,n||'Todos')).join('')}</div><div class="t">Dica: nas opções manuais, você (ou seus amigos) decide quem vai ao Paredão e quem sai. Você tem ${P.length} participantes cadastrados; se faltar gente, todos jogam.</div></div><button class="btn o" id="bk">Voltar</button><button class="btn" id="go">Continuar</button>`;
 app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cfg[b.dataset.k]=+b.dataset.v;mode()});
 $('#bk').onclick=home;$('#go').onclick=()=>play()}
 function edit(p0){const isNew=!p0,p=p0?{...p0}:{id:Date.now(),n:'',j:S(JOBS),img:'',c:R(1,10),f:R(1,10)};
@@ -92,7 +92,7 @@ let al=P.map(p=>p.id);
 if(cfg.n&&al.length>cfg.n){const rest=al.filter(x=>x!==me).sort(()=>Math.random()-.5);al=(me?[me]:[]).concat(rest).slice(0,cfg.n)}
 let wk=0,lead=0;const A={};
 al.forEach(a=>al.forEach(b=>A[a+'_'+b]=R(-3,3)));
-if(sv){G=sv.P;al=sv.al;wk=sv.wk;lead=sv.lead;Object.assign(A,sv.A);me=sv.me;cfg={r:2,...sv.cfg}}
+if(sv){G=sv.P;al=sv.al;wk=sv.wk;lead=sv.lead;Object.assign(A,sv.A);me=sv.me;cfg={r:2,x:1,...sv.cfg}}
 const af=(a,b)=>A[a+'_'+b]+Math.random()*2,best=(a,c)=>c.reduce((m,x)=>af(a,x)>af(a,m)?x:m),worst=(a,c)=>c.reduce((m,x)=>af(a,x)<af(a,m)?x:m);
 const EV=[
 [2,'{a} e {b} discutem feio na cozinha por causa da louça.',-4],
@@ -148,16 +148,74 @@ const EV=[
 const PR=['Prova de resistência: todos seguram uma alavanca debaixo do sol.','Prova de memória: quem erra a sequência de luzes está fora.','Prova de equilíbrio sobre um tronco molhado.','Prova de pontaria com bolas de tinta.','Prova de quiz sobre a vida dos colegas de casa.','Prova de obstáculos na lama.','Prova de sorte: cada um escolhe uma porta misteriosa.','Prova de resistência na água gelada.','Prova de velocidade montando um quebra-cabeça gigante.','Prova de pergunta e resposta valendo o poder.'];
 const MO=['dormir no sofá a semana inteira.','comer só pão e água até domingo.','usar uma fantasia de monstro por três dias.','lavar toda a louça da casa.','ficar sem chuveiro quente até o Paredão.','acordar às 6h com uma sirene.'];
 const SN=['O clima na sala fica pesado.','A casa toda prende a respiração.','Alguém sai da sala batendo a porta.','Ninguém consegue dormir depois disso.'];
-let bag=sv?sv.bag:[],ex=sv&&sv.ex||[],hist=sv&&sv.hist||[],qs=sv?sv.qs:0;
-const ck=()=>{try{localStorage.setItem('igbsave',JSON.stringify({al,wk,lead,A,me,cfg,bag,ex,hist,qs,P:G||P}))}catch(e){}};
+let bag=sv?sv.bag:[],ex=sv&&sv.ex||[],hist=sv&&sv.hist||[],qs=sv?sv.qs:0,wn=sv&&sv.wn||{};
+const ck=()=>{try{localStorage.setItem('igbsave',JSON.stringify({al,wk,lead,A,me,cfg,bag,ex,hist,qs,wn,P:G||P}))}catch(e){}};
 const evt=async(T,p)=>{if(Math.random()>p*[.4,1,1.2][cfg.r|0]||al.length<3)return;
-if(!bag.length)bag=EV.map((_,i)=>i).sort(()=>Math.random()-.5);
-const [n,t,d]=EV[bag.pop()],a=S(al),b=S(al.filter(x=>x!==a));
+const E=cfg.x?EV.concat(EH):EV;bag=bag.filter(i=>i<E.length);if(!bag.length)bag=E.map((_,i)=>i).sort(()=>Math.random()-.5);
+const [n,t,d]=E[bag.pop()],a=S(al),b=S(al.filter(x=>x!==a));
 if(n>1){A[a+'_'+b]+=d;A[b+'_'+a]+=d}
 await card(T,n>1?[a,b]:[a],t.replaceAll('{a}',nm(a)).replaceAll('{b}',nm(b)))};
 const DY=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
 const AMB=['A casa acorda devagar. {a} chega na cozinha antes de todo mundo e o café ainda nem começou.','{a} passa a manhã no sofá comentando tudo que acontece na casa.','O sol aparece no jardim e {a} aproveita para pegar uma cor.','{a} reclama do barulho da madrugada, mas ninguém assume nada.','A hora do almoço chega e {a} assume a panela.','{a} olha para a câmera e fala como se estivesse num programa de TV.','À tarde a casa fica quieta, e {a} aproveita para pensar no jogo.','Um temporal derruba a luz por alguns minutos e {a} faz piada no escuro.','{a} reorganiza a geladeira e quase causa uma guerra.','{a} não consegue dormir e conversa baixinho com a parede.','{a} tira um cochilo no jardim e acorda com a casa toda rindo.','O som da casa toca uma música animada e {a} começa a dançar no meio da sala.','{a} acha uma meia perdida e abre uma investigação na casa.','Chove forte e a casa inteira se reúne na sala para jogar conversa fora.'];
 const dia=async(T,i)=>{if(![[],[2,5],[0,1,2,3,4,5,6]][cfg.r|0].includes(i))return;const a=S(al);await card(`${T} · ${DY[i]}`,[a],S(AMB).replaceAll('{a}',nm(a)));if(cfg.r===2&&Math.random()<.5)await evt(T,1)};
+const EH=[
+[2,'{a} solta um “vai se foder” para {b} no meio do jantar e a sala congela.',-5],
+[2,'{a} chama {b} de falso(a) e cobra na cara. {b} responde com uma enxurrada de palavrão.',-5],
+[2,'{a} e {b} trocam xingamentos no corredor e a porta do quarto bate com força.',-5],
+[2,'{a} diz que {b} é uma merda de aliado e a aliança vai pro ralo.',-6],
+[2,'{a} joga um copo d’água na cara de {b} no meio da discussão.',-6],
+[2,'{b} falou um monte de merda de {a} no confessionário, e {a} descobre. A casa vira um caos.',-6],
+[2,'{a} grita que {b} é cobra e mentiroso(a). {b} responde: “Cala a boca, porra!”',-5],
+[2,'{a} e {b} discutem por causa de uma cama e o xingamento come solto no quarto.',-4],
+[2,'{a} empurra {b} no meio da briga. A casa separa os dois antes que piore.',-7],
+[2,'{a} chama {b} de babaca na frente de todo mundo e leva um chega pra lá.',-4],
+[2,'{a} joga na cara de {b} que não tem caráter. O silêncio na sala é ensurdecedor.',-5],
+[2,'{a} manda {b} calar a boca durante o Sincerão e a discussão quase vira briga.',-5],
+[2,'{a} pega a comida de {b} sem pedir e leva uma bronca cheia de palavrão.',-4],
+[2,'{a} bate a porta na cara de {b} e grita que cansou dessa porra de joguinho.',-4],
+[2,'{a} xinga {b} de idiota e a casa se divide em dois lados.',-5],
+[2,'{a} acusa {b} de ter dedurado a conversa para o Líder. {b} nega gritando.',-5],
+[2,'{a} sai do banheiro e vê que {b} usou toda a água quente. O palavrão ecoa pela casa.',-3],
+[2,'Depois de beber demais, {a} e {b} discutem na festa e falam coisas que não deviam.',-5],
+[2,'{a} chama {b} de sonso(a) e promete votar em {b} até o último dia.',-5],
+[2,'{a} ameaça {b}: “Se você me indicar, eu acabo com você nessa casa.”',-6],
+[2,'{a} e {b} se beijam na festa e a casa inteira grita.',4],
+[2,'{a} e {b} ficam a sós na piscina depois da meia-noite e o clima esquenta.',4],
+[2,'{a} e {b} se agarram embaixo do edredom e a casa só ouve os risinhos.',5],
+[2,'{a} dá um beijo de língua em {b} depois do jogo da garrafa.',4],
+[2,'{a} passa a mão no cabelo de {b}, e a vergonha toma conta de {b}.',3],
+[2,'{a} e {b} somem do jardim por uma hora e a casa começa a suspeitar.',4],
+[2,'{a} chama {b} para dormir junto e o resto do quarto finge que não viu.',4],
+[2,'{a} e {b} fazem uma dança colada na festa e a câmera não perde um movimento.',3],
+[2,'{a} dá uma mordida de leve no ombro de {b} no jacuzzi. O clima ferve.',4],
+[2,'{a} escreve um bilhete safado e deixa no travesseiro de {b}.',3],
+[2,'{a} e {b} trocam um beijão no escuro da despensa e são flagrados por um terceiro.',4],
+[2,'{a} sussurra no ouvido de {b} coisas que deixam os dois bem mais perto.',4],
+[2,'{a} e {b} aparecem de cabelo molhado e sorriso suspeito depois de sumirem da festa.',4],
+[2,'{a} dá um tapa de brincadeira em {b}, que responde com um olhar de quem gostou.',3],
+[2,'{a} e {b} terminam a noite enroscados na rede, trocando beijos no escuro.',4],
+[2,'{a} diz a {b} que está de olho desde o primeiro dia.',3],
+[1,'{a} peida alto no meio da sala e finge que foi o sofá.',0],
+[1,'Depois de uns drinks a mais, {a} vira o centro da festa e dança em cima da mesa.',0],
+[1,'{a} xinga o fogão por dez minutos e ninguém tem coragem de interromper.',0],
+[1,'{a} solta um palavrão no confessionário e leva bronca da produção.',0],
+[1,'{a} manda a produção ir à merda e deixa a casa de queixo caído.',0],
+[1,'{a} bate o dedinho na quina da mesa e solta uma sequência de palavrões que a casa nunca tinha ouvido.',0],
+[1,'{a} entra na piscina de roupa e tudo, só pra provar que não tem medo de nada.',0],
+[1,'{a} vomita depois da festa e passa o dia de ressaca jurando que foi a última vez.',0],
+[1,'{a} perde as estribeiras com o chuveiro quebrado e quase arranca o registro.',0],
+[1,'{a} faz uma imitação cruel de alguém da casa. Metade ri, a outra metade fica puta.',0],
+[1,'{a} tira a roupa de brincadeira no jardim e leva um sermão de toda a casa.',0],
+[1,'{a} chora no banheiro e jura que vai sair dessa porra de programa.',0],
+[1,'{a} cai de bunda no chão na festa e a casa não consegue parar de rir.',0],
+[1,'{a} bebe demais, solta o verbo sobre todo mundo e acorda sem lembrar de nada.',0]];
+const XP=['{a} perde a cabeça e parte pra cima de {b} com socos e empurrões. A produção interrompe tudo.','{a} derruba {b} no chão durante uma briga feia, e a segurança entra na casa.','{a} joga um prato em {b} no meio da discussão. A produção corta o sinal por alguns minutos.','{a} ameaça {b} aos gritos, e a produção chama os dois no confessionário.','{a} quebra a porta do quarto depois de uma briga com {b}. A casa inteira fica em choque.','{a} agarra {b} pelo pescoço durante uma discussão, e a casa toda precisa separar os dois.','{a} cospe em {b} no meio da briga, e a produção interrompe a transmissão.','{a} dá um tapa na cara de {b}. A produção chama os dois para uma conversa séria.'];
+const expu=async T=>{if(al.length<6||Math.random()>[.08,.12,.16][cfg.r|0])return;
+const a=S(al),b=S(al.filter(x=>x!==a));A[a+'_'+b]-=5;A[b+'_'+a]-=5;
+await card('Confusão na casa',[a,b],S(XP).replaceAll('{a}',nm(a)).replaceAll('{b}',nm(b)));
+wn[a]=(wn[a]||0)+1;
+if(wn[a]>1||Math.random()<.2){al=al.filter(x=>x!==a);if(lead===a)lead=0;hist.push(`${wk}ª semana: ${esc(g(a).n)} expulso(a)`);await card('Expulsão',[a],`A produção decide: ${nm(a)} está fora do programa!${a===me?' O jogo continua sem você.':''}`)}
+else await card('Advertência',[a],`A produção dá uma advertência a ${nm(a)}. Mais uma confusão e a expulsão é certa.`)};
 if(!sv)await card('Dia 1',al,`Começa o reality! ${al.length} participantes entram na casa mais vigiada do Brasil.`);
 while(al.length>3){
 ck();wk++;const T=`${wk}ª semana`;await dia(T,0);
@@ -192,7 +250,7 @@ const mi=pc.indexOf(Math.max(...pc)),out=w2[mi];
 await card('Eliminação',w2,`${w2.map((x,i)=>`${nm(x)} ${pc[i]}%`).join(' · ')}<br>${nm(out)} é eliminado(a) com ${pc[mi]}% dos votos.${out===me?' O jogo continua sem você.':''}`);
 al=al.filter(x=>x!==out);ex.push(out);hist.push(`${wk}ª semana: ${esc(g(out).n)} (${pc[mi]}%)`);
 if(al.length===6&&ex.length>1&&!qs){qs=1;const c=ex.slice(-2);let pq=pcts(c.map(i=>20+g(i).c*6+R(0,40)));if(cfg.vm){const z=await ask(c,'Quarto Secreto','Quem volta para a casa?');const a=pq.indexOf(Math.max(...pq)),b=c.indexOf(z);[pq[a],pq[b]]=[pq[b],pq[a]]}const r=c[pq.indexOf(Math.max(...pq))];al.push(r);ex=ex.filter(x=>x!==r);await card('Quarto Secreto',c,`Os dois últimos eliminados estavam no Quarto Secreto. ${c.map((x,i)=>`${nm(x)} ${pq[i]}%`).join(' · ')}<br>${nm(r)} volta para a casa!`)}
-await evt(T,.4)}
+await evt(T,.4);await expu(T)}
 ck();const pc=pcts(al.map(i=>g(i).c*5+R(0,45)));
 if(cfg.vm){const z=await ask(al,'Grande Final','Quem é o campeão?');const a=pc.indexOf(Math.max(...pc)),b=al.indexOf(z);[pc[a],pc[b]]=[pc[b],pc[a]]}
 const o=al.map((id,i)=>({id,p:pc[i]})).sort((a,b)=>a.p-b.p);
