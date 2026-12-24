@@ -4,40 +4,40 @@
 <title>Meu diário de filmes</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Source+Serif+4:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#171c22;--card:#252e39;--acc:#86bfe3;--fg:#e9f1f6;--mut:#8d9dad;color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+:root{--bg:#14181c;--card:#2c3440;--acc:#00e054;--fg:#fff;--mut:#9ab;--line:#456;color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 Graphik,'Inter',system-ui,sans-serif}
 main{max-width:600px;margin:auto;padding-bottom:40px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:6px 14px 10px}
 button,input,textarea,select{font:inherit;color:inherit;max-width:100%}
 button{background:var(--card);border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
-input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--mut);border-radius:8px;padding:8px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
 input[type=color]{height:40px;padding:2px}input[type=checkbox]{width:auto}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;width:auto;min-width:120px}
 .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:19px}
 .ic{background:none;color:var(--mut);font-size:24px;padding:2px 6px}
 nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:10px;padding:3px;margin-top:6px}
 nav button{background:none;color:var(--mut);font-weight:600;padding:6px 0;font-size:15px}
-nav .on{background:var(--mut);color:var(--bg)}
+nav .on{background:var(--line);color:#fff}
 .ban{aspect-ratio:3/2;background:center/cover;-webkit-mask-image:linear-gradient(#000 65%,#0000);mask-image:linear-gradient(#000 65%,#0000)}
 .who{position:relative;display:flex;justify-content:center;margin-top:-20px}
 .fr{width:112px;height:112px}.fr img{width:100%;height:100%;object-fit:cover;display:block}
 .badge{position:absolute;left:calc(50% + 72px);top:42px;border-radius:4px;padding:2px 12px;font-weight:800;color:#fff;white-space:nowrap}
-.c{text-align:center;padding:8px 20px}.mut,a{color:var(--mut)}
-section{border-top:1px solid var(--card);padding:16px 18px}
-h2{font-size:15px;font-weight:600;color:var(--mut);margin:0 0 10px;letter-spacing:.06em}
+.c{text-align:center;padding:8px 20px}.mut{color:var(--mut)}a{color:#40bcf4}
+section{border-top:1px solid var(--line);padding:16px 18px}
+h2{font-size:15px;font-weight:600;color:var(--fg);margin:0 0 10px;letter-spacing:.06em}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
-.p{aspect-ratio:2/3;width:100%;background:var(--card) center/cover;border:1px solid #fff3;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;padding:4px;overflow:hidden;align-self:start}
+.p{aspect-ratio:2/3;width:100%;background:var(--card) center/cover;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;padding:4px;overflow:hidden;align-self:start}
 .item{display:grid;grid-template-columns:70px 1fr;gap:12px;margin-bottom:18px}
 .st{color:var(--acc);letter-spacing:2px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;text-align:center}
 .stats b{display:block;font-size:28px;font-weight:800}
 .bars{display:flex;gap:8px;align-items:end;height:120px;margin-top:18px}
-.bars div{flex:1;text-align:center;font-size:12px;color:var(--mut)}.bars i{display:block;background:var(--acc);border-radius:3px 3px 0 0}
+.bars div{flex:1;text-align:center;font-size:12px;color:var(--mut)}.bars i{display:block;background:#ff8000;border-radius:3px 3px 0 0}
 #m{position:fixed;inset:0;z-index:20;background:#000c;overflow:auto;padding:env(safe-area-inset-top,0px) 10px env(safe-area-inset-bottom,0px)}
 .box{max-width:420px;margin:24px auto;background:var(--card);border-radius:14px;padding:18px;display:grid;gap:10px}
 .box label{display:block}.box img{max-width:100%}
-.box button:not(.p,.pri){border:1px solid #fff2}
+.box button:not(.p,.pri){border:1px solid var(--line)}
 .pri{background:var(--acc);color:#0d1216;font-weight:800}
 svg{vertical-align:-3px;flex:none}
 .stars{display:inline-flex;gap:2px;color:#456}.stars>span{position:relative}.stars svg{display:block}.stars i{position:absolute;left:0;top:0;overflow:hidden;color:#00e054}.ro>span>svg{visibility:hidden}
@@ -48,8 +48,15 @@ svg{vertical-align:-3px;flex:none}
 #cv{display:block;width:100%;max-height:52vh;object-fit:contain}
 .chips{display:flex;gap:6px;overflow-x:auto}.box .chips button{flex:none}.box .chips .on{background:var(--acc);color:#0d1216}
 .scn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.scn .p{aspect-ratio:16/9}
-.act{text-align:center;color:#9ab}.act .stars i{color:#9ab}
-h2 button{float:right;background:none;padding:0;color:var(--mut)}
+.act{text-align:center;color:#9ab}
+h2 button{float:right;background:none;padding:0;color:#40bcf4}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#res.scn{grid-template-columns:1fr 1fr}
+.hero{justify-self:stretch;margin:-18px -18px 0;aspect-ratio:4/3;background:var(--bg) center/cover;border-radius:14px 14px 0 0;-webkit-mask-image:linear-gradient(#000 45%,#0000);mask-image:linear-gradient(#000 45%,#0000)}
+.dp{width:64%;margin:-45% auto 0;position:relative;filter:drop-shadow(0 8px 16px #0009)}
+.box .logo{display:block;margin:auto;max-width:80%;max-height:110px;object-fit:contain}
+#wn{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;background:#a33;padding:10px;border-radius:8px;text-align:center}
+.act button:not(.p){width:100%;padding:4px 0;font-size:12px}
+p,.c{color:var(--mut)}h3.c,.stats b{color:#fff}.stats{color:var(--mut)}.lk,#like{color:#ff8000;accent-color:#ff8000}.tag{color:#40bcf4}
 </style></head><body>
 <main><header><div class="top"><button class="ic" data-a="cfg" aria-label="Configurações"></button><span id="nm"></span><button class="ic" data-a="more" aria-label="Mais opções"></button></div><nav id="nav"></nav></header><div id="v"></div></main>
 <div id="m" hidden></div>
@@ -60,13 +67,16 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 const st=r=>'★'.repeat(r|0)+(r%1?'½':'');
 const DEF='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#9cc3da"/><path d="M0 330 180 90 300 220 470 40 640 230 760 130 900 270V600H0Z" fill="#5f8299"/><path d="M180 90 240 155 200 150 170 190 130 160ZM470 40 560 140 500 125 465 180 420 100Z" fill="#eef5f9"/><path d="M0 420 300 330 560 430 900 350V600H0Z" fill="#e4eef4"/></svg>');
 const SH={'Círculo':'circle(50%)','Arredondado':'inset(0 round 28%)','Quadrado':'inset(0 round 4px)','Hexágono':'polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)','Losango':'polygon(50% 0,100% 50%,50% 100%,0 50%)','Estrela':'polygon(50% 0,65% 25%,100% 34%,80% 62%,85% 100%,50% 88%,15% 100%,20% 62%,0 34%,35% 25%)'};
-let S={name:'evs !!',loc:'skyfall',link:'srlzd.com',bio:'fav genre : sad gays\njames bond enthusiast',btxt:'PATRON',bc:'#4a97dc',shape:'Círculo',fc:'#5d6b7a',fw:2,bg:'#171c22',card:'#252e39',acc:'#86bfe3',banner:'',avatar:'',key:'',
+const LB={bg:'#14181c',card:'#2c3440',acc:'#00e054'};
+const adopt=v=>{Object.assign(S,v);if(v.pv!=2)Object.assign(S,LB)};
+let S={name:'evs !!',loc:'skyfall',link:'srlzd.com',bio:'fav genre : sad gays\njames bond enthusiast',btxt:'PATRON',bc:'#4a97dc',shape:'Círculo',fc:'#5d6b7a',fw:2,...LB,pv:2,banner:'',avatar:'',key:'',
 fav:['Phantom Thread','Gone Girl','Fleabag','Priscilla'].map(t=>({t,y:{'Phantom Thread':'2017','Gone Girl':'2014',Fleabag:'2016',Priscilla:'2023'}[t]})),bicon:'',films:[],watch:[],lists:[]};
 let tab='Profile',E,R=[],BL,DB;
 
 const idb=()=>DB||=new Promise((ok,no)=>{const r=indexedDB.open('filmes',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=no});
-async function load(){try{const d=await idb();const v=await new Promise((ok,no)=>{const r=d.transaction('s').objectStore('s').get('d');r.onsuccess=()=>ok(r.result);r.onerror=no});if(v)Object.assign(S,v)}catch(e){}}
-async function save(){render();try{(await idb()).transaction('s','readwrite').objectStore('s').put(S,'d')}catch(e){}}
+async function load(){try{const d=await idb();const v=await new Promise((ok,no)=>{const r=d.transaction('s').objectStore('s').get('d');r.onsuccess=()=>ok(r.result);r.onerror=no});if(v)adopt(v)}catch(e){}}
+const warn=()=>{if(!$('#wn'))document.body.insertAdjacentHTML('beforeend','<div id="wn">Não consegui salvar neste navegador. Baixe um backup no menu ⋯.</div>')};
+async function save(){render();try{const t=(await idb()).transaction('s','readwrite');t.onabort=warn;t.objectStore('s').put(S,'d')}catch(e){warn()}}
 
 const img=src=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=/^http/.test(src)?src+'?c':src});
 function cover(x,i,X,Y,w,h){const s=Math.max(w/i.width,h/i.height);x.drawImage(i,(i.width-w/s)/2,(i.height-h/s)/2,w/s,h/s,X,Y,w,h)}
@@ -76,7 +86,7 @@ function pick(accept,cb){const i=document.createElement('input');i.type='file';i
 const photo=(w,h,cb)=>pick('image/*',async f=>cb(await shrink(URL.createObjectURL(f),w,h)));
 const dl=(b,n)=>Object.assign(document.createElement('a'),{href:URL.createObjectURL(b),download:n}).click();
 
-async function palette(){const i=await img(S.banner||DEF),x=canvas(32,32).getContext('2d');x.drawImage(i,0,0,32,32);const p=x.getImageData(0,0,32,32).data;let avg=[0,0,0],best=[134,191,227],top=0;
+async function palette(){const i=await img(S.banner||DEF),x=canvas(32,32).getContext('2d');if(!i)return;x.drawImage(i,0,0,32,32);const p=x.getImageData(0,0,32,32).data;let avg=[0,0,0],best=[134,191,227],top=0;
 for(let k=0;k<p.length;k+=4){const q=[p[k],p[k+1],p[k+2]];q.forEach((v,j)=>avg[j]+=v/1024);const mx=Math.max(...q),s=(mx-Math.min(...q))*mx;if(s>top){top=s;best=q}}
 const mix=(a,b,t)=>'#'+a.map((v,j)=>Math.round(v*(1-t)+b[j]*t).toString(16).padStart(2,'0')).join('');
 S.bg=mix(avg,[8,10,14],.84);S.card=mix(avg,[14,18,24],.7);S.acc=mix(best,[255,255,255],.35)}
@@ -99,8 +109,8 @@ ${activity()}
 <section><h2>Seu tempo de cinema</h2><div class="stats">${[[s.h,'horas'],[s.n,'filmes'],[s.days,'dias assistindo'],[s.cur,'dias seguidos'],[s.best,'recorde'],[s.avg,'nota média']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('')}</div>
 <div class="bars">${months.map(([m,h])=>`<div>${h?h.toFixed(0)+'h':''}<i style="height:${h/max*75}px"></i>${m}</div>`).join('')}</div></section>
 <section><button class="pri" data-a="add">Avaliar um filme</button></section>`},
-Diary(){return`<section><button class="pri" data-a="add">Avaliar um filme</button></section><section>${S.films.filter(f=>f.d).sort((a,b)=>b.d.localeCompare(a.d)).map(f=>item(f,`<div>${stars(f.r,18,'ro')} ${f.like?ic('heart',16):''}</div><div class="mut">${f.d.split('-').reverse().join('/')}${f.min?', '+esc(f.min)+' min':''}</div><p class="rv">${esc(f.rv)}</p><div class="row"><button data-a="card" data-i="${f.id}">Compartilhar</button><button data-a="edit" data-i="${f.id}">Editar</button><button data-a="del" data-i="${f.id}">Apagar</button></div>`)).join('')||empty('Seu diário está vazio. Avalie o primeiro filme.')}</section>`},
-Lists(){return`<section class="row"><input id="ln" placeholder="Nome da nova lista"><button class="pri" data-a="newlist">Criar lista</button></section>${S.lists.map((l,i)=>`<section><h2>${esc(l.n)}</h2><div class="g4">${l.items.map((f,j)=>pos(f,`data-a="rmi" data-i="${i},${j}"`)).join('')}</div><div class="row"><input id="li${i}" list="known" placeholder="Título do filme"><button data-a="addi" data-i="${i}">Adicionar</button><button data-a="dellist" data-i="${i}">Apagar lista</button></div></section>`).join('')}<datalist id="known">${[...S.films,...S.watch,...S.fav].map(f=>`<option value="${esc(f.t)}">`).join('')}</datalist>`},
+Diary(){return`<section><button class="pri" data-a="add">Avaliar um filme</button></section><section>${S.films.filter(f=>f.d).sort((a,b)=>b.d.localeCompare(a.d)).map(f=>item(f,`<div>${stars(f.r,18,'ro')} ${f.like?'<span class="lk">'+ic('heart',16)+'</span>':''}</div><div class="mut">${f.d.split('-').reverse().join('/')}${f.min?', '+esc(f.min)+' min':''}</div><p class="rv">${esc(f.rv)}</p><div class="row"><button data-a="card" data-i="${f.id}">Compartilhar</button><button data-a="edit" data-i="${f.id}">Editar</button><button data-a="del" data-i="${f.id}">Apagar</button></div>`)).join('')||empty('Seu diário está vazio. Avalie o primeiro filme.')}</section>`},
+Lists(){return`<section class="row"><input id="ln" placeholder="Nome da nova lista"><button class="pri" data-a="newlist">Criar lista</button></section>${S.lists.map((l,i)=>`<section><h2 class="tag">${esc(l.n)}</h2><div class="g4">${l.items.map((f,j)=>`<div class="act">${pos(f)}<button data-a="rmi" data-i="${i},${j}">Remover</button></div>`).join('')}</div><div class="row"><input id="li${i}" list="known" placeholder="Título do filme"><button data-a="addi" data-i="${i}">Adicionar</button><button data-a="dellist" data-i="${i}">Apagar lista</button></div></section>`).join('')}<datalist id="known">${[...S.films,...S.watch,...S.fav].map(f=>`<option value="${esc(f.t)}">`).join('')}</datalist>`},
 Watchlist(){return`<section><button class="pri" data-a="addw">Adicionar filme</button></section><section>${S.watch.map((f,i)=>item(f,`<div class="row"><button data-a="seen" data-i="${i}">Já assisti</button><button data-a="delw" data-i="${i}">Remover</button></div>`)).join('')||empty('Guarde aqui os filmes que você quer ver.')}</section>`}};
 
 function render(){['bg','card','acc'].forEach(k=>document.documentElement.style.setProperty('--'+k,S[k]));$('#nm').textContent=S.name;
@@ -124,10 +134,10 @@ const g=x.createLinearGradient(0,300,0,720);g.addColorStop(0,S.bg+'00');g.addCol
 const tx=(s,y,z,col='#fff',w=600,X=540,max=980)=>{x.font=`${w} ${z}px Graphik,'Inter',sans-serif`;x.fillStyle=col;x.fillText(s,X,y,max)};
 const poster=async(f,X,Y,w)=>{x.fillStyle=S.card;x.fillRect(X,Y,w,w*1.5);const i=f?.img&&await img(f.img);i?cover(x,i,X,Y,w,w*1.5):tx(f?.t||'',Y+w*.75,Math.max(28,w/12),'#fff',600,X+w/2,w-16)};
 const face=async(y,r)=>{const i=await img(S.avatar||DEF);x.save();x.beginPath();x.arc(540,y,r,0,7);x.clip();if(i)cover(x,i,540-r,y-r,r*2,r*2);x.restore();x.beginPath();x.arc(540,y,r,0,7);x.strokeStyle=S.fc;x.lineWidth=S.fw*3;if(+S.fw)x.stroke()};
-if(f){await poster(f,270,330,540);x.font="700 66px 'Tiempos Headline','Source Serif 4',serif";x.fillStyle='#fff';x.fillText(f.t,540,1240,980);tx(f.y||'',1300,38,'#aab6c2');cardStars(x,f.r||0,f.like,1325);
-x.font="400 38px Graphik,'Inter',sans-serif";let l='',y=1465;for(const w of (f.rv||'').split(/\s+/)){if(l&&x.measureText(l+w).width>880){tx(l,y,38,'#dde6ee',400);l='';y+=50;if(y>1570)break}l+=w+' '}if(y<=1570)tx(l,y,38,'#dde6ee',400);
+if(f){await poster(f,270,330,540);x.font="700 66px 'Tiempos Headline','Source Serif 4',serif";x.fillStyle='#fff';x.fillText(f.t,540,1240,980);tx(f.y||'',1300,38,'#99aabb');cardStars(x,f.r||0,f.like,1325);
+x.font="400 38px Graphik,'Inter',sans-serif";let l='',y=1465;for(const w of (f.rv||'').split(/\s+/)){if(l&&x.measureText(l+w).width>880){tx(l,y,38,'#99aabb',400);l='';y+=50;if(y>1570)break}l+=w+' '}if(y<=1570)tx(l,y,38,'#99aabb',400);
 await face(1710,70);tx(S.name+(S.btxt?'  '+S.btxt:''),1850,40)}
-else{await face(700,120);tx(S.name,915,70,'#fff',800);tx(S.btxt,975,42,S.bc,800);if(S.bicon)draw(x,S.bicon,480-x.measureText(S.btxt).width/2,940,42,S.bc);S.bio.split('\n').forEach((l,i)=>tx(l,1050+i*52,40,'#dde6ee',400));tx('FAVORITES',1235,34,'#aab6c2');
+else{await face(700,120);tx(S.name,915,70,'#fff',800);tx(S.btxt,975,42,S.bc,800);if(S.bicon)draw(x,S.bicon,480-x.measureText(S.btxt).width/2,940,42,S.bc);S.bio.split('\n').forEach((l,i)=>tx(l,1050+i*52,40,'#99aabb',400));tx('FAVORITES',1235,34,'#99aabb');
 for(let i=0;i<4;i++)await poster(S.fav[i],60+i*245,1265,225);const s=stats();tx(`${s.h} horas    ${s.n} filmes    ${s.cur} dias seguidos`,1740,42,S.acc)}
 c.toBlob(b=>{BL=b;modal(`<img src="${URL.createObjectURL(b)}" alt="Seu card"><div class="row"><button class="pri" data-a="share">Compartilhar</button><button data-a="down">Baixar</button><button data-a="x">Fechar</button></div>`)})}
 
@@ -140,35 +150,35 @@ seen(i){const f=S.watch[i];rec(f,1);save();sheet(f)},
 poster(){photo(800,1200,d=>{E.img=d;const b=$('[data-a=poster]');if(b)b.textContent='Pôster escolhido'})},
 ok(){if(E.mode=='log'){const{mode,idx,...o}=E;Object.assign(o,{id:E.id||Date.now(),d:$('#d').value||today(),like:$('#like').checked,rv:$('#rv').value});const i=S.films.findIndex(f=>E.id?f.id==E.id:!f.d&&same(f,o));i<0?S.films.push(o):S.films[i]=o;drop(o);save();return sheet(o)}
 const o=read();if(!o.t)return $('#t').focus();if(E.mode=='add')return sheet(o);if(E.mode=='fav')S.fav[E.idx]=o;else S.watch.push(o);M.hidden=true;save()},
-async find(){const box=$('#res');box.textContent='Buscando…';try{R=(await api('search/multi?query='+encodeURIComponent($('#q').value))).results.filter(r=>r.media_type!='person').slice(0,8);
-box.innerHTML=R.map((r,i)=>pos({t:r.title||r.name,img:r.poster_path&&'https://image.tmdb.org/t/p/w342'+r.poster_path},`data-a="pk" data-i="${i}"`)).join('')||'Nada encontrado'}catch(e){box.textContent='A busca falhou. Confira a chave. Ela pode não funcionar na prévia do chat.'}},
-async pk(i){try{const o=await details(R[i]);if(E.mode=='add')return sheet(o);if(E.mode=='fav')S.fav[E.idx]=o;else S.watch.push(o);M.hidden=true;save()}catch(e){$('#res').textContent='Não consegui carregar. Tente de novo.'}},
+async find(){const s=$('#q')?.value.trim(),box=$('#res');if(!s)return;box.className='g2';box.textContent='Buscando…';try{const l=(await api('search/multi?query='+encodeURIComponent(s))).results;if($('#q')?.value.trim()!=s)return;R=l.filter(r=>r.media_type!='person').slice(0,10);
+box.innerHTML=R.map((r,i)=>pos({t:r.title||r.name,img:r.poster_path&&'https://image.tmdb.org/t/p/w500'+r.poster_path},`data-a="pk" data-i="${i}"`)).join('')||'Nada encontrado'}catch(e){box.textContent='A busca falhou. Confira a chave. Ela pode não funcionar na prévia do chat.'}},
+async pk(i){try{if(E.mode=='banner')return await scenes(R[i]);const o=await details(R[i]);if(E.mode=='add')return sheet(o);if(E.mode=='fav')S.fav[E.idx]=o;else S.watch.push(o);M.hidden=true;save()}catch(e){$('#res').textContent='Não consegui carregar. Tente de novo.'}},
 del(id,b){if(sure(b)){S.films=S.films.filter(f=>f.id!=id);save()}},
 delw(i,b){if(sure(b)){S.watch.splice(i,1);save()}},
 newlist(){const n=$('#ln').value.trim();if(n){S.lists.push({n,items:[]});save()}},
-addi(i){const t=$('#li'+i).value.trim();if(!t)return;const k=[...S.films,...S.watch,...S.fav].find(f=>f.t.toLowerCase()==t.toLowerCase());S.lists[i].items.push(k?{t:k.t,img:k.img}:{t});save()},
+addi(i){const t=$('#li'+i).value.trim();if(!t)return;const k=[...S.films,...S.watch,...S.fav].find(f=>f.t.toLowerCase()==t.toLowerCase());S.lists[i].items.push(k?meta(k):{t});save()},
 rmi(v,b){if(sure(b)){const[i,j]=v.split(',');S.lists[i].items.splice(j,1);save()}},
 dellist(i,b){if(sure(b)){S.lists.splice(i,1);save()}},
 cfg(){const f=(k,l,type='text')=>`<label>${l}<input type="${type}" data-k="${k}" value="${esc(S[k])}"></label>`;
 modal(`<b>Configurações</b>${f('name','Nome')}${f('loc','Local')}${f('link','Link')}<label>Bio<textarea data-k="bio" rows="3">${esc(S.bio)}</textarea></label>
 ${f('btxt','Texto do selo')}<div class="row">${['','star','heart','crown','clapper','diamond','eye'].map(n=>`<button data-a="sym" data-i="${n}">${n?ic(n,18):'Sem ícone'}</button>`).join('')}</div>${f('bc','Cor do selo','color')}
 <label>Formato da moldura<select data-k="shape">${Object.keys(SH).map(n=>`<option ${n==S.shape?'selected':''}>${n}</option>`).join('')}</select></label>${f('fc','Cor da moldura','color')}${f('fw','Espessura da moldura','range" min="0" max="10')}
-<div class="row"><button data-a="banner">Trocar banner</button><button data-a="avatar">Trocar ícone</button></div>${f('bg','Cor do fundo','color')}${f('card','Cor dos blocos','color')}${f('acc','Cor de destaque','color')}<button data-a="pal">Usar as cores do banner</button>
+<div class="row"><button data-a="banner">Banner: foto ou GIF</button><button data-a="bscene">Banner: cena de filme ou série</button><button data-a="avatar">Ícone: foto ou GIF</button></div>${f('bg','Cor do fundo','color')}${f('card','Cor dos blocos','color')}${f('acc','Cor de destaque','color')}<button data-a="pal">Usar as cores do banner</button><button data-a="lb">Voltar à paleta Letterboxd</button>
 ${f('key','Chave ou token da API do TMDB','password')}<span class="mut">Conta grátis em themoviedb.org, depois Configurações, API. Este site usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</span><button class="pri" data-a="done">Concluir</button>`)},
 sym(n){S.bicon=n;save()},
 done(){M.hidden=true;fill()},
-banner(){photo(1200,800,async d=>{S.banner=d;await palette();save();A.cfg()})},
-avatar(){photo(400,400,d=>{S.avatar=d;save()})},
+banner(){media(1200,800,async d=>{S.banner=d;save();A.cfg()})},
+avatar(){media(400,400,d=>{S.avatar=d;save()})},
 async pal(){await palette();save();A.cfg()},
 more(){modal(`<button data-a="card">Criar card do perfil</button><button data-a="backup">Baixar backup</button><button data-a="restore">Restaurar backup</button><button data-a="x">Fechar</button>`)},
 card(id){makeCard(S.films.find(f=>f.id==id))},
 share(){const f=new File([BL],'card.png',{type:'image/png'});navigator.canShare?.({files:[f]})?navigator.share({files:[f]}).catch(()=>{}):dl(BL,'card.png')},
 down(){dl(BL,'card.png')},
 backup(){dl(new Blob([JSON.stringify(S)],{type:'application/json'}),'meus-filmes.json')},
-restore(){pick('.json',async f=>{try{Object.assign(S,JSON.parse(await f.text()));M.hidden=true;save()}catch(e){modal('Esse arquivo não é um backup válido.<button data-a="x">Fechar</button>')}})}
+restore(){pick('.json',async f=>{try{adopt(JSON.parse(await f.text()));M.hidden=true;save()}catch(e){modal('Esse arquivo não é um backup válido.<button data-a="x">Fechar</button>')}})}
 };
 document.onclick=e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.i,b)};
-document.oninput=e=>{const t=e.target,k=t.dataset.k;if(t.id=='r')$('#sv').textContent=st(+t.value);if(k){S[k]=t.value;save()}};
+document.oninput=e=>{const t=e.target,k=t.dataset.k;if(t.id=='q'){clearTimeout(Q);Q=setTimeout(A.find,450)}if(t.id=='r')$('#sv').textContent=st(+t.value);if(k){S[k]=t.value;save()}};
 let P=[],F,FI,drag,V0;
 const I={star:'M12 2l3 6.6 7 .8-5.2 4.8L18.2 21 12 17.4 5.8 21l1.4-6.8L2 9.4l7-.8z',heart:'M12 21S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12z',eye:'M12 5C5 5 1 12 1 12s4 7 11 7 11-7 11-7-4-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z',clock:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.5 4 2.5-1 1.7-5-3.1V6h2z',pin:'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z',cursor:'M3 3l17 7-7 3-3 7z',crown:'M3 7l5 4 4-7 4 7 5-4-2 13H5z',clapper:'M3 9h18v11H3zM2 5l16-4 1 3-16 4z',diamond:'M12 2l9 10-9 10-9-10z'};
 const ic=(n,z=24)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">${n=='gear'?'<g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.5" stroke-width="3" stroke-dasharray="3.3 3.38"/><circle cx="12" cy="12" r="6" stroke-width="2"/><circle cx="12" cy="12" r="2" stroke-width="2"/></g>':n=='dots'?'<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="20" cy="12" r="2.5"/></g>':`<path d="${I[n]}"/>`}</svg>`;
@@ -176,14 +186,15 @@ const fillW=(r,i)=>Math.max(0,Math.min(1,(r||0)-i))*100+'%';
 const stars=(r,z,c='')=>`<span class="stars ${c}">${[0,1,2,3,4].map(i=>`<span>${ic('star',z)}<i style="width:${fillW(r,i)}">${ic('star',z)}</i></span>`).join('')}</span>`;
 const same=(a,b)=>a.t?.toLowerCase()==b.t?.toLowerCase()&&(!a.y||!b.y||a.y==b.y);
 const drop=f=>S.watch=S.watch.filter(x=>!same(x,f));
-const meta=f=>({t:f.t,y:f.y,min:f.min,img:f.img,tm:f.tm,type:f.type});
+const meta=f=>({t:f.t,y:f.y,min:f.min,img:f.img,tm:f.tm,type:f.type,bd:f.bd,lg:f.lg,ov:f.ov});
 function rec(f,make){let r=[...S.films].reverse().find(x=>same(x,f));if(r&&make){S.films.splice(S.films.indexOf(r),1);S.films.push(r)}if(!r&&make){r={...meta(f),id:Date.now(),d:'',r:0,like:false,rv:''};S.films.push(r);drop(f)}return r}
-function sheet(f,slot){F=f;FI=slot;const r=rec(f)||{};
+function sheet(f,slot){F=f;FI=slot;const r=rec(f)||{},bg=f.bd||f.img;
 const b=(a,n,l,on,c)=>`<button data-a="${a}" ${on?`style="color:${c}"`:''}>${ic(n,34)}${l}</button>`;
-modal(`<div class="item">${pos(f,'tabindex="-1"')}<div class="serif"><b>${esc(f.t)}</b><br><span class="mut">${esc(f.y)}</span></div></div>
+modal(`<div class="hero" ${bg?`style="background-image:url('${esc(bg)}')"`:''}></div><div class="dp">${pos(f,'data-a="pics"')}</div>
+${f.lg?`<img class="logo" src="${esc(f.lg)}" alt="${esc(f.t)}">`:`<h3 class="serif c">${esc(f.t)}</h3>`}<div class="mut c">${esc(f.y)}${f.min?', '+esc(f.min)+' min':''}</div>${f.ov?`<p class="serif">${esc(f.ov)}</p>`:''}
 <div class="acts">${b('eye','eye','Assistido',r.id,'#00e054')}${b('like','heart','Curtir',r.like,'#ff8000')}${b('wl','clock','Watchlist',S.watch.some(x=>same(x,f)),'#40bcf4')}</div>
 <div id="rate">${stars(r.r,44)}</div>${r.r?'<button data-a="clear">Limpar nota</button>':''}
-<button data-a="log">Registrar ou resenhar</button><button data-a="tolist">Adicionar a uma lista</button><button data-a="mk">Compartilhar no Instagram</button>${slot!=null?'<button data-a="swap">Trocar favorito ou pôster</button>':''}<button class="pri" data-a="x">Pronto</button>`)}
+<button data-a="log">Registrar ou resenhar</button><button data-a="tolist">Adicionar a uma lista</button><button data-a="mk">Compartilhar no Instagram</button><button data-a="pics">Trocar pôster</button>${slot!=null?'<button data-a="swap">Trocar filme favorito</button><button data-a="unfav">Remover dos favoritos</button>':''}<button class="pri" data-a="x">Pronto</button>`);info(f)}
 async function details(r){const d=await api(r.media_type+'/'+r.id);return{t:d.title||d.name,y:(d.release_date||d.first_air_date||'').slice(0,4),min:d.runtime||d.number_of_episodes*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)||'',img:r.poster_path?'https://image.tmdb.org/t/p/w780'+r.poster_path:'',tm:r.id,type:r.media_type}}
 async function fill(){if(!S.key)return;try{for(const f of [...S.fav,...S.watch,...S.films]){if(!f.t||f.img)continue;const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),r=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];if(r){const o=await details(r);Object.assign(f,{img:o.img,tm:o.tm,type:o.type,min:f.min||o.min})}}save()}catch(e){}}
 function draw(x,n,X,Y,z,col){x.save();x.translate(X,Y);x.scale(z/24,z/24);x.fillStyle=col;x.fill(new Path2D(I[n]),'evenodd');x.restore()}
@@ -195,7 +206,7 @@ like(){const r=rec(F,1);r.like=!r.like;save();sheet(F,FI)},
 wl(){S.watch.some(x=>same(x,F))?drop(F):S.watch.push(meta(F));save();sheet(F,FI)},
 clear(){rec(F).r=0;save();sheet(F,FI)},
 log(){const r=rec(F)||{};form({...meta(F),r:r.r,like:r.like},'log')},
-swap(){form(F,'fav',FI)},
+swap(){form({},'fav',FI)},
 mk(){makeCard(rec(F)||F)},
 tolist(){modal(`<b>Adicionar a uma lista</b>${S.lists.map((l,i)=>`<button data-a="into" data-i="${i}">${esc(l.n)}</button>`).join('')||'<span class="mut">Crie uma lista na aba Lists.</span>'}<button data-a="x">Fechar</button>`)},
 into(i){S.lists[i].items.push(meta(F));save();sheet(F,FI)}
@@ -207,7 +218,7 @@ document.onpointercancel=()=>drag=0;
 document.onpointerup=()=>{if(!drag)return;drag=0;if($('#rv'))E.r=V0;else{rec(F,1).r=V0;save();sheet(F,FI)}};
 $('[data-a=cfg]').innerHTML=ic('gear',28);$('[data-a=more]').innerHTML=ic('dots',30);
 I.lines='M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z';
-function activity(){return`<section><h2>RECENT ACTIVITY <button data-a="tab" data-i="Diary">Ver tudo</button></h2><div class="g4">${S.films.slice(-4).reverse().map(f=>`<div class="act">${pos(f)}${stars(f.r,12,'ro')}<div>${f.like?ic('heart',11):''} ${f.rv?ic('lines',11):''}</div></div>`).join('')||'<span class="mut" style="grid-column:1/-1">Os filmes que você avaliar aparecem aqui.</span>'}</div></section>`}
+function activity(){return`<section><h2>RECENT ACTIVITY <button data-a="tab" data-i="Diary">Ver tudo</button></h2><div class="g4">${S.films.slice(-4).reverse().map(f=>`<div class="act">${pos(f)}${stars(f.r,12,'ro')}<div>${f.like?'<span class="lk">'+ic('heart',11)+'</span>':''} ${f.rv?ic('lines',11):''}</div></div>`).join('')||'<span class="mut" style="grid-column:1/-1">Os filmes que você avaliar aparecem aqui.</span>'}</div></section>`}
 let T0,Op,SC=[],seq=0;const IM={};
 const get=u=>u?IM[u]||=img(u):null;
 function T(x,s,X,Y,z,c='#fff',a='center',serif,max=960){x.font=`700 ${z}px ${serif?"'Tiempos Headline','Source Serif 4',serif":"Graphik,'Inter',sans-serif"}`;x.fillStyle=c;x.textAlign=a;x.fillText(s||'',X,Y,max)}
@@ -219,7 +230,7 @@ const D={
 'Cena cheia'(x,f,H,sc,po){cover(x,sc,0,0,1080,H);fade(x,H*.5,H-100,'#000000');cover(x,po,60,H-420,180,270);T(x,f.t,270,H-300,56,'#fff','left',1,750);T(x,f.y,270,H-245,32,'#bcd','left');marks(x,f,270,H-220,58,1)},
 'Cinema'(x,f,H,sc){x.fillStyle='#000';x.fillRect(0,0,1080,H);const h=452,y=(H-h)/2;cover(x,sc,0,y,1080,h);T(x,f.t,540,y-90,70,'#fff','center',1);T(x,f.y,540,y-40,34,'#9ab');marks(x,f,540,y+h+50,72)},
 'Pôster'(x,f,H,sc,po){cover(x,po,0,0,1080,H);fade(x,H*.65,H-110,'#000000');marks(x,f,540,H-220,80)},
-'Resenha'(x,f,H,sc,po){const y=H*.07;cover(x,po,80,y,220,330);T(x,f.t,340,y+110,56,'#fff','left',1,660);T(x,f.y,340,y+170,34,'#9ab','left');marks(x,f,340,y+205,56,1);if(Op.text&&f.rv){x.font="400 46px 'Tiempos Text','Source Serif 4',serif";x.fillStyle='#dde6ee';x.textAlign='left';para(x,f.rv,80,y+440,920,66,Math.floor((H-y-560)/66))}else cover(x,sc,80,y+390,920,H-y-520)},
+'Resenha'(x,f,H,sc,po){const y=H*.07;cover(x,po,80,y,220,330);T(x,f.t,340,y+110,56,'#fff','left',1,660);T(x,f.y,340,y+170,34,'#9ab','left');marks(x,f,340,y+205,56,1);if(Op.text&&f.rv){x.font="400 46px 'Tiempos Text','Source Serif 4',serif";x.fillStyle='#99aabb';x.textAlign='left';para(x,f.rv,80,y+440,920,66,Math.floor((H-y-560)/66))}else cover(x,sc,80,y+390,920,H-y-520)},
 '3 cenas'(x,f,H,sc,po,three){const h=(H-12)/3;three.forEach((s,i)=>cover(x,s,0,i*(h+6),1080,h));x.fillStyle='#000a';x.fillRect(0,H/2-100,1080,200);x.fillRect(0,H-110,1080,110);T(x,f.t,540,H/2-20,60,'#fff','center',1);marks(x,f,540,H/2+10,64)},
 'Polaroid'(x,f,H,sc){const y=H*.07,h=H*.8;x.fillStyle='#f4f1ea';x.fillRect(60,y,960,h);cover(x,sc,100,y+40,880,h-290);T(x,f.t,540,y+h-165,60,'#14181c','center',1,880);T(x,f.y,540,y+h-115,32,'#667788');marks(x,f,540,y+h-90,60)}};
 async function preview(){const me=++seq,f=T0;await document.fonts.ready;const po=await get(f.img),av=await get(S.avatar||DEF),three=await Promise.all([0,1,2].map(k=>get(Op.up||SC[(Op.i+k)%SC.length]))),sc=three[0]||po||await get(S.banner||DEF),cv=$('#cv'),H=Op.f;if(me!=seq||!cv)return;cv.width=1080;cv.height=H;const x=cv.getContext('2d');x.fillStyle=S.bg;x.fillRect(0,0,1080,H);D[Op.d](x,f,H,sc,po||sc,three.map(i=>i||sc));
@@ -235,5 +246,25 @@ Object.assign(A,{mk(){studio(rec(F)||F)},card(id){id?studio(S.films.find(f=>f.id
 ds(n){Op.d=n;preview()},fm(h){Op.f=+h;preview()},sc(i){Op.i=+i;Op.up='';preview()},
 up(){pick('image/*',f=>{Op.up=URL.createObjectURL(f);preview()})}});
 document.onchange=e=>{const k=e.target.dataset.o;if(k){Op[k]=e.target.checked;preview()}};
+const TM='https://image.tmdb.org/t/p/',W=new WeakSet;let PS,BD,Q;
+const all=()=>[...S.fav,...S.watch,...S.films,...S.lists.flatMap(l=>l.items)];
+const media=(w,h,cb)=>pick('image/*',async f=>{if(f.type!='image/gif')return cb(await shrink(URL.createObjectURL(f),w,h));const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)});
+async function who(f){if(f.tm)return f;const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),m=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];return{tm:m.id,type:m.media_type}}
+async function info(f){if(!S.key||!f.t||f.bd!=null||W.has(f))return;W.add(f);try{const m=await who(f),d=await api(`${m.type}/${m.tm}?append_to_response=images&include_image_language=pt,en,null`),L=d.images.logos,l=L.find(x=>x.iso_639_1=='pt')||L.find(x=>x.iso_639_1=='en')||L[0];
+const o={tm:m.tm,type:m.type,ov:d.overview||'',bd:d.backdrop_path?TM+'w1280'+d.backdrop_path:'',lg:l?TM+'w500'+l.file_path.replace('.svg','.png'):''};
+[f,...all().filter(x=>same(x,f))].forEach(x=>Object.assign(x,o));save();if(F==f&&!M.hidden&&$('.hero'))sheet(f,FI)}catch(e){}finally{W.delete(f)}}
+async function scenes(r){const d=await api(`${r.media_type}/${r.id}/images?include_image_language=null,en`);BD=d.backdrops.sort((a,b)=>!!a.iso_639_1-!!b.iso_639_1).slice(0,30).map(b=>b.file_path);const box=$('#res');box.className='g3 scn';box.innerHTML=BD.map((p,i)=>pos({t:'Cena',img:TM+'w300'+p},`data-a="bn" data-i="${i}"`)).join('')||'Sem cenas.'}
+function setImg(u){if(!u)return;[F,...all().filter(x=>same(x,F))].forEach(x=>x.img=u);save();sheet(F,FI)}
+Object.assign(A,{
+lb(){Object.assign(S,LB);save();A.cfg()},
+unfav(){S.fav[FI]={t:'',y:''};M.hidden=true;save()},
+back(){sheet(F,FI)},
+up2(){photo(800,1200,setImg)},
+pp(i){setImg(TM+'w780'+PS[i])},
+async pics(){const f=F;modal(`<b>Pôsteres de ${esc(f.t)}</b><div class="g2" id="res">${S.key?'Carregando…':'Adicione a chave do TMDB nas Configurações.'}</div><button data-a="up2">Enviar do aparelho</button><button data-a="back">Voltar</button>`);if(!S.key)return;const box=$('#res');try{const m=await who(f),d=await api(`${m.type}/${m.tm}/images?include_image_language=pt,en,null`);PS=d.posters.sort((a,b)=>!a.iso_639_1-!b.iso_639_1).slice(0,30).map(p=>p.file_path);box.innerHTML=PS.map((p,i)=>pos({t:'Pôster',img:TM+'w500'+p},`data-a="pp" data-i="${i}"`)).join('')||'Nenhum pôster encontrado.'}catch(e){box.textContent='Não consegui carregar os pôsteres.'}},
+bscene(){E={mode:'banner'};modal(`<b>Cena para o banner</b><input id="q" placeholder="Nome do filme ou série"><div class="g3" id="res">${S.key?'':'Adicione a chave do TMDB nas Configurações primeiro.'}</div><button data-a="cfg">Voltar</button>`)},
+async bn(i){S.banner=TM+'w1280'+BD[i];save();A.cfg()}
+});
+navigator.storage?.persist?.();
 render();load().then(()=>{render();fill()});
 </script></body></html>
