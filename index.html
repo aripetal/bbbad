@@ -125,9 +125,10 @@ nav button{position:relative;isolation:isolate}nav .on{background:none}nav .on::
 .fh .logo{margin:16px 0 10px;max-width:100%;max-height:96px;filter:drop-shadow(0 2px 8px #0009)}.fh .logo.inv{filter:brightness(0) invert(1)}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.box .lgs button{height:90px;background:#66707a;padding:10px;display:flex;align-items:center;justify-content:center}.lgs img{max-width:100%;max-height:100%}
 .film .hero{background-color:var(--card)}
-.mus{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:none;padding:4px;color:var(--mut);font-size:14px}
-.mus img{width:28px;height:28px;border-radius:50%}.mus svg{flex:none}.mus span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mus b{color:var(--fg);font-weight:600}
-.mus.disc{position:absolute;right:calc(50% + 72px);top:32px;width:48px;height:48px;justify-content:center;border-radius:50%;background:var(--card) center/cover;color:#fff;padding:0}.mus.disc svg{filter:drop-shadow(0 0 3px #000)}
+.mus{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:none;padding:2px 4px;color:var(--mut);font-size:14px}
+.c.mc{padding-top:0;margin-top:-8px}
+.mus svg{flex:none}.mus span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mus b{color:var(--fg);font-weight:600}
+.mus.disc{position:absolute;right:calc(50% + 72px);top:32px;width:48px;height:48px;justify-content:center;border-radius:50%;background:var(--card);color:#fff;padding:0}
 .box button.mr{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:6px;background:none}.mr img{width:44px;height:44px;border-radius:6px}.mr span{min-width:0}.mr small{display:block;color:var(--mut)}
 </style></head><body>
 <main><header><div class="top"><button class="ic" data-a="cfg" aria-label="Configurações"></button><span id="nm"></span><button class="ic" data-a="more" aria-label="Mais opções"></button></div><nav id="nav"></nav></header><div id="v"></div></main>
@@ -548,9 +549,9 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 const AU=new Audio(),PL='M8 5v14l11-7z',PA='M6 5h4v14H6zm8 0h4v14h-4z',NT='M9 18a3 3 0 1 1-2-2.8V5l13-2v13a3 3 0 1 1-2-2.8V7L9 8.400z';
 const sv=(d,z=14)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 function song(side){const s=S.song;if((S.mpos=='side')!=side)return'';
-if(!s){const b=`<button class="mus${side?' disc':''}" data-a="music" aria-label="Adicionar música">${sv(NT,side?20:14)}${side?'':' Adicionar música'}</button>`;return side?b:`<div class="c">${b}</div>`}
+if(!s){const b=`<button class="mus${side?' disc':''}" data-a="music" aria-label="Adicionar música">${sv(NT,side?20:14)}${side?'':' Adicionar música'}</button>`;return side?b:`<div class="c mc">${b}</div>`}
 const i=sv(AU.paused?PL:PA),l=esc(`Tocar ou pausar ${s.t}, de ${s.a}`);
-return side?`<button class="mus disc" data-a="play" aria-label="${l}" title="${l}" style="background-image:url('${esc(s.art)}')">${i}</button>`:`<div class="c"><button class="mus" data-a="play" aria-label="${l}"><img src="${esc(s.art)}" alt=""><span><b>${esc(s.t)}</b> ${esc(s.a)}</span>${i}</button></div>`}
+return side?`<button class="mus disc" data-a="play" aria-label="${l}" title="${l}">${i}</button>`:`<div class="c mc"><button class="mus" data-a="play" aria-label="${l}">${i}<span><b>${esc(s.t)}</b> ${esc(s.a)}</span></button></div>`}
 AU.onplay=AU.onpause=()=>document.querySelector('.mus[data-a=play] path')?.setAttribute('d',AU.paused?PL:PA);
 function itunes(q){return new Promise((ok,no)=>{const cb='it'+Date.now(),s=document.createElement('script');
 const end=()=>{clearTimeout(to);s.remove();window[cb]=()=>{}},fail=()=>{end();no()},to=setTimeout(fail,9000);
