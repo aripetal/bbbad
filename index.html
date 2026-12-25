@@ -259,7 +259,7 @@ for(let i=0;i<4;i++)await poster(S.fav[i],60+i*245,1265,225);const s=stats();tx(
 c.toBlob(b=>{BL=b;modal(`<img src="${URL.createObjectURL(b)}" alt="Seu card"><div class="row"><button class="pri" data-a="share">Compartilhar</button><button data-a="down">Baixar</button><button data-a="x">Fechar</button></div>`)})}
 
 const A={
-tab(n){tab=n;sub='';render()},x(){AC=false;shut()},ac(){AC=!AC;sheet(F,FI)},ovx(i,b){b.classList.toggle('cut')},
+tab(n){if(n=='Search'){SQ='';clearTimeout(Q);scrollTo(0,0)}tab=n;sub='';render()},x(){AC=false;shut()},ac(){AC=!AC;sheet(F,FI)},ovx(i,b){b.classList.toggle('cut')},
 add(){form({},'add')},addw(){form({},'watch')},
 fav(i){const f=S.fav[i];f?.t?sheet(f,+i):form(f||{},'fav',+i)},
 edit(id){form(S.films.find(f=>f.id==id),'log')},
