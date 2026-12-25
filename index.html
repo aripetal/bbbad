@@ -134,6 +134,8 @@ nav button{position:relative;isolation:isolate}nav .on{background:none}nav .on::
 .film .hero.an{opacity:1;animation:bnin .9s ease-out both,kb 14s ease-in-out infinite alternate}
 .fh .logo.an{opacity:1;animation:lgin .9s ease-out both,lgfl 3s ease-in-out infinite alternate}}
 @keyframes kb{to{scale:1.12}}@keyframes bnin{from{opacity:0;scale:1.05}}@keyframes lgin{from{opacity:0;scale:.96;translate:0 6px}}@keyframes lgfl{to{translate:0 -3px}}
+.rtw{position:relative;display:grid;justify-items:center}.ac .rtw button.clr{position:absolute;right:0;top:50%;translate:0 -50%;width:30px;height:30px;padding:0;border:0;background:none;color:var(--mut);font-size:24px}
+#rate{touch-action:none}
 </style></head><body>
 <main><header><div class="top"><button class="ic" data-a="cfg" aria-label="Configurações"></button><span id="nm"></span><button class="ic" data-a="more" aria-label="Mais opções"></button></div><nav id="nav"></nav></header><div id="v"></div></main>
 <div id="m" hidden></div>
@@ -321,16 +323,16 @@ const r=rec(f)||{},x=XT[xk(f)]||{},bg=f.bd,tv=f.type=='tv',w=tv?'esta série':'e
 const mine=r.rv?'Você resenhou '+w:r.r?'Você avaliou '+w:r.id?'Você assistiu '+w:'Avaliar ou registrar';
 const n=(x.h||[]).reduce((a,v)=>a+v,0),mx=Math.max(1,...(x.h||[]));
 const notas=!S.key?'<small>Adicione a chave do TMDB nas Configurações para ver as notas.</small>':x.err?'<small>Não consegui carregar as notas.</small>':!x.h?'<small>Carregando…</small>':!x.votes?'<small>Ainda sem notas no TMDB.</small>':
-`<div class="hist"><span>★</span><div class="hb">${x.h.map((v,i)=>`<i class="${r.r&&Math.round(r.r*2)==i+1?'me':''}" title="${st((i+1)/2)}: ${v}" style="height:${v?Math.max(6,v/mx*100):2}%"></i>`).join('')}</div><div class="av"><b>${x.avg.toFixed(1).replace('.',',')}</b>★★★★★</div></div><small>Média de ${x.votes.toLocaleString('pt-BR')} votos no TMDB. ${n?`Barras: ${n} notas de usuários do TMDB, de ½ a 5 estrelas (de 1 a 10 lá).`:'O TMDB não divulga a distribuição das notas e nenhum usuário deixou nota junto da resenha.'}${r.r?' Sua nota está em destaque.':''}</small>`;
+`<div class="hist"><span>★</span><div class="hb">${x.h.map((v,i)=>`<i class="${r.r&&Math.round(r.r*2)==i+1?'me':''}" title="${st((i+1)/2)}: ${v}" style="height:${v?Math.max(6,v/mx*100):2}%"></i>`).join('')}</div><div class="av"><b>${x.avg.toFixed(1).replace('.',',')}</b>★★★★★</div></div><small>Média de ${x.votes.toLocaleString('pt-BR')} votos no TMDB. ${n?`Barras: ${n} notas de usuários do TMDB, de ½ a 5 estrelas (de 1 a 10 lá).`:'O TMDB não divulga a distribuição das notas e nenhum usuário deixou nota junto da resenha.'}</small>`;
 const rl=x.rvs||[],rvh=!rl.length?'':`<section><h2 class="kk">Avaliações de usuários do TMDB</h2><div class="rvl">${rl.slice(0,RN).map(v=>`<div class="rvi">${v.av?`<img src="${esc(v.av)}" alt="" loading="lazy">`:`<span class="ini">${esc(v.u[0].toUpperCase())}</span>`}<div><b>${esc(v.u)}</b> ${v.r?stars(v.r,13):''} <span class="mut">${v.d?new Date(v.d).toLocaleDateString('pt-BR'):''}</span>${v.tx?`<p class="rvt" data-a="rvx">${esc(v.tx)}</p>`:''}</div></div>`).join('')}</div>${rl.length>RN?`<button data-a="rvm" style="width:100%;margin-top:16px">Ver mais avaliações</button>`:''}</section>`;
 const b=(a,n,l,on,c)=>`<button data-a="${a}" ${on?`style="color:${c}"`:''}>${ic(n,34)}${l}</button>`;
-const tmn=[x.votes?`Média no TMDB: ${x.avg.toFixed(1).replace('.',',')} ★ · ${x.votes.toLocaleString('pt-BR')} votos`:'',r.r?`Sua nota: ${String(r.r).replace('.',',')} ★ = ${r.r*2}/10 no TMDB`:''].filter(Boolean).join('<br>');
+const tmn=[x.votes?`Média no TMDB: ${x.avg.toFixed(1).replace('.',',')} ★ · ${x.votes.toLocaleString('pt-BR')} votos`:''].filter(Boolean).join('<br>');
 const panel=!AC?'':`<div class="shade" data-a="ac"></div><div class="ac"><b>${esc(f.t)}</b>
 <div class="acts">${b('eye','eye','Assistido',r.id,'#00e054')}${b('like','heart','Curtir',r.like,'#ff8000')}${b('wl','clock','Watchlist',S.watch.some(x=>same(x,f)),'#40bcf4')}</div>
-<div id="rate">${stars(r.r,44)}</div>${tmn?`<div class="mut">${tmn}</div>`:''}${r.r?'<button data-a="clear">Limpar nota</button>':''}
+<div class="rtw"><div id="rate">${stars(r.r,44)}</div>${r.r?'<button class="clr" data-a="clear" aria-label="Limpar nota">×</button>':''}</div>${tmn?`<div class="mut">${tmn}</div>`:''}
 <button data-a="log">Registrar ou resenhar</button><button data-a="mk">Compartilhar no Instagram</button><button data-a="pics">Trocar pôster</button><button data-a="logos">Trocar logo</button><button data-a="banners">Trocar banner</button>${slot!=null?'<button data-a="swap">Trocar filme favorito</button><button data-a="unfav">Remover dos favoritos</button>':''}<button class="pri" data-a="ac">Pronto</button></div>`;
 const kp=!top&&[M.scrollTop,$('.ac')?.scrollTop,$('.cast')?.scrollLeft,$('.ov:not(.cut)')];
-modal(`<div class="hero" style="${bg?`background-image:url('${esc(bg)}')`:''}"></div><button class="bk" data-a="x" aria-label="Voltar">‹</button>
+drawFilm(top,`<div class="hero" style="${bg?`background-image:url('${esc(bg)}')`:''}"></div><button class="bk" data-a="x" aria-label="Voltar">‹</button>
 <div class="fh"><div>${f.lg?`<img class="logo" src="${esc(f.lg)}" alt="${esc(f.t)}">`:`<h3>${esc(f.t)}</h3>`}<div class="kk">${esc(f.y)}${x.dir?` • ${tv?'criado':'dirigido'} por`:''}</div>${x.dir?`<b>${esc(x.dir)}</b>`:''}
 <div class="tr">${x.yt?`<a href="https://www.youtube.com/watch?v=${esc(x.yt)}" target="_blank" rel="noopener"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l16 9-16 9z"/></svg>TRAILER</a>`:''}<span>${tv?(f.ep?f.ep+' episódios':''):f.min?esc(f.min)+' min':''}</span></div></div>${pos(f,'data-a="pics"')}</div>
 ${x.tag?`<div class="kk">${esc(x.tag)}</div>`:''}${f.ov?`<p class="ov${f.ov.length>150?' cut':''}" data-a="ovx">${esc(f.ov)}</p>`:''}
@@ -591,5 +593,9 @@ function applyMy(f){const c=myOf(f);if(c)for(const k of ['img','lg','lv','bd','b
 function saveMy(o){let c=myOf(F);if(!c)(S.my||=[]).push(c={t:F.t,y:F.y});if(F.tm)Object.assign(c,{tm:F.tm,type:F.type});Object.assign(c,o)}
 function myImg(r){return S.my?.find(x=>x.tm==r.id&&x.type==r.media_type)?.img}
 function fixCards(){document.querySelectorAll('[data-a=go]').forEach(b=>{const r=SL[b.dataset.i],u=r&&myImg(r);if(u)b.style.backgroundImage=`url("${u}")`})}
+function drawFilm(top,html){const t=document.createElement('template');t.innerHTML=html;const next=[...t.content.children],box=M.querySelector(':scope>.film');
+if(top||!box){modal(html);[...M.firstChild.children].forEach((e,i)=>e.src_=next[i].outerHTML);return}
+const old=[...box.children],use=next.map(n=>{const s=n.outerHTML,i=old.findIndex(o=>o&&o.src_===s&&!o.matches('.ac,.shade'));if(i<0){n.src_=s;return n}const o=old[i];old[i]=null;return o});
+old.forEach(o=>o?.remove());use.forEach((e,i)=>{if(box.children[i]!==e)box.insertBefore(e,box.children[i]||null)})}
 render();load().then(()=>{render();fill();intro();setTimeout(warm,600)});
 </script></body></html>
