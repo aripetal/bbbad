@@ -259,10 +259,12 @@ done(){M.hidden=true;fill()},
 banner(){media(1200,800,async d=>{S.banner=d;save();A.cfg()})},
 avatar(){media(400,400,d=>{S.avatar=d;save()})},
 async pal(){await palette();save();A.cfg()},
-more(){modal(`<button data-a="card">Criar card do perfil</button><button data-a="backup">Baixar backup</button><button data-a="restore">Restaurar backup</button><button data-a="x">Fechar</button>`)},
+more(){modal(`<button data-a="card">Criar card do perfil</button><button data-a="backup">Baixar backup</button><button data-a="restore">Restaurar backup</button><button data-a="lbf">Letterboxd: filmes (CSV)</button><button data-a="lbw">Letterboxd: watchlist (CSV)</button><button data-a="x">Fechar</button>`)},
 card(id){makeCard(S.films.find(f=>f.id==id))},
 share(){const f=new File([BL],'card.png',{type:'image/png'});navigator.canShare?.({files:[f]})?navigator.share({files:[f]}).catch(()=>{}):dl(BL,'card.png')},
 down(){dl(BL,'card.png')},
+lbf(){lbCsv(S.films,'letterboxd-filmes.csv',1)},
+lbw(){lbCsv(S.watch,'letterboxd-watchlist.csv')},
 backup(){dl(new Blob([JSON.stringify(S)],{type:'application/json'}),'meus-filmes.json')},
 restore(){pick('.json',async f=>{try{adopt(JSON.parse(await f.text()));M.hidden=true;save()}catch(e){modal('Esse arquivo não é um backup válido.<button data-a="x">Fechar</button>')}})}
 };
@@ -380,6 +382,11 @@ up(){pick('image/*',f=>{Op.up=URL.createObjectURL(f);Op.d='Cena';preview()})}});
 document.onchange=e=>{const k=e.target.dataset.o;if(k){Op[k]=e.target.checked;preview()}};
 const TM='https://image.tmdb.org/t/p/',W=new WeakSet;let PS,BD,Q,SQ='',SM='pop',SK,SL=[];
 const all=()=>[...S.fav,...S.watch,...S.films];
+function lbCsv(list,name,full){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',l=list.filter(f=>f.t&&f.type!='tv');
+if(!l.length)return modal('Não há filmes para exportar.<button data-a="x">Fechar</button>');
+const h=['tmdbID','Title','Year',...(full?['Rating','WatchedDate','Rewatch','Tags','Review']:[])];
+const row=f=>[f.tm,f.t,f.y,...(full?[f.r||'',f.d,isRw(f)?'true':'',(f.tags||[]).join(', '),f.rv]:[])].map(q).join(',');
+dl(new Blob([[h.join(','),...l.map(row)].join('\n')],{type:'text/csv;charset=utf-8'}),name)}
 const media=(w,h,cb)=>pick('image/*',async f=>{if(f.type!='image/gif')return cb(await shrink(URL.createObjectURL(f),w,h));const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)});
 async function who(f){if(f.tm)return f;const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),m=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];return{tm:m.id,type:m.media_type}}
 async function info(f){if(!S.key||!f.t||f.bd!=null||W.has(f))return;W.add(f);try{const m=await who(f),d=await api(`${m.type}/${m.tm}?append_to_response=images&include_image_language=pt,en,null`),L=d.images.logos,l=L.find(x=>x.iso_639_1=='pt')||L.find(x=>x.iso_639_1=='en')||L[0];
