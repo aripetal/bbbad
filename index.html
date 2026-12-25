@@ -106,6 +106,10 @@ h4{margin:0;padding:8px 18px;background:var(--card);color:#9ab;font-weight:400;t
 .box #rv{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0;font-size:18px;resize:vertical}
 .mk{display:flex;gap:8px;padding-bottom:10px}.box .mk button{width:44px;padding:6px 0}
 blockquote{margin:6px 0;padding-left:12px;border-left:3px solid var(--line)}details summary{color:#9ab;cursor:pointer}
+.p{cursor:pointer}.p:hover,.p:focus-visible{border:2px solid var(--acc)}:focus-visible{outline:2px solid #40bcf4;outline-offset:2px}
+main{max-width:720px}h2{font-weight:400;color:#9ab;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:6px}
+.cast{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}.cast>div{flex:0 0 76px;text-align:center;font-size:12px}.cast img,.cast span{display:block;width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--card);margin-bottom:6px}.cast b{display:block}.film .cast small{margin:0}section>.chips{margin-bottom:12px}
+@media(min-width:640px){.g4.wl{grid-template-columns:repeat(6,1fr)}}
 </style></head><body>
 <main><header><div class="top"><button class="ic" data-a="cfg" aria-label="Configurações"></button><span id="nm"></span><button class="ic" data-a="more" aria-label="Mais opções"></button></div><nav id="nav"></nav></header><div id="v"></div></main>
 <div id="m" hidden></div>
@@ -145,7 +149,6 @@ for(const d of ds){run=d==p+1?run+1:1;p=d;best=Math.max(best,run)}
 return{h,n:new Set(F.map(f=>f.t.toLowerCase()+f.y)).size,days:ds.length,best,cur:Date.parse(today())/864e5-p<=1?run:0,avg:r.length?(r.reduce((a,f)=>a+f.r,0)/r.length).toFixed(1):'–'}}
 
 const pos=(f,a=f?`data-a="open" data-i="${P.push(f)-1}"`:'')=>`<button class="p" ${a} aria-label="${esc(f?.t||'Adicionar')}" ${f?.img?`style="background-image:url('${esc(f.img)}')"`:''}>${f?.img?'':esc(f?.t||'+')}</button>`;
-const item=(f,more)=>`<div class="item">${pos(f)}<div><b>${esc(f.t)}</b> <span class="mut">${esc(f.y)}</span>${more}</div></div>`;
 const empty=t=>`<p class="mut">${t}</p>`;
 
 const V={
@@ -153,22 +156,23 @@ Profile(){const url=/^https?:/.test(S.link)?S.link:'https://'+S.link;
 return`<div class="ban" id="ban"></div><div class="who"><div class="fr" style="clip-path:${SH[S.shape]};background:${S.fc};padding:${+S.fw}px"><img style="clip-path:${SH[S.shape]}" src="${S.avatar||DEF}" alt="Ícone"></div>${S.btxt||S.bicon?`<span class="badge" style="background:${S.bc}">${S.bicon?ic(S.bicon,14)+' ':''}${esc(S.btxt)}</span>`:''}</div>
 <div class="c mut">${ic('pin',16)} ${esc(S.loc)} &nbsp; ${ic('cursor',16)} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(S.link)}</a></div>
 <div class="c">${S.bio.split('\n').map((l,i,a)=>i&&i==a.length-1?`<b>${esc(l)}</b>`:esc(l)).join('<br>')}</div>
-<section><h2>FAVORITES</h2><div class="g4">${S.fav.map((f,i)=>pos(f,`data-a="fav" data-i="${i}"`)).join('')}</div></section>
+<section><h2>Filmes favoritos</h2><div class="g4">${S.fav.map((f,i)=>pos(f,`data-a="fav" data-i="${i}"`)).join('')}</div></section>
 ${activity()}
 ${menu()}
 ${hist()}
 <section><button class="pri" data-a="add">Avaliar um filme</button></section>`},
 Diary(){return`<section><button class="pri" data-a="add">Avaliar um filme</button></section>`+SUB.Diary()},
-Watchlist(){return`<section><button class="pri" data-a="addw">Adicionar filme</button></section><section>${S.watch.map((f,i)=>item(f,`<div class="row"><button data-a="seen" data-i="${i}">Já assisti</button><button data-a="delw" data-i="${i}">Remover</button></div>`)).join('')||empty('Guarde aqui os filmes que você quer ver.')}</section>`}};
+Watchlist(){return`<section><button class="pri" data-a="addw">Adicionar filme</button></section>`+(S.watch.length?wall(S.watch):none('Guarde aqui os filmes que você quer ver.'))}};
 
 const uniq=l=>Object.values(Object.fromEntries(l.map(f=>[(f.t+'|'+f.y).toLowerCase(),f])));
 const byDate=()=>S.films.filter(f=>f.d).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
 const tagsOf=()=>{const m={};S.films.forEach(f=>(f.tags||[]).forEach(t=>m[t]=(m[t]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-const num=n=>n.toLocaleString('en-US');
+const num=n=>n.toLocaleString('pt-BR');
 const none=t=>`<section>${empty(t)}</section>`;
-const sn=(f,l=1)=>`<div class="sn">${f.r?`<span>${st(f.r)}</span>`:''}${f.like?`<i>${ic('heart',15)}</i>`:''}${l&&f.rv?ic('lines',15):''}</div>`;
+const sn=(f,l=1)=>`<div class="sn">${f.r?`<span>${st(f.r)}</span>`:''}${f.like?`<i>${ic('heart',15)}</i>`:''}${l&&f.rv?ic('lines',15):''}${isRw(f)?RW(13):''}</div>`;
 const head=(t,back='')=>`<div class="sh"><button data-a="sec" data-i="${back}" aria-label="Voltar">‹</button><b>${t}</b></div>`;
-const wall=l=>l.length?`<section><div class="g4">${l.slice().reverse().map(f=>`<div>${pos(f)}${sn(f)}</div>`).join('')}</div></section>`:none('Nada por aqui ainda.');
+let SO='new';const ord=l=>{const a=l.slice().reverse();return SO=='new'?a:a.sort((a,b)=>SO=='r'?(b.r||0)-(a.r||0):SO=='y'?(b.y||0)-(a.y||0):a.t.localeCompare(b.t))};
+const wall=l=>l.length?`<section><div class="chips">${[['new','Recentes'],['r','Nota'],['y','Lançamento'],['t','Título']].map(([k,n])=>`<button data-a="so" data-i="${k}" class="${k==SO?'on':''}">${n}</button>`).join('')}</div><div class="g4 wl">${ord(l).map(f=>`<div>${pos(f)}${sn(f)}</div>`).join('')}</div></section>`:none('Nada por aqui ainda.');
 const line=(n,label)=>`<button class="tg plain" data-a="sec" data-i="${n}"><span>${label}</span><em>›</em></button>`;
 function menu(){const d=byDate(),y=d.filter(f=>f.d.startsWith(today().slice(0,4))),two=(a,b)=>`${num(a)} / ${num(b)} this year`;
 return`<section class="menu">${[['Films',two(uniq(S.films).length,uniq(y).length)],['Diary',two(d.length,y.length)],['Reviews',num(S.films.filter(f=>f.rv).length)],['Likes',num(uniq(S.films.filter(f=>f.like)).length)],['Tags',num(tagsOf().length)],['Stats','']].map(([n,v])=>`<button data-a="sec" data-i="${n}"><span>${n}</span><em>${v}</em><b>›</b></button>`).join('')}</section>`}
@@ -177,24 +181,24 @@ async function enrich(){if(busy||!S.key)return;busy=1;let ch;for(const f of S.fi
 const SUB={
 Films:()=>head('Films')+wall(uniq(S.films)),
 Likes:()=>head('Likes')+wall(uniq(S.films.filter(f=>f.like))),
-Diary(){let m='';return(sub?head('Diary'):'')+(byDate().map(f=>{const k=f.d.slice(0,7),h=k==m?'':`<h4>${new Date(f.d+'T12:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h4>`;m=k;
+Diary(){let m='';return(sub?head('Diary'):'')+(byDate().map(f=>{const k=f.d.slice(0,7),h=k==m?'':`<h4>${new Date(f.d+'T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h4>`;m=k;
 return h+`<div class="dr"><span class="day">${+f.d.slice(8)}</span>${pos(f)}<div><b>${esc(f.t)}</b> <small>${esc(f.y)}</small>${sn(f)}</div><button data-a="dm" data-i="${f.id}" aria-label="Opções">•••</button></div>`}).join('')||none('Seu diário está vazio. Avalie o primeiro filme.'))},
 Reviews:()=>head('Reviews')+(byDate().concat(S.films.filter(f=>!f.d)).filter(f=>f.rv).map(f=>`<section class="rw"><b>${esc(f.t)}</b> <small>${esc(f.y)}</small>${sn(f,0)}<div>${pos(f)}${rvw(f)}</div></section>`).join('')||none('Suas resenhas aparecem aqui.')),
 Tags:()=>head('Tags')+(tagsOf().map(([t,n])=>`<button class="tg" data-a="sec" data-i="Tag:${esc(t)}"><span>${esc(t)}</span><em>${n} ›</em></button>`).join('')||none('Adicione tags ao registrar um filme no diário.')),
 Tag:t=>head(esc(t),'Tags')+wall(uniq(S.films.filter(f=>f.tags?.includes(t)))),
-Stats:()=>head('Stats')+line('Year:all','All time')+[...new Set(byDate().map(f=>f.d.slice(0,4)))].map(y=>line('Year:'+y,y)).join(''),
+Stats:()=>head('Stats')+`<section>${tstats().map(tc).join('')}</section>`+line('Year:all','Todo o período')+[...new Set(byDate().map(f=>f.d.slice(0,4)))].map(y=>line('Year:'+y,y)).join(''),
 Year(y){const all_=y=='all',L=all_?S.films:S.films.filter(f=>f.d.startsWith(y)),U=uniq(L),dates=L.filter(f=>f.d).map(f=>f.d);
 const weeks=[...new Set(dates.map(d=>Math.floor((Date.parse(d)/864e5+3)/7)))].sort((a,b)=>a-b);let run=0,best=0,p;for(const w of weeks){run=w==p+1?run+1:1;p=w;best=Math.max(best,run)}
 const per={};dates.forEach(d=>per[d]=(per[d]||0)+1);
 const set=fn=>new Set(U.flatMap(fn)).size;
-const cells=[[num(U.length),'Films'],[num(Math.round(L.reduce((a,f)=>a+(+f.min||0),0)/60)),'Hours'],[num(set(f=>f.dir?f.dir.split(', '):[])),'Directors'],[set(f=>f.co||[]),'Countries'],[best+'w','Longest streak'],[Object.values(per).filter(n=>n>1).length,'2+ film days']];
+const cells=[[num(U.length),'Filmes'],[num(Math.round(L.reduce((a,f)=>a+(+f.min||0),0)/60)),'Horas'],[num(set(f=>f.dir?f.dir.split(', '):[])),'Diretores'],[set(f=>f.co||[]),'Países'],[best,'Semanas seguidas'],[Object.values(per).filter(n=>n>1).length,'Dias com 2+ filmes']];
 const ys=U.map(f=>+f.y).filter(v=>v>1870),lo=Math.min(...ys),hi=Math.max(...ys),cnt=ys.length?Array.from({length:hi-lo+1},(_,i)=>ys.filter(v=>v==lo+i).length):[],mx=Math.max(1,...cnt);
 const dec={};U.filter(f=>f.r&&f.y).forEach(f=>(dec[String(f.y).slice(0,3)+'0s']||=[]).push(f));
 const top=Object.entries(dec).map(([k,l])=>[k,l.reduce((a,f)=>a+f.r,0)/l.length,l.sort((a,b)=>b.r-a.r)]).sort((a,b)=>b[1]-a[1]).slice(0,3);
 enrich();
-return head(all_?'All time':y,'Stats')+`<section><h3 class="life">${all_?'A Life':y}<br>in Film</h3><p class="c">${esc(S.name)}</p><div class="stats">${cells.map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('')}</div></section>`
-+(cnt.length?`<section><h2>By Year</h2><div class="yr">${cnt.map(n=>`<i style="height:${n?Math.max(4,n/mx*100):1}%"></i>`).join('')}</div><div class="ends"><span>${lo}</span><span>${hi}</span></div></section>`:'')
-+(top.length?`<section><h2>Highest Rated Decades</h2>${top.map(([k,a,l])=>`<div class="dec"><b>${k}</b><span>★ Average ${a.toFixed(2)}</span></div><div class="g5">${l.slice(0,10).map(f=>pos(f)).join('')}</div>`).join('')}</section>`:'')}};
+return head(all_?'Todo o período':y,'Stats')+`<section><h3 class="life">${all_?'Uma vida':y}<br>em filmes</h3><p class="c">${esc(S.name)}</p><div class="stats">${cells.map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('')}</div></section>`
++(cnt.length?`<section><h2>Por ano de lançamento</h2><div class="yr">${cnt.map(n=>`<i style="height:${n?Math.max(4,n/mx*100):1}%"></i>`).join('')}</div><div class="ends"><span>${lo}</span><span>${hi}</span></div></section>`:'')
++(top.length?`<section><h2>Décadas mais bem avaliadas</h2>${top.map(([k,a,l])=>`<div class="dec"><b>Anos ${k.slice(0,4)}</b><span>★ Média ${a.toFixed(2).replace('.',',')}</span></div><div class="g5">${l.slice(0,10).map(f=>pos(f)).join('')}</div>`).join('')}</section>`:'')}};
 function render(){['bg','card','acc'].forEach(k=>document.documentElement.style.setProperty('--'+k,S[k]));$('#nm').textContent=S.name;
 $('#nav').innerHTML=Object.keys(V).map(n=>`<button data-a="tab" data-i="${n}" class="${n==tab?'on':''}" aria-label="${n=='Search'?'Buscar':n}">${n=='Search'?ic('search',20):n}</button>`).join('');
 const[k,...r]=sub.split(':');$('#v').innerHTML=sub?SUB[k](r.join(':')):V[tab]();const b=$('#ban');if(b)b.style.backgroundImage=`url("${S.banner||DEF}")`}
@@ -205,7 +209,7 @@ const fmt=t=>{let h=esc(t);for(let k=0;k<2;k++)h=h.replace(/&#60;(i|b|blockquote
 const rvw=f=>{const h=`<div class="rv">${fmt(f.rv)}</div>`;return f.sp?`<details><summary>Contém spoilers. Toque para ler</summary>${h}</details>`:h};
 function logForm(f){const tv=f.type=='tv';modal(`<div class="lh"><button data-a="x">Cancelar</button><b>Assisti</b><button data-a="ok" class="sv">Salvar</button></div>
 <div class="lf"><h3 class="serif">${esc(f.t)} <small>${esc(f.y)}</small></h3>${f.img?`<img src="${esc(f.img)}" alt="">`:''}</div>
-<label class="ln">Data<input id="d" type="date" value="${f.d||today()}"></label>
+<label class="ln">Data<input id="d" type="date" max="${today()}" value="${f.d||today()}"></label>
 <div class="ln"><div><small>Nota</small><div id="rate">${stars(f.r,38)}</div></div><label class="hb2"><input type="checkbox" id="like" hidden ${f.like?'checked':''}>${ic('heart',38)}<small>Curtir</small></label></div>
 <label class="ln">Já tinha visto antes<input type="checkbox" id="rw" ${(f.id?isRw(f):S.films.some(x=>x.d&&same(x,f)))?'checked':''}></label>
 <textarea id="rv" rows="9" placeholder="Escreva sua resenha…">${esc(f.rv)}</textarea>
@@ -214,7 +218,7 @@ function logForm(f){const tv=f.type=='tv';modal(`<div class="lh"><button data-a=
 <label class="ln">Contém spoilers<input type="checkbox" id="sp" ${f.sp?'checked':''}></label>
 <label class="ln">${tv?'Episódios assistidos':'Minutos'}<input id="${tv?'ep':'mn'}" type="number" min="0" value="${esc(tv?f.ep:f.min)}"></label>`);M.scrollTop=0}
 function form(f,mode,idx){E={...f,mode,idx};if(mode=='log')return logForm(f);
-modal(`<b>${{fav:'Filme favorito',watch:'Quero ver',add:'Avaliar filme',log:'Registrar no diário'}[mode]}</b>
+modal(`<b>${{fav:'Filme favorito',watch:'Adicionar à watchlist',add:'Avaliar filme',log:'Registrar no diário'}[mode]}</b>
 ${`${S.key?'<input id="q" type="search" placeholder="Buscar filme ou série"><div class="g3" id="res"></div>':'<span class="mut">Para pôsteres automáticos em alta, adicione a chave do TMDB nas Configurações.</span>'}<div id="man" ${S.key?'hidden':''}>
 <input id="t" placeholder="Título" value="${esc(f.t)}"><div class="row"><input id="y" placeholder="Ano" value="${esc(f.y)}"><input id="min" type="number" placeholder="Duração (min)" value="${esc(f.min)}"></div><button data-a="poster">Enviar pôster do aparelho</button><button class="pri" data-a="ok">${mode=='add'?'Continuar':'Salvar'}</button></div>`}<button data-a="x">Cancelar</button>`);$('#q')?.focus()}
 const read=()=>({t:$('#t').value.trim(),y:$('#y').value,min:$('#min').value,img:E.img,tm:E.tm,type:E.type});
@@ -227,10 +231,7 @@ const g=x.createLinearGradient(0,300,0,720);g.addColorStop(0,S.bg+'00');g.addCol
 const tx=(s,y,z,col='#fff',w=600,X=540,max=980)=>{x.font=`${w} ${z}px Graphik,'Inter',sans-serif`;x.fillStyle=col;x.fillText(s,X,y,max)};
 const poster=async(f,X,Y,w)=>{x.fillStyle=S.card;x.fillRect(X,Y,w,w*1.5);const i=f?.img&&await img(f.img);i?cover(x,i,X,Y,w,w*1.5):tx(f?.t||'',Y+w*.75,Math.max(28,w/12),'#fff',600,X+w/2,w-16)};
 const face=async(y,r)=>{const i=await img(S.avatar||DEF);x.save();x.beginPath();x.arc(540,y,r,0,7);x.clip();if(i)cover(x,i,540-r,y-r,r*2,r*2);x.restore();x.beginPath();x.arc(540,y,r,0,7);x.strokeStyle=S.fc;x.lineWidth=S.fw*3;if(+S.fw)x.stroke()};
-if(f){await poster(f,270,330,540);x.font="700 66px 'Tiempos Headline','Source Serif 4',serif";x.fillStyle='#fff';x.fillText(f.t,540,1240,980);tx(f.y||'',1300,38,'#99aabb');cardStars(x,f.r||0,f.like,1325);
-x.font="400 38px Graphik,'Inter',sans-serif";let l='',y=1465;for(const w of plain(f.rv).split(/\s+/)){if(l&&x.measureText(l+w).width>880){tx(l,y,38,'#99aabb',400);l='';y+=50;if(y>1570)break}l+=w+' '}if(y<=1570)tx(l,y,38,'#99aabb',400);
-await face(1710,70);tx(S.name+(S.btxt?'  '+S.btxt:''),1850,40)}
-else{await face(700,120);tx(S.name,915,70,'#fff',800);tx(S.btxt,975,42,S.bc,800);if(S.bicon)draw(x,S.bicon,480-x.measureText(S.btxt).width/2,940,42,S.bc);S.bio.split('\n').forEach((l,i)=>tx(l,1050+i*52,40,'#99aabb',400));tx('FAVORITES',1235,34,'#99aabb');
+{await face(700,120);tx(S.name,915,70,'#fff',800);tx(S.btxt,975,42,S.bc,800);if(S.bicon)draw(x,S.bicon,480-x.measureText(S.btxt).width/2,940,42,S.bc);S.bio.split('\n').forEach((l,i)=>tx(l,1050+i*52,40,'#99aabb',400));tx('FAVORITOS',1235,34,'#99aabb');
 for(let i=0;i<4;i++)await poster(S.fav[i],60+i*245,1265,225);const s=stats();tx(`${s.h} horas    ${s.n} filmes    ${s.cur} dias seguidos`,1740,42,S.acc)}
 c.toBlob(b=>{BL=b;modal(`<img src="${URL.createObjectURL(b)}" alt="Seu card"><div class="row"><button class="pri" data-a="share">Compartilhar</button><button data-a="down">Baixar</button><button data-a="x">Fechar</button></div>`)})}
 
@@ -239,15 +240,13 @@ tab(n){tab=n;sub='';render()},x(){AC=false;M.hidden=true},ac(){AC=!AC;sheet(F,FI
 add(){form({},'add')},addw(){form({},'watch')},
 fav(i){const f=S.fav[i];f?.t?sheet(f,+i):form(f||{},'fav',+i)},
 edit(id){form(S.films.find(f=>f.id==id),'log')},
-seen(i){const f=S.watch[i];rec(f,1);save();sheet(f)},
 poster(){photo(800,1200,d=>{E.img=d;const b=$('[data-a=poster]');if(b)b.textContent='Pôster escolhido'})},
 ok(){if(E.mode=='log'){const{mode,idx,...o}=E;Object.assign(o,{id:E.id||Date.now(),d:$('#d').value||today(),like:$('#like').checked,rw:$('#rw').checked,rv:$('#rv').value,sp:$('#sp').checked,tags:$('#tags').value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean)});const mn=$('#mn')?.value;if(mn)o.min=+mn;const v=$('#ep')?.value;if(v){const per=o.ep&&+o.min?o.min/o.ep:30;o.ep=+v;o.min=Math.round(per*v)}const i=S.films.findIndex(f=>E.id?f.id==E.id:!f.d&&same(f,o));i<0?S.films.push(o):S.films[i]=o;drop(o);save();return sheet(o)}
-const o=read();if(!o.t)return $('#t').focus();if(E.mode=='add')return sheet(o);if(E.mode=='fav')S.fav[E.idx]=o;else S.watch.push(o);M.hidden=true;save()},
+const o=read();if(!o.t)return $('#t').focus();if(E.mode=='add')return sheet(o);if(E.mode=='fav')S.fav[E.idx]=o;else{drop(o);S.watch.push(o)}M.hidden=true;save()},
 async find(){const s=$('#q')?.value.trim(),box=$('#res'),man=$('#man');if(!s)return;box.className='g3';box.textContent='Buscando…';try{const l=(await api('search/multi?query='+encodeURIComponent(s))).results;if($('#q')?.value.trim()!=s)return;R=l.filter(r=>r.media_type!='person').slice(0,10);
 box.innerHTML=R.map((r,i)=>pos({t:r.title||r.name,img:r.poster_path&&'https://image.tmdb.org/t/p/w500'+r.poster_path},`data-a="pk" data-i="${i}"`)).join('')||'Nada encontrado';if(man)man.hidden=!!R.length}catch(e){box.textContent='A busca falhou. Confira a chave. Ela pode não funcionar na prévia do chat.';if(man)man.hidden=false}},
-async pk(i){try{if(E.mode=='banner')return await scenes(R[i]);const o=await details(R[i]);if(E.mode=='add')return sheet(o);if(E.mode=='fav')S.fav[E.idx]=o;else S.watch.push(o);M.hidden=true;save()}catch(e){$('#res').textContent='Não consegui carregar. Tente de novo.'}},
+async pk(i){try{if(E.mode=='banner')return await scenes(R[i]);const o=await details(R[i]);if(E.mode=='add')return sheet(o);if(E.mode=='fav')S.fav[E.idx]=o;else{drop(o);S.watch.push(o)}M.hidden=true;save()}catch(e){$('#res').textContent='Não consegui carregar. Tente de novo.'}},
 del(id,b){if(sure(b)){M.hidden=true;S.films=S.films.filter(f=>f.id!=id);save()}},
-delw(i,b){if(sure(b)){S.watch.splice(i,1);save()}},
 cfg(){const f=(k,l,type='text')=>`<label>${l}<input type="${type}" data-k="${k}" value="${esc(S[k])}"></label>`;
 modal(`<b>Configurações</b>${f('name','Nome')}${f('loc','Local')}${f('link','Link')}<label>Bio<textarea data-k="bio" rows="3">${esc(S.bio)}</textarea></label>${f('series','Séries favoritas (card Ficha)')}${f('actors','Atrizes e atores (card Ficha)')}
 ${f('btxt','Texto do selo')}<div class="row">${['','star','heart','crown','clapper','diamond','eye'].map(n=>`<button data-a="sym" data-i="${n}">${n?ic(n,18):'Sem ícone'}</button>`).join('')}</div>${f('bc','Cor do selo','color')}
@@ -259,17 +258,16 @@ done(){M.hidden=true;fill()},
 banner(){media(1200,800,async d=>{S.banner=d;save();A.cfg()})},
 avatar(){media(400,400,d=>{S.avatar=d;save()})},
 async pal(){await palette();save();A.cfg()},
-more(){modal(`<button data-a="card">Criar card do perfil</button><button data-a="backup">Baixar backup</button><button data-a="restore">Restaurar backup</button><button data-a="lbf">Letterboxd: filmes (CSV)</button><button data-a="lbw">Letterboxd: watchlist (CSV)</button><button data-a="x">Fechar</button>`)},
-card(id){makeCard(S.films.find(f=>f.id==id))},
+more(){modal(`<button data-a="card">Criar card do perfil</button><button data-a="backup">Baixar backup</button><button data-a="restore">Restaurar backup</button><button data-a="imp">Importar do Letterboxd: diário, notas ou resenhas (CSV)</button><button data-a="imp" data-i="w">Importar do Letterboxd: watchlist (CSV)</button><button data-a="lbf">Exportar filmes (CSV)</button><button data-a="lbw">Exportar watchlist (CSV)</button><button data-a="x">Fechar</button>`)},
 share(){const f=new File([BL],'card.png',{type:'image/png'});navigator.canShare?.({files:[f]})?navigator.share({files:[f]}).catch(()=>{}):dl(BL,'card.png')},
 down(){dl(BL,'card.png')},
 lbf(){lbCsv(S.films,'letterboxd-filmes.csv',1)},
 lbw(){lbCsv(S.watch,'letterboxd-watchlist.csv')},
 backup(){dl(new Blob([JSON.stringify(S)],{type:'application/json'}),'meus-filmes.json')},
-restore(){pick('.json',async f=>{try{adopt(JSON.parse(await f.text()));M.hidden=true;save()}catch(e){modal('Esse arquivo não é um backup válido.<button data-a="x">Fechar</button>')}})}
+restore(){pick('.json',async f=>{try{const v=JSON.parse(await f.text());if(![v.films,v.watch,v.fav].every(Array.isArray))throw 0;adopt(v);M.hidden=true;save()}catch(e){modal('Esse arquivo não é um backup válido.<button data-a="x">Fechar</button>')}})}
 };
 document.onclick=e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.i,b)};
-document.oninput=e=>{const t=e.target,k=t.dataset.k;if(t.id=='sq'){SQ=t.value.trim();clearTimeout(Q);Q=setTimeout(explore,450)}if(t.id=='q'){clearTimeout(Q);Q=setTimeout(A.find,450)}if(t.id=='r')$('#sv').textContent=st(+t.value);if(k){S[k]=t.value;save()}};
+document.oninput=e=>{const t=e.target,k=t.dataset.k;if(t.id=='sq'){SQ=t.value.trim();clearTimeout(Q);Q=setTimeout(explore,450)}if(t.id=='q'){clearTimeout(Q);Q=setTimeout(A.find,450)}if(k){S[k]=t.value;save()}};
 let P=[],F,FI,drag,V0;
 const I={star:'M12 2l3 6.6 7 .8-5.2 4.8L18.2 21 12 17.4 5.8 21l1.4-6.8L2 9.4l7-.8z',heart:'M12 21S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12z',eye:'M12 5C5 5 1 12 1 12s4 7 11 7 11-7 11-7-4-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z',clock:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.5 4 2.5-1 1.7-5-3.1V6h2z',pin:'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z',cursor:'M3 3l17 7-7 3-3 7z',crown:'M3 7l5 4 4-7 4 7 5-4-2 13H5z',clapper:'M3 9h18v11H3zM2 5l16-4 1 3-16 4z',diamond:'M12 2l9 10-9 10-9-10z'};
 const ic=(n,z=24)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">${n=='gear'?'<g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.5" stroke-width="3" stroke-dasharray="3.3 3.38"/><circle cx="12" cy="12" r="6" stroke-width="2"/><circle cx="12" cy="12" r="2" stroke-width="2"/></g>':n=='dots'?'<g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="20" cy="12" r="2.5"/></g>':`<path d="${I[n]}"/>`}</svg>`;
@@ -278,18 +276,18 @@ const stars=(r,z,c='')=>`<span class="stars ${c}">${[0,1,2,3,4].map(i=>`<span>${
 const isRw=f=>f.rw??(!!f.d&&S.films.some(x=>x!=f&&x.d&&same(x,f)&&(x.d<f.d||x.d==f.d&&x.id<f.id)));
 const RW=z=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Revisto"><path d="M20 11A8 8 0 0 0 6 6.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5l2-2.5M20 20v-5h-5"/></svg>`;
 function nota(f,z=10){if(!f)return'';const r=f.r||0;return`<div class="nota">${r?`<span aria-label="Nota ${r} de 5">${ic('star',z).repeat(r|0)}${r%1?'½':''}</span>`:''}${f.like?ic('heart',z):''}${isRw(f)?RW(z):''}${f.rv?ic('lines',z):''}</div>`}
-const same=(a,b)=>a.t?.toLowerCase()==b.t?.toLowerCase()&&(!a.y||!b.y||a.y==b.y);
+const same=(a,b)=>a.tm&&b.tm?a.tm==b.tm&&a.type==b.type:a.t?.toLowerCase()==b.t?.toLowerCase()&&(!a.y||!b.y||a.y==b.y);
 const drop=f=>S.watch=S.watch.filter(x=>!same(x,f));
 const meta=f=>({t:f.t,y:f.y,min:f.min,img:f.img,tm:f.tm,type:f.type,bd:f.bd,lg:f.lg,ov:f.ov,ep:f.ep});
 function rec(f,make){let r=[...S.films].reverse().find(x=>same(x,f));if(r&&make){S.films.splice(S.films.indexOf(r),1);S.films.push(r)}if(!r&&make){r={...meta(f),id:Date.now(),d:'',r:0,like:false,rv:''};S.films.push(r);drop(f)}return r}
 let AC=false,RN=5;const XT={},xk=f=>(f.t+'|'+f.y).toLowerCase();
 async function extra(f){const k=xk(f);if(!S.key||!f.t||XT[k])return;XT[k]={};
 try{const m=await who(f),q=m.type+'/'+m.tm,rv=n=>api(`${q}/reviews?language=en-US&page=${n}`).catch(()=>({results:[]}));
-const[d,r]=await Promise.all([api(q+'?append_to_response=credits,videos&include_video_language=pt,en,null'),rv(1)]);
+const[d,r]=await Promise.all([api(q+'?append_to_response=credits,videos,recommendations&include_video_language=pt,en,null'),rv(1)]);
 let l=r.results;const pg=Math.min(5,r.total_pages||1);if(pg>1)(await Promise.all(Array.from({length:pg-1},(_,i)=>rv(i+2)))).forEach(q=>l=l.concat(q.results||[]));
 const v=(d.videos?.results||[]).filter(v=>v.site=='YouTube'&&v.type=='Trailer'),t=v.find(x=>x.iso_639_1=='pt')||v.find(x=>x.iso_639_1=='en')||v[0],h=Array(10).fill(0);
 for(const x of l){const n=x.author_details?.rating;if(n)h[Math.max(1,Math.min(10,Math.round(n)))-1]++}
-XT[k]={dir:(m.type=='tv'?d.created_by||[]:(d.credits?.crew||[]).filter(c=>c.job=='Director')).map(c=>c.name).join(', '),tag:d.tagline,yt:t?.key,avg:(d.vote_average||0)/2,votes:d.vote_count||0,h,rvs:l.map(o=>{const a=o.author_details||{},p=a.avatar_path,n=a.rating;return{u:a.username||o.author||'Anônimo',r:n?Math.max(1,Math.min(10,Math.round(n)))/2:0,tx:(o.content||'').trim(),d:o.created_at,av:!p?'':p.startsWith('/http')?p.slice(1):'https://image.tmdb.org/t/p/w92'+p}}).filter(v=>v.tx||v.r).sort((a,b)=>!a.r-!b.r)}}catch(e){XT[k]={err:1}}
+XT[k]={gen:(d.genres||[]).map(g=>g.name),cast:(d.credits?.cast||[]).slice(0,15),sim:(d.recommendations?.results||[]).filter(r=>r.poster_path).slice(0,8).map(r=>({...r,media_type:r.media_type||m.type})),dir:(m.type=='tv'?d.created_by||[]:(d.credits?.crew||[]).filter(c=>c.job=='Director')).map(c=>c.name).join(', '),tag:d.tagline,yt:t?.key,avg:(d.vote_average||0)/2,votes:d.vote_count||0,h,rvs:l.map(o=>{const a=o.author_details||{},p=a.avatar_path,n=a.rating;return{u:a.username||o.author||'Anônimo',r:n?Math.max(1,Math.min(10,Math.round(n)))/2:0,tx:(o.content||'').trim(),d:o.created_at,av:!p?'':p.startsWith('/http')?p.slice(1):'https://image.tmdb.org/t/p/w92'+p}}).filter(v=>v.tx||v.r).sort((a,b)=>!a.r-!b.r)}}catch(e){XT[k]={err:1}}
 if(F&&xk(F)==k&&!M.hidden&&$('.film'))sheet(F,FI)}
 function sheet(f,slot){const top=f!==F||M.hidden||!$('.film');if(f!==F){AC=false;RN=5;if(XT[xk(f)]?.err)delete XT[xk(f)]}F=f;FI=slot;
 const r=rec(f)||{},x=XT[xk(f)]||{},bg=f.bd||f.img,tv=f.type=='tv',w=tv?'esta série':'este filme';
@@ -308,14 +306,13 @@ modal(`<div class="hero" ${bg?`style="background-image:url('${esc(bg)}')"`:''}><
 <div class="fh"><div><h3>${esc(f.t)}</h3><div class="kk">${esc(f.y)}${x.dir?` • ${tv?'criado':'dirigido'} por`:''}</div>${x.dir?`<b>${esc(x.dir)}</b>`:''}
 <div class="tr">${x.yt?`<a href="https://www.youtube.com/watch?v=${esc(x.yt)}" target="_blank" rel="noopener"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l16 9-16 9z"/></svg>TRAILER</a>`:''}<span>${tv?(f.ep?f.ep+' episódios':''):f.min?esc(f.min)+' min':''}</span></div></div>${pos(f,'data-a="pics"')}</div>
 ${x.tag?`<div class="kk">${esc(x.tag)}</div>`:''}${f.ov?`<p class="ov${f.ov.length>150?' cut':''}" data-a="ovx">${esc(f.ov)}</p>`:''}
-<section><h2 class="kk">Notas</h2>${notas}</section>${rvh}
+<section><h2 class="kk">Notas</h2>${notas}</section>${xtra(x)}${rvh}
 <section><button class="mine" data-a="ac"><img src="${esc(S.avatar||DEF)}" alt=""><span>${mine} ${r.r?`<em>${ic('star',15).repeat(r.r|0)}${r.r%1?'½':''}</em>`:''}</span>•••</button></section>${panel}`);
 M.firstChild.classList.add('film');if(top)M.scrollTop=0;
 info(f);extra(f);if(r.id&&!r.min)runtime(r).then(()=>{if(r.min){save();if(F==f&&!M.hidden&&$('.hero'))sheet(f,FI)}}).catch(()=>{})}
 async function details(r){const d=await api(r.media_type+'/'+r.id);return{t:d.title||d.name,y:(d.release_date||d.first_air_date||'').slice(0,4),min:d.runtime||d.number_of_episodes*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)||'',img:r.poster_path?'https://image.tmdb.org/t/p/w780'+r.poster_path:'',tm:r.id,type:r.media_type,ep:d.number_of_episodes}}
-async function fill(){if(!S.key)return;try{for(const f of all()){if(!f.t||f.img)continue;const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),r=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];if(r){const o=await details(r);Object.assign(f,{img:o.img,tm:o.tm,type:o.type,min:f.min||o.min})}}for(const f of S.films)if(f.type=='tv'&&f.tm&&f.ep==null){const d=await api('tv/'+f.tm);f.ep=d.number_of_episodes||0;f.min=f.min||f.ep*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)}for(const f of S.films)await runtime(f).catch(()=>{});save()}catch(e){}}
+async function fill(){if(!S.key)return;let n=0;for(const f of all()){if(!f.t||f.img)continue;const c=all().find(x=>x.img&&same(x,f));if(c){Object.assign(f,{img:c.img,tm:c.tm,type:c.type,min:f.min||c.min});continue}try{const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),r=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];if(r){const o=await details(r);Object.assign(f,{img:o.img,tm:o.tm,type:o.type,min:f.min||o.min});if(++n%20==0)await save()}}catch(e){}}for(const f of S.films)if(f.type=='tv'&&f.tm&&f.ep==null)try{const d=await api('tv/'+f.tm);f.ep=d.number_of_episodes||0;f.min=f.min||f.ep*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)}catch(e){}for(const f of S.films)await runtime(f).catch(()=>{});await save()}
 function draw(x,n,X,Y,z,col){x.save();x.translate(X,Y);x.scale(z/24,z/24);x.fillStyle=col;x.fill(new Path2D(I[n]),'evenodd');x.restore()}
-function cardStars(x,r,like,Y){for(let i=0;i<5;i++){const X=320+i*90;draw(x,'star',X,Y,80,'#456');x.save();x.beginPath();x.rect(X,Y,80*Math.max(0,Math.min(1,r-i)),80);x.clip();draw(x,'star',X,Y,80,'#00e054');x.restore()}if(like)draw(x,'heart',790,Y+12,56,'#ff8000')}
 Object.assign(A,{
 rvx(i,b){b.classList.toggle('open')},rvm(){RN+=10;sheet(F,FI)},
 open(i){sheet(P[i])},
@@ -325,7 +322,6 @@ wl(){S.watch.some(x=>same(x,F))?drop(F):S.watch.push(meta(F));save();sheet(F,FI)
 clear(){rec(F).r=0;save();sheet(F,FI)},
 log(){const r=rec(F)||{};form({...meta(F),r:r.r,like:r.like},'log')},
 swap(){form({},'fav',FI)},
-mk(){makeCard(rec(F)||F)},
 });
 const paint=e=>{const q=$('#rate .stars').getBoundingClientRect();V0=Math.max(.5,Math.min(5,Math.ceil((e.clientX-q.left)/q.width*10)/2));$('#rate').querySelectorAll('i').forEach((n,i)=>n.style.width=fillW(V0,i))};
 document.onpointerdown=e=>{if(e.target.closest('#rate')){drag=1;paint(e)}};
@@ -334,7 +330,7 @@ document.onpointercancel=()=>drag=0;
 document.onpointerup=()=>{if(!drag)return;drag=0;if($('#rv'))E.r=V0;else{rec(F,1).r=V0;save();sheet(F,FI)}};
 $('[data-a=cfg]').innerHTML=ic('gear',28);$('[data-a=more]').innerHTML=ic('dots',30);
 I.lines='M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z';I.search='M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z';I.fwd='M14 4l8 7.5-8 7.5v-4c-6 0-9.5 1.5-12 5 0-6 3.5-11 12-12z';
-function activity(){return`<section><h2>RECENT ACTIVITY <button data-a="tab" data-i="Diary">Ver tudo</button></h2><div class="g4">${S.films.slice(-4).reverse().map(f=>`<div class="act">${pos(f)}${nota(f)}</div>`).join('')||'<span class="mut" style="grid-column:1/-1">Os filmes que você avaliar aparecem aqui.</span>'}</div></section>`}
+function activity(){return`<section><h2>Atividade recente <button data-a="tab" data-i="Diary">Ver tudo</button></h2><div class="g4">${S.films.slice(-4).reverse().map(f=>`<div class="act">${pos(f)}${nota(f)}</div>`).join('')||'<span class="mut" style="grid-column:1/-1">Os filmes que você avaliar aparecem aqui.</span>'}</div></section>`}
 let T0,Op,SC=[],seq=0;const IM={};
 const get=u=>u?IM[u]||=img(u):null;
 function T(x,s,X,Y,z,c='#fff',a='center',serif,max=960){x.font=`700 ${z}px ${serif?"'Tiempos Headline','Source Serif 4',serif":"Graphik,'Inter',sans-serif"}`;x.fillStyle=c;x.textAlign=a;x.fillText(s||'',X,Y,max)}
@@ -409,7 +405,7 @@ bscene(){E={mode:'banner'};modal(`<b>Cena para o banner</b><input id="q" placeho
 async bn(i){S.banner=TM+'w1280'+BD[i];save();A.cfg()}
 });
 navigator.storage?.persist?.();
-const dur=m=>{const h=m/60|0;return h<24?`${h}h ${m%60|0}min`:`${h/720|0}m ${h%720/24|0}d ${h%24}h`};
+const dur=m=>{const h=m/60|0;return h<24?`${h}h ${m%60|0}min`:`${h/24|0}d ${h%24}h`};
 function tstats(){const tv=S.films.filter(f=>f.type=='tv'),mv=S.films.filter(f=>f.type!='tv'),sum=(a,k)=>a.reduce((n,f)=>n+(+f[k]||0),0);
 return[['Tempo assistindo filmes',dur(sum(mv,'min')),new Set(mv.map(f=>f.t.toLowerCase()+f.y)).size,'Filmes assistidos'],['Tempo assistindo séries',dur(sum(tv,'min')),sum(tv,'ep'),'Episódios assistidos']]}
 const tc=([t,d,n,l],i)=>`<div class="tc"><h3>${t}<button data-a="sst" data-i="${i}" aria-label="Compartilhar">${ic('fwd')}</button></h3><div class="tc2"><div><b>${d}</b>Tempo assistido</div><div><b>${n}</b>${l}</div></div></div>`;
@@ -431,5 +427,14 @@ async go(i){modal('Carregando…');try{const o=await details(SL[i]),x=all().find
 });
 Object.assign(A,{sec(n){sub=n;render();scrollTo(0,0)},dm(id){modal(`<button data-a="card" data-i="${id}">Compartilhar</button><button data-a="edit" data-i="${id}">Editar</button><button data-a="del" data-i="${id}">Apagar</button><button data-a="x">Fechar</button>`)}});
 A.mark=t=>{const a=$('#rv'),i=a.selectionStart,j=a.selectionEnd;a.setRangeText(`<${t}>${a.value.slice(i,j)}</${t}>`,i,j);a.focus();const c=j>i?j+2*t.length+5:i+t.length+2;a.setSelectionRange(c,c)};
+document.onkeydown=e=>{if(e.key=='Escape'&&!M.hidden)A.x()};function csv(t){const R=[[]];let c='',q=0;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h!='"')c+=h;else if(t[i+1]=='"'){c+=h;i++}else q=0}else if(h=='"')q=1;else if(h==','||h=='\n'){R.at(-1).push(c);c='';if(h=='\n')R.push([])}else if(h!='\r')c+=h}if(c||R.at(-1).length)R.at(-1).push(c);const[H,...B]=R.filter(r=>r.length);return B.map(r=>Object.fromEntries(H.map((k,i)=>[k.trim(),r[i]||''])))}
+A.imp=w=>pick('.csv',async file=>{const rows=csv(await file.text());let n=0;rows.forEach((o,i)=>{const f={t:(o.Name||o.Title||'').trim(),y:o.Year||''};if(!f.t)return;if(o.tmdbID){f.tm=+o.tmdbID;f.type='movie'}
+if(w){if(!all().some(x=>same(x,f))){S.watch.push(f);n++}return}
+const d=o['Watched Date']||o.WatchedDate||'',r=+o.Rating||0,rv=o.Review||'',tags=(o.Tags||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean),m=S.films.find(x=>same(x,f)&&(!d||!x.d||x.d==d));
+if(m){m.d||=d;m.r||=r;m.rv||=rv;if(tags.length)m.tags=tags}else{S.films.push({...f,id:Date.now()+i,d,r,rv,tags,like:false,rw:/^(yes|true)$/i.test(o.Rewatch)});n++}drop(f)});
+await save();modal(`<b>${n} filmes importados</b><span class="mut">${S.key?'Os pôsteres aparecem aos poucos.':'Adicione a chave do TMDB nas Configurações para ver os pôsteres.'}</span><button data-a="x">Fechar</button>`);fill()});
+function xtra(x){const h=(t,b)=>`<section><h2 class="kk">${t}</h2>${b}</section>`;return(x.cast?.length?h('Elenco',`<div class="cast">${x.cast.map(c=>`<div>${c.profile_path?`<img src="${TM}w185${c.profile_path}" alt="" loading="lazy">`:'<span></span>'}<b>${esc(c.name)}</b><small>${esc(c.character)}</small></div>`).join('')}</div>`):'')+(x.gen?.length?h('Gêneros',x.gen.map(esc).join(', ')):'')+(x.sim?.length?h('Filmes parecidos',`<div class="g4">${x.sim.map((r,i)=>pos({t:r.title||r.name,img:TM+'w342'+r.poster_path},`data-a="sim" data-i="${i}"`)).join('')}</div>`):'')}
+A.so=k=>{SO=k;render()};
+A.sim=async i=>{const r=XT[xk(F)].sim[i];modal('Carregando…');try{const o=await details(r),y=all().find(y=>y.img&&same(y,o));if(y)o.img=y.img;if(!M.hidden)sheet(o)}catch(e){modal('Não consegui carregar.<button data-a="x">Fechar</button>')}};
 render();load().then(()=>{render();fill()});
 </script></body></html>
