@@ -130,6 +130,9 @@ nav button{position:relative;isolation:isolate}nav .on{background:none}nav .on::
 .mus svg{flex:none}.mus span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mus b{color:var(--fg);font-weight:600}
 .mus.disc{position:absolute;right:calc(50% + 72px);top:32px;width:48px;height:48px;justify-content:center;border-radius:50%;background:var(--card);color:#fff;padding:0}
 .box button.mr{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:6px;background:none}.mr img{width:44px;height:44px;border-radius:6px}.mr span{min-width:0}.mr small{display:block;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.film .hero{animation:kb 14s ease-in-out infinite alternate}.fh .logo{opacity:0}
+.fh .logo.an{opacity:1;animation:lgin .9s cubic-bezier(.2,.8,.2,1) both,lgfl 3s ease-in-out infinite alternate}}
+@keyframes kb{to{scale:1.12}}@keyframes lgin{from{opacity:0;scale:.75;translate:0 16px}}@keyframes lgfl{to{translate:0 -5px}}
 </style></head><body>
 <main><header><div class="top"><button class="ic" data-a="cfg" aria-label="Configurações"></button><span id="nm"></span><button class="ic" data-a="more" aria-label="Mais opções"></button></div><nav id="nav"></nav></header><div id="v"></div></main>
 <div id="m" hidden></div>
@@ -259,7 +262,7 @@ for(let i=0;i<4;i++)await poster(S.fav[i],60+i*245,1265,225);const s=stats();tx(
 c.toBlob(b=>{BL=b;modal(`<img src="${URL.createObjectURL(b)}" alt="Seu card"><div class="row"><button class="pri" data-a="share">Compartilhar</button><button data-a="down">Baixar</button><button data-a="x">Fechar</button></div>`)})}
 
 const A={
-tab(n){if(n=='Search'){SQ='';clearTimeout(Q);scrollTo(0,0)}tab=n;sub='';render()},x(){AC=false;shut()},ac(){AC=!AC;sheet(F,FI)},ovx(i,b){b.classList.toggle('cut')},
+tab(n){if(n=='Search'){if(tab=='Search'&&!sub&&!SQ)return;SQ='';clearTimeout(Q);scrollTo(0,0)}tab=n;sub='';render()},x(){AC=false;shut()},ac(){AC=!AC;sheet(F,FI)},ovx(i,b){b.classList.toggle('cut')},
 add(){form({},'add')},addw(){form({},'watch')},
 fav(i){const f=S.fav[i];f?.t?sheet(f,+i):form(f||{},'fav',+i)},
 edit(id){form(S.films.find(f=>f.id==id),'log')},
@@ -312,7 +315,7 @@ const v=(d.videos?.results||[]).filter(v=>v.site=='YouTube'&&v.type=='Trailer'),
 for(const x of l){const n=x.author_details?.rating;if(n)h[Math.max(1,Math.min(10,Math.round(n)))-1]++}
 XT[k]={gen:(d.genres||[]).map(g=>g.name),cast:(d.credits?.cast||[]).slice(0,15),sim:(d.recommendations?.results||[]).filter(r=>r.poster_path).slice(0,8).map(r=>({...r,media_type:r.media_type||m.type})),dir:(m.type=='tv'?d.created_by||[]:(d.credits?.crew||[]).filter(c=>c.job=='Director')).map(c=>c.name).join(', '),tag:d.tagline,yt:t?.key,avg:(d.vote_average||0)/2,votes:d.vote_count||0,h,rvs:l.map(o=>{const a=o.author_details||{},p=a.avatar_path,n=a.rating;return{u:a.username||o.author||'Anônimo',r:n?Math.max(1,Math.min(10,Math.round(n)))/2:0,tx:(o.content||'').trim(),d:o.created_at,av:!p?'':p.startsWith('/http')?p.slice(1):'https://image.tmdb.org/t/p/w92'+p}}).filter(v=>v.tx||v.r).sort((a,b)=>!a.r-!b.r)}}catch(e){XT[k]={err:1}}
 if(F&&xk(F)==k&&!M.hidden&&$('.film'))sheet(F,FI)}
-function sheet(f,slot){const top=f!==F||M.hidden||!$('.film');if(f!==F){AC=false;RN=5;if(XT[xk(f)]?.err)delete XT[xk(f)]}F=f;FI=slot;
+function sheet(f,slot){const top=f!==F||M.hidden||!$('.film');if(top)H0=Date.now();if(top||LU!==f.lg){LU=f.lg;L0=0}if(f!==F){AC=false;RN=5;if(XT[xk(f)]?.err)delete XT[xk(f)]}F=f;FI=slot;
 const r=rec(f)||{},x=XT[xk(f)]||{},bg=f.bd,tv=f.type=='tv',w=tv?'esta série':'este filme';
 const mine=r.rv?'Você resenhou '+w:r.r?'Você avaliou '+w:r.id?'Você assistiu '+w:'Avaliar ou registrar';
 const n=(x.h||[]).reduce((a,v)=>a+v,0),mx=Math.max(1,...(x.h||[]));
@@ -324,9 +327,9 @@ const tmn=[x.votes?`Média no TMDB: ${x.avg.toFixed(1).replace('.',',')} ★ · 
 const panel=!AC?'':`<div class="shade" data-a="ac"></div><div class="ac"><b>${esc(f.t)}</b>
 <div class="acts">${b('eye','eye','Assistido',r.id,'#00e054')}${b('like','heart','Curtir',r.like,'#ff8000')}${b('wl','clock','Watchlist',S.watch.some(x=>same(x,f)),'#40bcf4')}</div>
 <div id="rate">${stars(r.r,44)}</div>${tmn?`<div class="mut">${tmn}</div>`:''}${r.r?'<button data-a="clear">Limpar nota</button>':''}
-<button data-a="log">Registrar ou resenhar</button><button data-a="mk">Compartilhar no Instagram</button><button data-a="pics">Trocar pôster</button><button data-a="logos">Trocar logo</button>${slot!=null?'<button data-a="swap">Trocar filme favorito</button><button data-a="unfav">Remover dos favoritos</button>':''}<button class="pri" data-a="ac">Pronto</button></div>`;
-modal(`<div class="hero" ${bg?`style="background-image:url('${esc(bg)}')"`:''}></div><button class="bk" data-a="x" aria-label="Voltar">‹</button>
-<div class="fh"><div>${f.lg?`<img class="logo" src="${esc(f.lg)}" alt="${esc(f.t)}">`:`<h3>${esc(f.t)}</h3>`}<div class="kk">${esc(f.y)}${x.dir?` • ${tv?'criado':'dirigido'} por`:''}</div>${x.dir?`<b>${esc(x.dir)}</b>`:''}
+<button data-a="log">Registrar ou resenhar</button><button data-a="mk">Compartilhar no Instagram</button><button data-a="pics">Trocar pôster</button><button data-a="logos">Trocar logo</button><button data-a="banners">Trocar banner</button>${slot!=null?'<button data-a="swap">Trocar filme favorito</button><button data-a="unfav">Remover dos favoritos</button>':''}<button class="pri" data-a="ac">Pronto</button></div>`;
+modal(`<div class="hero" style="animation-delay:${H0-Date.now()}ms;${bg?`background-image:url('${esc(bg)}')`:''}"></div><button class="bk" data-a="x" aria-label="Voltar">‹</button>
+<div class="fh"><div>${f.lg?`<img class="logo" src="${esc(f.lg)}" alt="${esc(f.t)}" onload="LD(this)">`:`<h3>${esc(f.t)}</h3>`}<div class="kk">${esc(f.y)}${x.dir?` • ${tv?'criado':'dirigido'} por`:''}</div>${x.dir?`<b>${esc(x.dir)}</b>`:''}
 <div class="tr">${x.yt?`<a href="https://www.youtube.com/watch?v=${esc(x.yt)}" target="_blank" rel="noopener"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l16 9-16 9z"/></svg>TRAILER</a>`:''}<span>${tv?(f.ep?f.ep+' episódios':''):f.min?esc(f.min)+' min':''}</span></div></div>${pos(f,'data-a="pics"')}</div>
 ${x.tag?`<div class="kk">${esc(x.tag)}</div>`:''}${f.ov?`<p class="ov${f.ov.length>150?' cut':''}" data-a="ovx">${esc(f.ov)}</p>`:''}
 <section><h2 class="kk">Notas</h2>${notas}</section>${xtra(x)}${rvh}
@@ -443,7 +446,7 @@ async function who(f){if(f.tm)return f;const l=(await api('search/multi?query='+
 const sortLogos=(L,o)=>{const r=k=>{const i=['pt','en',null,o].indexOf(k);return i<0?4:i};return L.sort((a,b)=>r(a.iso_639_1)-r(b.iso_639_1)).map(l=>TM+'w500'+l.file_path.replace('.svg','.png'))};
 const allLogos=m=>api(`${m.type}/${m.tm}/images?language=all`).then(d=>d.logos||[]);
 async function info(f){if(!S.key||!f.t||(f.bd!=null&&(f.lg||f.lv))||W.has(f))return;W.add(f);try{const m=await who(f),[d,L]=await Promise.all([api(`${m.type}/${m.tm}`),allLogos(m)]),own=[f,...all().filter(x=>same(x,f))];
-const o={tm:m.tm,type:m.type,ov:d.overview||'',bd:d.backdrop_path?TM+'w1280'+d.backdrop_path:'',lg:own.find(x=>x.lg)?.lg||sortLogos(L,d.original_language)[0]||'',lv:1};
+const o={tm:m.tm,type:m.type,ov:d.overview||'',bd:own.find(x=>x.bx)?.bd||(d.backdrop_path?TM+'w1280'+d.backdrop_path:''),lg:own.find(x=>x.lg)?.lg||sortLogos(L,d.original_language)[0]||'',lv:1};
 own.forEach(x=>{Object.assign(x,o);x.ep??=d.number_of_episodes;x.min||=d.runtime||(x.ep||0)*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)||''});save();if(F==f&&!M.hidden&&$('.hero')){sheet(f,FI);}}catch(e){}finally{W.delete(f)}}
 let LL=[];
 const pre=u=>{if(/^http/.test(u||''))new Image().src=u};
@@ -455,7 +458,7 @@ try{const m=await who(f);LL=sortLogos(await allLogos(m),'').slice(0,40);box.inne
 lp(i){setLg(LL[i])},
 uplg(){pick('image/*',async file=>{const i=await img(URL.createObjectURL(file));if(!i)return;const k=Math.min(1,1600/i.width,1600/i.height),c=canvas(Math.round(i.width*k),Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);setLg(c.toDataURL('image/png'))})}
 });
-async function scenes(r){const d=await api(`${r.media_type}/${r.id}/images?include_image_language=null,en`);BD=d.backdrops.sort((a,b)=>!!a.iso_639_1-!!b.iso_639_1).slice(0,30).map(b=>b.file_path);const box=$('#res');box.className='g3 scn';box.innerHTML=BD.map((p,i)=>pos({t:'Cena',img:TM+'w780'+p},`data-a="bn" data-i="${i}"`)).join('')||'Sem cenas.'}
+async function scenes(r,act='bn'){const d=await api(`${r.media_type}/${r.id}/images?include_image_language=null,en`);BD=d.backdrops.sort((a,b)=>!!a.iso_639_1-!!b.iso_639_1).slice(0,30).map(b=>b.file_path);const box=$('#res');box.className='g3 scn';box.innerHTML=BD.map((p,i)=>pos({t:'Cena',img:TM+'w780'+p},`data-a="${act}" data-i="${i}"`)).join('')||'Sem cenas.'}
 function setImg(u){if(!u)return;[F,...all().filter(x=>same(x,F))].forEach(x=>x.img=u);AC=false;save();sheet(F,FI)}
 Object.assign(A,{
 sst(i){const[t,d,n,l]=tstats()[i],c=canvas(2160,840),x=c.getContext('2d');x.scale(2,2);
@@ -565,5 +568,14 @@ $('#mq').oninput=e=>{clearTimeout(MT);const q=e.target.value.trim();MT=setTimeou
 A.pickm=i=>{const r=ML[i];S.song={t:r.trackName,a:r.artistName,art:r.artworkUrl100,url:r.previewUrl};AU.src=r.previewUrl;shut();save()};
 A.nomus=()=>{AU.pause();S.song=null;shut();save()};
 A.play=()=>{if(!AU.paused)return AU.pause();if(AU.src!=S.song.url)AU.src=S.song.url;AU.play().catch(e=>{if(e.name!='AbortError')modal('Não consegui tocar essa música. Tente escolher outra.<button data-a="x">Fechar</button>')})};
+// Animação da logo e banner próprio por filme
+let H0=0,L0=0,LU;
+function LD(e){L0||=Date.now();const d=L0-Date.now();e.style.animationDelay=`${d}ms,${d+900}ms`;e.classList.add('an')}
+function setBd(u){[F,...all().filter(x=>same(x,F))].forEach(x=>{x.bd=u;x.bx=u?1:0});AC=false;save();sheet(F,FI)}
+A.banners=()=>{const f=F;modal(`<b>Banner de ${esc(f.t)}</b><button data-a="upbd">Foto ou GIF do aparelho</button>${f.bx?'<button data-a="bdr">Voltar ao banner original</button>':''}<div id="res">${S.key?'Carregando cenas…':'Adicione a chave do TMDB nas Configurações para ver as cenas.'}</div><button data-a="back">Voltar</button>`);
+if(S.key)who(f).then(m=>scenes({media_type:m.type,id:m.tm},'fbd')).catch(()=>{const b=$('#res');if(b)b.textContent='Não consegui carregar as cenas.'})};
+A.fbd=i=>setBd(TM+'w1280'+BD[i]);
+A.upbd=()=>media(1280,880,setBd);
+A.bdr=()=>setBd(null);
 render();load().then(()=>{render();fill();intro();setTimeout(warm,600)});
 </script></body></html>
