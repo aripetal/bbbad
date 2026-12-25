@@ -343,6 +343,19 @@ c.toBlob(b=>{BL=b;modal(`<img src="${URL.createObjectURL(b)}" alt="Seu card"><di
 
 let CT='p';
 const inCfg=()=>!M.hidden&&!!M.querySelector('#pv');
+function encaixa(i){const k=Math.min(1,800/Math.max(i.width,i.height)),w=Math.round(i.width*k),h=Math.round(i.height*k),c=canvas(w,h),x=c.getContext('2d');x.drawImage(i,0,0,w,h);
+const d=x.getImageData(0,0,w,h),p=d.data,mx=w>>1,my=h>>1;
+if(p[(my*w+mx)*4+3]>40){const cores=[],add=(X,Y)=>{const a=(Y*w+X)*4;cores.push([p[a],p[a+1],p[a+2]])};for(let X=-24;X<=24;X+=8)for(let Y=-24;Y<=24;Y+=8)add(mx+X,my+Y);add(1,1);add(w-2,1);add(1,h-2);add(w-2,h-2);
+const igual=a=>p[a+3]<40||cores.some(q=>Math.abs(p[a]-q[0])<30&&Math.abs(p[a+1]-q[1])<30&&Math.abs(p[a+2]-q[2])<30),fila=[my*w+mx],visto=new Uint8Array(w*h);
+for(let X=0;X<w;X++)fila.push(X,(h-1)*w+X);for(let Y=0;Y<h;Y++)fila.push(Y*w,Y*w+w-1);
+while(fila.length){const n=fila.pop();if(visto[n]||!igual(n*4))continue;visto[n]=1;p[n*4+3]=0;const X=n%w;if(X)fila.push(n-1);if(X<w-1)fila.push(n+1);if(n>=w)fila.push(n-w);if(n<w*(h-1))fila.push(n+w)}x.putImageData(d,0,0)}
+let x0=w,y0=h,x1=0,y1=0;for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++)if(p[(Y*w+X)*4+3]>100){x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+let cx=(x0+x1)/2,cy=(y0+y1)/2;const N=180,A=[...Array(N)].map((_,n)=>n*2*Math.PI/N),pct=(l,q)=>[...l].sort((a,b)=>a-b)[Math.floor((l.length-1)*q)];
+const raio=(a,ultimo)=>{let u;for(let r=0;r<w+h;r++){const X=Math.round(cx+r*Math.cos(a)),Y=Math.round(cy+r*Math.sin(a));if(X<0||Y<0||X>=w||Y>=h)break;if(p[(Y*w+X)*4+3]>100){u=r;if(!ultimo)break}}return u};
+for(let n=0;n<6;n++){const D=A.map(a=>raio(a)),v=D.filter(r=>r!=null);if(!v.length)return;const m=pct(v,.5);D.forEach((r,j)=>{if(r==null)return;const e=Math.max(-.15*m,Math.min(.15*m,r-m));cx+=2*e*Math.cos(A[j])/N;cy+=2*e*Math.sin(A[j])/N})}
+const D=A.map(a=>raio(a)).filter(r=>r!=null),F=A.map(a=>raio(a,1)).filter(r=>r!=null);if(!D.length||pct(D,.5)<w*.1)return;
+const meio=pct(F,.97)*1.02,R=Math.min(pct(D,.96)+3,pct(F,.1)-1),lado=Math.round(meio*2),o=canvas(lado,lado);o.getContext('2d').drawImage(c,meio-cx,meio-cy);
+const z=Math.min(600,lado),f=canvas(z,z);f.getContext('2d').drawImage(o,0,0,z,z);return{frame:f.toDataURL('image/png'),fs:+(200*R/lado).toFixed(1),fo:0}}
 function mold(){const av=esc(S.avatar||DEF);if(S.frame){const n=+S.fs,f=`<img class="fp" style="width:${n}%;height:${n}%;left:${50-n/2}%;top:${50-n/2}%" src="${av}" alt="Ícone">`,m=`<img class="fm${S.fo?' op':''}" src="${esc(S.frame)}" alt="">`;return`<div class="fr png">${S.fo?m+f:f+m}</div>`}const c=`clip-path:${SH[S.shape]}`;return`<div class="fr" style="${c};background:${esc(S.fc)};padding:${+S.fw}px"><img style="${c}" src="${av}" alt="Ícone"></div>`}
 const pvw=()=>{const e=M.querySelector('#pv');if(!e)return;const c=`clip-path:${SH[S.shape]}`;
 e.innerHTML=`<div class="pvb"></div>${mold()}<b>${esc(S.name)}</b><div class="pvc">${S.btxt||S.bicon?`<span style="background:${esc(S.bc)};color:var(--on-bc)">${S.bicon?ic(S.bicon,14)+' ':''}${esc(S.btxt)}</span>`:''}<span style="background:var(--card);color:var(--c-fg)">Bloco</span><span class="pri">Destaque</span></div>`;
@@ -375,7 +388,7 @@ ${g('Música',lk('music','Música do perfil',S.song?esc(S.song.t):'Nenhuma'))}
 <div data-p="a"><div class="pv" id="pv"></div>
 ${g('Fotos',lk('avatar','Ícone','foto ou GIF')+lk('banner','Banner','foto ou GIF')+lk('bscene','Banner com cena','filme ou série'))}
 ${g('Selo',f('btxt','Texto')+`<div class="pick">${['','star','heart','crown','clapper','diamond','eye'].map(n=>`<button data-a="sym" data-i="${n}" aria-label="${n?'Ícone do selo':'Sem ícone'}">${n?ic(n,18):'—'}</button>`).join('')}</div><label class="ln">Cor${sw('bc','Cor do selo')}</label>`)}
-${g('Moldura',`<div class="pick">${Object.keys(SH).map(n=>`<button data-a="shp" data-i="${n}" title="${n}" aria-label="${n}"><i style="clip-path:${SH[n]}"></i></button>`).join('')}</div>${S.frame?`<label class="ln">Tamanho da foto<input type="range" min="40" max="100" data-k="fs" value="${+S.fs}"></label>${lk('nomd','Tirar moldura PNG')}`:`<label class="ln">Cor${sw('fc','Cor da moldura')}</label><label class="ln">Espessura<input type="range" min="0" max="10" data-k="fw" value="${esc(S.fw)}"></label>`}${lk('uplm','Enviar minha moldura','PNG')}`)}
+${g('Moldura',`<div class="pick">${Object.keys(SH).map(n=>`<button data-a="shp" data-i="${n}" title="${n}" aria-label="${n}"><i style="clip-path:${SH[n]}"></i></button>`).join('')}</div>${S.frame?`<label class="ln">Tamanho da foto<input type="range" min="20" max="100" step="0.1" data-k="fs" value="${+S.fs}"></label>${lk('nomd','Tirar moldura PNG')}`:`<label class="ln">Cor${sw('fc','Cor da moldura')}</label><label class="ln">Espessura<input type="range" min="0" max="10" data-k="fw" value="${esc(S.fw)}"></label>`}${lk('uplm','Enviar minha moldura','PNG')}`)}
 ${g('Cores do site',`<div class="cores">${[['bg','Fundo'],['card','Blocos'],['acc','Destaque']].map(([k,l])=>`<label>${sw(k,l)}${l}</label>`).join('')}</div>`+lk('pal','Usar as cores do banner')+lk('lb','Voltar à paleta de cor L'))}<button class="zera" data-a="rs" data-i="a">Reiniciar Aparência</button><p class="nt">Volta fotos, selo, moldura e cores ao começo.</p></div>
 <div data-p="k">${g('Pôsteres e informações',col('key','Chave ou token da API do TMDB','password')+`<button class="ln" data-a="guia" data-i="1"><span>Como conseguir a chave</span><em>›</em></button>`)}<p>Conta grátis em themoviedb.org, depois Configurações, API. Este site usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p><button class="zera" data-a="rs" data-i="k">Reiniciar TMDB</button><p class="nt">Remove só a chave deste navegador.</p></div>`);
 mark();if(novo)M.scrollTop=0},
@@ -384,7 +397,7 @@ rs(i,b){if(!sure(b))return;if(i=='p')AU.pause();({p:['name','loc','link','bio','
 sym(n){S.bicon=n;save();mark()},
 shp(n){const t=S.frame;S.shape=n;S.frame='';save();t?A.cfg():mark()},
 nomd(){S.frame='';save();A.cfg()},
-uplm(){pick('image/png,image/webp',async file=>{const i=await img(URL.createObjectURL(file));if(!i)return;const k=Math.min(1,600/Math.max(i.width,i.height)),w=i.width*k,h=i.height*k,z=Math.round(Math.max(w,h)),c=canvas(z,z),x=c.getContext('2d');x.drawImage(i,(z-w)/2,(z-h)/2,w,h);S.fo=x.getImageData(z>>1,z>>1,1,1).data[3]>40?1:0;S.frame=c.toDataURL('image/png');save();A.cfg()})},
+uplm(){pick('image/*',async file=>{const i=await img(URL.createObjectURL(file));if(!i)return;const m=encaixa(i);if(!m)return modal('<div class="lh sub"><button data-a="cfg">‹ Voltar</button><b>Moldura</b><span></span></div><p>Não achei um círculo vazio no meio dessa imagem. Gere outra com o centro livre.</p>');Object.assign(S,m);save();A.cfg()})},
 done(){shut();fill()},
 banner(){media(1200,800,async d=>{S.banner=d;save();A.cfg()})},
 avatar(){media(400,400,d=>{S.avatar=d;save();pvw()})},
