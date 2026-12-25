@@ -123,6 +123,8 @@ nav button{position:relative;isolation:isolate}nav .on{background:none}nav .on::
 .spin{width:34px;height:34px;margin:10px auto;border:3px solid var(--line);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes pop{40%{transform:scale(1.4)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}@keyframes spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
+.fh .logo{margin:16px 0 10px;max-width:100%;max-height:96px;filter:drop-shadow(0 2px 8px #0009)}.fh .logo.inv{filter:brightness(0) invert(1)}
+.lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.box .lgs button{height:90px;background:#66707a;padding:10px;display:flex;align-items:center;justify-content:center}.lgs img{max-width:100%;max-height:100%}
 </style></head><body>
 <main><header><div class="top"><button class="ic" data-a="cfg" aria-label="Configurações"></button><span id="nm"></span><button class="ic" data-a="more" aria-label="Mais opções"></button></div><nav id="nav"></nav></header><div id="v"></div></main>
 <div id="m" hidden></div>
@@ -172,8 +174,7 @@ return`<div class="ban" id="ban"></div><div class="who"><div class="fr" style="c
 <section><h2>Filmes favoritos</h2><div class="g4">${S.fav.map((f,i)=>pos(f,`data-a="fav" data-i="${i}"`)).join('')}</div></section>
 ${activity()}
 ${menu()}
-${hist()}
-<section><button class="pri" data-a="add">Avaliar um filme</button></section>`},
+${hist()}`},
 Diary(){return`<section><button class="pri" data-a="add">Avaliar um filme</button></section>`+SUB.Diary()},
 Watchlist(){return`<section><button class="pri" data-a="addw">Adicionar filme</button></section>`+(S.watch.length?wall(S.watch):none('Guarde aqui os filmes que você quer ver.'))}};
 
@@ -235,7 +236,7 @@ modal(`<b>${{fav:'Filme favorito',watch:'Adicionar à watchlist',add:'Avaliar fi
 ${`${S.key?'<input id="q" type="search" placeholder="Buscar filme ou série"><div class="g3" id="res"></div>':'<span class="mut">Para pôsteres automáticos em alta, adicione a chave do TMDB nas Configurações.</span>'}<div id="man" ${S.key?'hidden':''}>
 <input id="t" placeholder="Título" value="${esc(f.t)}"><div class="row"><input id="y" placeholder="Ano" value="${esc(f.y)}"><input id="min" type="number" placeholder="Duração (min)" value="${esc(f.min)}"></div><button data-a="poster">Enviar pôster do aparelho</button><button class="pri" data-a="ok">${mode=='add'?'Continuar':'Salvar'}</button></div>`}<button data-a="x">Cancelar</button>`);$('#q')?.focus()}
 const read=()=>({t:$('#t').value.trim(),y:$('#y').value,min:$('#min').value,img:E.img,tm:E.tm,type:E.type});
-const api=p=>{const k=S.key.trim(),v4=k.length>40,u=new URL('https://api.themoviedb.org/3/'+p);if(!u.searchParams.has('language'))u.searchParams.set('language','pt-BR');if(!v4)u.searchParams.set('api_key',k);return fetch(u,v4?{headers:{Authorization:'Bearer '+k}}:{}).then(r=>{if(!r.ok)throw 0;return r.json()})};
+const api=p=>{const k=S.key.trim(),v4=k.length>40,u=new URL('https://api.themoviedb.org/3/'+p);if(u.searchParams.get('language')=='all')u.searchParams.delete('language');else if(!u.searchParams.has('language'))u.searchParams.set('language','pt-BR');if(!v4)u.searchParams.set('api_key',k);return fetch(u,v4?{headers:{Authorization:'Bearer '+k}}:{}).then(r=>{if(!r.ok)throw 0;return r.json()})};
 const sure=b=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent='Confirmar?'};
 
 async function makeCard(f){await document.fonts.ready;const c=canvas(1080,1920),x=c.getContext('2d');
@@ -314,14 +315,14 @@ const tmn=[x.votes?`Média no TMDB: ${x.avg.toFixed(1).replace('.',',')} ★ · 
 const panel=!AC?'':`<div class="shade" data-a="ac"></div><div class="ac"><b>${esc(f.t)}</b>
 <div class="acts">${b('eye','eye','Assistido',r.id,'#00e054')}${b('like','heart','Curtir',r.like,'#ff8000')}${b('wl','clock','Watchlist',S.watch.some(x=>same(x,f)),'#40bcf4')}</div>
 <div id="rate">${stars(r.r,44)}</div>${tmn?`<div class="mut">${tmn}</div>`:''}${r.r?'<button data-a="clear">Limpar nota</button>':''}
-<button data-a="log">Registrar ou resenhar</button><button data-a="mk">Compartilhar no Instagram</button><button data-a="pics">Trocar pôster</button>${slot!=null?'<button data-a="swap">Trocar filme favorito</button><button data-a="unfav">Remover dos favoritos</button>':''}<button class="pri" data-a="ac">Pronto</button></div>`;
+<button data-a="log">Registrar ou resenhar</button><button data-a="mk">Compartilhar no Instagram</button><button data-a="pics">Trocar pôster</button><button data-a="logos">Trocar logo</button>${slot!=null?'<button data-a="swap">Trocar filme favorito</button><button data-a="unfav">Remover dos favoritos</button>':''}<button class="pri" data-a="ac">Pronto</button></div>`;
 modal(`<div class="hero" ${bg?`style="background-image:url('${esc(bg)}')"`:''}></div><button class="bk" data-a="x" aria-label="Voltar">‹</button>
-<div class="fh"><div><h3>${esc(f.t)}</h3><div class="kk">${esc(f.y)}${x.dir?` • ${tv?'criado':'dirigido'} por`:''}</div>${x.dir?`<b>${esc(x.dir)}</b>`:''}
+<div class="fh"><div>${f.lg?`<img class="logo" src="${esc(f.lg)}" alt="${esc(f.t)}">`:`<h3>${esc(f.t)}</h3>`}<div class="kk">${esc(f.y)}${x.dir?` • ${tv?'criado':'dirigido'} por`:''}</div>${x.dir?`<b>${esc(x.dir)}</b>`:''}
 <div class="tr">${x.yt?`<a href="https://www.youtube.com/watch?v=${esc(x.yt)}" target="_blank" rel="noopener"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l16 9-16 9z"/></svg>TRAILER</a>`:''}<span>${tv?(f.ep?f.ep+' episódios':''):f.min?esc(f.min)+' min':''}</span></div></div>${pos(f,'data-a="pics"')}</div>
 ${x.tag?`<div class="kk">${esc(x.tag)}</div>`:''}${f.ov?`<p class="ov${f.ov.length>150?' cut':''}" data-a="ovx">${esc(f.ov)}</p>`:''}
 <section><h2 class="kk">Notas</h2>${notas}</section>${xtra(x)}${rvh}
 <section><button class="mine" data-a="ac"><img src="${esc(S.avatar||DEF)}" alt=""><span>${mine} ${r.r?`<em>${ic('star',15).repeat(r.r|0)}${r.r%1?'½':''}</em>`:''}</span>•••</button></section>${panel}`);
-M.firstChild.classList.add('film');if(top){M.scrollTop=0;rise(M.firstChild);zoom(M.querySelector('.hero'))}
+M.firstChild.classList.add('film');if(f.lg)get(f.lg).then(i=>{if(i&&lum(i)<60)M.querySelector('.fh .logo')?.classList.add('inv')});if(top){M.scrollTop=0;rise(M.firstChild);zoom(M.querySelector('.hero'))}
 info(f);extra(f);if(r.id&&!r.min)runtime(r).then(()=>{if(r.min){save();if(F==f&&!M.hidden&&$('.hero'))sheet(f,FI)}}).catch(()=>{})}
 async function details(r){const d=await api(r.media_type+'/'+r.id);return{t:d.title||d.name,y:(d.release_date||d.first_air_date||'').slice(0,4),min:d.runtime||d.number_of_episodes*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)||'',img:r.poster_path?'https://image.tmdb.org/t/p/w780'+r.poster_path:'',tm:r.id,type:r.media_type,ep:d.number_of_episodes}}
 async function fill(){if(!S.key)return;let n=0;for(const f of all()){if(!f.t||f.img)continue;const c=all().find(x=>x.img&&same(x,f));if(c){Object.assign(f,{img:c.img,tm:c.tm,type:c.type,min:f.min||c.min});continue}try{const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),r=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];if(r){const o=await details(r);Object.assign(f,{img:o.img,tm:o.tm,type:o.type,min:f.min||o.min});if(++n%20==0)await save()}}catch(e){}}for(const f of S.films)if(f.type=='tv'&&f.tm&&f.ep==null)try{const d=await api('tv/'+f.tm);f.ep=d.number_of_episodes||0;f.min=f.min||f.ep*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)}catch(e){}for(const f of S.films)await runtime(f).catch(()=>{});await save()}
@@ -346,7 +347,13 @@ I.lines='M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z';I.search='M10 2a8 8 0 1 0 4.9 14.
 function activity(){return`<section><h2>Atividade recente <button data-a="tab" data-i="Diary">Ver tudo</button></h2><div class="g4">${S.films.slice(-4).reverse().map(f=>`<div class="act">${pos(f)}${nota(f)}</div>`).join('')||'<span class="mut" style="grid-column:1/-1">Os filmes que você avaliar aparecem aqui.</span>'}</div></section>`}
 let T0,Op,SC=[],seq=0;const IM={};
 const get=u=>u?IM[u]||=img(u):null;
-function T(x,s,X,Y,z,c='#fff',a='center',serif,max=960){x.font=`700 ${z}px ${serif?"'Tiempos Headline','Source Serif 4',serif":"Graphik,'Inter',sans-serif"}`;x.fillStyle=c;x.textAlign=a;x.fillText(s||'',X,Y,max)}
+let LG;
+const lum=i=>{const q=canvas(40,20).getContext('2d');q.drawImage(i,0,0,40,20);const p=q.getImageData(0,0,40,20).data;let s=0,n=0;for(let k=0;k<p.length;k+=4)if(p[k+3]>128){s+=.3*p[k]+.6*p[k+1]+.1*p[k+2];n++}return n?s/n:255};
+function logoDraw(x,X,Y,z,c,a,max){const i=LG.i,r=i.width/i.height,mw=Math.min(max,800);let h=z*1.8,w=h*r;if(w>mw){w=mw;h=w/r}
+const sw=canvas(1,1),q=sw.getContext('2d');q.fillStyle=c;q.fillRect(0,0,1,1);let im=i;
+if(lum(sw)>128?LG.l<70:LG.l>150){im=canvas(Math.ceil(w),Math.ceil(h));const t=im.getContext('2d');t.drawImage(i,0,0,im.width,im.height);t.globalCompositeOperation='source-in';t.fillStyle=c;t.fillRect(0,0,im.width,im.height)}
+x.drawImage(im,a=='center'?X-w/2:a=='right'?X-w:X,Y-z*.35-h/2,w,h)}
+function T(x,s,X,Y,z,c='#fff',a='center',serif,max=960){if(LG&&s===LG.t&&z>=40)return logoDraw(x,X,Y,z,c,a,max);x.font=`700 ${z}px ${serif?"'Tiempos Headline','Source Serif 4',serif":"Graphik,'Inter',sans-serif"}`;x.fillStyle=c;x.textAlign=a;x.fillText(s||'',X,Y,max)}
 function fade(x,a,b,c){const g=x.createLinearGradient(0,a,0,b);g.addColorStop(0,c+'00');g.addColorStop(1,c);x.fillStyle=g;x.fillRect(0,a,1080,1920)}
 function marks(x,f,X,Y,z,left){if(!Op.rate)return;const n=Math.ceil(f.r||0);let p=left?X:X-(n+(f.like?1:0))*z/2;for(let i=0;i<n;i++,p+=z){x.save();x.beginPath();x.rect(p,Y,z*Math.min(1,f.r-i),z);x.clip();draw(x,'star',p,Y,z,'#00e054');x.restore()}if(f.like)draw(x,'heart',p+z*.15,Y+z*.1,z*.8,'#ff8000')}
 function para(x,s,X,Y,w,lh,n){let l='',k=0;for(const t of s.split(/\s+/)){const m=l?l+' '+t:t;if(l&&x.measureText(m).width>w){if(k==n-1){x.fillText(l+'…',X,Y+k*lh,w);return}x.fillText(l,X,Y+k++*lh,w);l=t}else l=m}x.fillText(l,X,Y+k*lh,w)}
@@ -371,7 +378,7 @@ FT(x,28);x.fillStyle='#99aabb';x.textAlign='left';L.forEach((l,i)=>x.fillText(l,
 'Ficha'(x,f,H,sc,po){x.fillStyle='#181c20';x.fillRect(0,0,1080,H);
 const P=[['séries',S.series],['atrizes/atores',S.actors],['',Op.text&&plain(f.rv)]].filter(p=>p[1]).map(([k,v])=>{FT(x,28);return[k,lines(x,(k?k+' ':'')+v,900,7)]}),end=590+P.reduce((n,p)=>n+p[1].length*42+55,0)+110;
 stage(x,H,108,end);box(x,57,108,966,end-108,30,'#141d26');art(x,po,705,135,273,405,4);
-FT(x,38,700);x.fillStyle='#fff';x.textAlign='left';lines(x,f.t,590,2).forEach((l,i)=>x.fillText(l,70,182+i*46,600));
+x.textAlign='left';if(LG)T(x,f.t,70,215,60,'#fff','left',0,590);else{FT(x,38,700);x.fillStyle='#fff';lines(x,f.t,590,2).forEach((l,i)=>x.fillText(l,70,182+i*46,600))}
 if(f.dir){FT(x,28);x.fillStyle='#8a9bb5';x.fillText('DIRIGIDO POR',70,285);x.fillStyle='#fff';x.fillText(f.dir,70,328,600)}FT(x,28);x.fillStyle='#8a9bb5';x.fillText([f.y,f.min?f.min+' min':''].join('   '),70,420);marks(x,f,70,460,44,1);
 let y=620;x.textAlign='left';for(const[k,l]of P){l.forEach((s,i)=>{let X=70;FT(x,28);x.textAlign='left';x.fillStyle='#8a9bb5';if(!i&&k){FT(x,28,700);x.fillText(k,X,y);X+=x.measureText(k).width;s=s.slice(k.length);FT(x,28)}x.fillText(s,X,y);y+=42});y+=55}
 T(x,'( '+S.name+' )',540,end-45,32,'#567')}};
@@ -402,12 +409,12 @@ Postal:DN('#3c6e91',(x,f,o)=>{x.translate(540,700);x.rotate(-.05);x.translate(-5
 Claquete:DN('#e7b416',(x,f,o)=>{box(x,90,60,900,1240,18,'#161616',1);for(let i=0;i<8;i+=2){const X=132+i*105;x.fillStyle='#fff';x.beginPath();x.moveTo(X,60);x.lineTo(X+105,60);x.lineTo(X+63,170);x.lineTo(X-42,170);x.fill()}art(x,o.po,300,220,480,700,8);T(x,'Filme',130,990,30,'#999','left');T(x,f.t,130,1045,50,'#fff','left',0,820);T(x,'Direção',130,1120,30,'#999','left');T(x,f.dir||f.y,130,1170,36,'#fff','left',0,450);T(x,'Nota',620,1120,30,'#999','left');T(x,o.n,620,1170,40,'#e7b416','left');T(x,o.by,540,1260,32,'#999')}),
 'Calendário':DN('#b9c6d8',(x,f,o)=>{const l=k=>o.d.toLocaleDateString('pt-BR',k);box(x,140,30,800,1350,30,'#fff',1);box(x,140,30,800,170,[30,30,0,0],'#d7372f');T(x,l({month:'long',year:'numeric'}),540,140,64);T(x,o.d.getDate(),540,440,250,'#1a1a1a');T(x,l({weekday:'long'}),540,510,36,'#777');art(x,o.po,330,560,420,630,10);T(x,f.t,540,1270,48,'#1a1a1a','center',0,740);T(x,o.n,540,1340,40,'#d7372f')})
 });
-async function preview(){const me=++seq,f=T0;await document.fonts.ready;const po=await get(f.img),av=await get(S.avatar||DEF),sc=await get(Op.up||SC[Op.i%SC.length])||po||await get(S.banner||DEF),cv=$('#cv'),H=Op.f;if(me!=seq||!cv)return;cv.width=1080;cv.height=H;const x=cv.getContext('2d');x.save();D[Op.d](x,f,H,sc,po||sc,av);x.restore();
+async function preview(){const me=++seq,f=T0;await document.fonts.ready;const li=Op.lg&&await get(f.lg),po=await get(f.img),av=await get(S.avatar||DEF),sc=await get(Op.up||SC[Op.i%SC.length])||po||await get(S.banner||DEF),cv=$('#cv'),H=Op.f;if(me!=seq||!cv)return;cv.width=1080;cv.height=H;const x=cv.getContext('2d');x.save();LG=li&&{t:f.t,i:li,l:lum(li)};D[Op.d](x,f,H,sc,po||sc,av);LG=null;x.restore();
 BL=null;cv.toBlob(b=>BL=b);M.querySelectorAll('[data-a=ds],[data-a=fm]').forEach(b=>b.classList.toggle('on',b.dataset.i==Op.d||b.dataset.i==H))}
 async function credits(f){if(!S.key||f.dir!=null)return;try{const m=await who(f),d=await api(`${m.type}/${m.tm}?append_to_response=credits`);f.dir=(m.type=='tv'?d.created_by||[]:d.credits.crew.filter(c=>c.job=='Director')).map(c=>c.name).join(', ');f.min||=d.runtime||'';if(T0==f)preview()}catch(e){}}
-async function studio(f){T0=f;Op={d:'Clássico',f:1920,rate:1,text:1,i:0,up:''};SC=[];
-modal(`<canvas id="cv"></canvas><div class="chips">${Object.keys(D).map(n=>`<button data-a="ds" data-i="${n}">${n}</button>`).join('')}</div><div class="chips">${[['Story',1920],['Feed',1350],['Quadrado',1080]].map(([n,h])=>`<button data-a="fm" data-i="${h}">${n}</button>`).join('')}</div><div class="row"><label><input type="checkbox" data-o="rate" checked> Minha nota</label><label><input type="checkbox" data-o="text" checked> Resenha</label></div><div class="scn" id="scn"></div><button data-a="up">Usar uma cena do aparelho</button><div class="row"><button class="pri" data-a="share">Compartilhar</button><button data-a="down">Baixar</button><button data-a="x">Fechar</button></div>`);
-preview();credits(f);const box=$('#scn');if(!S.key){box.innerHTML='<span class="mut" style="grid-column:1/-1">Adicione a chave do TMDB nas Configurações para ver cenas do filme.</span>';return}
+async function studio(f){T0=f;Op={d:'Clássico',f:1920,rate:1,text:1,lg:1,i:0,up:''};SC=[];
+modal(`<canvas id="cv"></canvas><div class="chips">${Object.keys(D).map(n=>`<button data-a="ds" data-i="${n}">${n}</button>`).join('')}</div><div class="chips">${[['Story',1920],['Feed',1350],['Quadrado',1080]].map(([n,h])=>`<button data-a="fm" data-i="${h}">${n}</button>`).join('')}</div><div class="row"><label><input type="checkbox" data-o="rate" checked> Minha nota</label><label><input type="checkbox" data-o="text" checked> Resenha</label><label><input type="checkbox" data-o="lg" checked> Logo</label></div><div class="scn" id="scn"></div><button data-a="up">Usar uma cena do aparelho</button><div class="row"><button class="pri" data-a="share">Compartilhar</button><button data-a="down">Baixar</button><button data-a="x">Fechar</button></div>`);
+preview();credits(f);info(f).then(()=>{if(T0==f)preview()});const box=$('#scn');if(!S.key){box.innerHTML='<span class="mut" style="grid-column:1/-1">Adicione a chave do TMDB nas Configurações para ver cenas do filme.</span>';return}
 try{let{tm,type}=f;if(!tm){const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),m=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];tm=m.id;type=m.media_type}
 const b=(await api(`${type}/${tm}/images?include_image_language=null,en,pt`)).backdrops.sort((a,b)=>!!a.iso_639_1-!!b.iso_639_1).slice(0,12);
 if(T0!=f)return;SC=b.map(i=>'https://image.tmdb.org/t/p/w1280'+i.file_path);box.innerHTML=b.map((i,n)=>pos({t:' ',img:'https://image.tmdb.org/t/p/w300'+i.file_path},`data-a="sc" data-i="${n}"`)).join('');preview()}catch(e){box.textContent='Não consegui carregar as cenas.'}}
@@ -424,9 +431,19 @@ const row=f=>[f.tm,f.t,f.y,...(full?[f.r||'',f.d,isRw(f)?'true':'',(f.tags||[]).
 dl(new Blob([[h.join(','),...l.map(row)].join('\n')],{type:'text/csv;charset=utf-8'}),name)}
 const media=(w,h,cb)=>pick('image/*',async f=>{if(f.type!='image/gif')return cb(await shrink(URL.createObjectURL(f),w,h));const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)});
 async function who(f){if(f.tm)return f;const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),m=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];return{tm:m.id,type:m.media_type}}
-async function info(f){if(!S.key||!f.t||f.bd!=null||W.has(f))return;W.add(f);try{const m=await who(f),d=await api(`${m.type}/${m.tm}?append_to_response=images&include_image_language=pt,en,null`),L=d.images.logos,l=L.find(x=>x.iso_639_1=='pt')||L.find(x=>x.iso_639_1=='en')||L[0];
-const o={tm:m.tm,type:m.type,ov:d.overview||'',bd:d.backdrop_path?TM+'w1280'+d.backdrop_path:'',lg:l?TM+'w500'+l.file_path.replace('.svg','.png'):''};
-[f,...all().filter(x=>same(x,f))].forEach(x=>{Object.assign(x,o);x.ep??=d.number_of_episodes;x.min||=d.runtime||(x.ep||0)*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)||''});save();if(F==f&&!M.hidden&&$('.hero'))sheet(f,FI)}catch(e){}finally{W.delete(f)}}
+const sortLogos=(L,o)=>{const r=k=>{const i=['pt','en',null,o].indexOf(k);return i<0?4:i};return L.sort((a,b)=>r(a.iso_639_1)-r(b.iso_639_1)).map(l=>TM+'w500'+l.file_path.replace('.svg','.png'))};
+const allLogos=m=>api(`${m.type}/${m.tm}/images?language=all`).then(d=>d.logos||[]);
+async function info(f){if(!S.key||!f.t||(f.bd!=null&&(f.lg||f.lv))||W.has(f))return;W.add(f);try{const m=await who(f),[d,L]=await Promise.all([api(`${m.type}/${m.tm}`),allLogos(m)]),own=[f,...all().filter(x=>same(x,f))];
+const o={tm:m.tm,type:m.type,ov:d.overview||'',bd:d.backdrop_path?TM+'w1280'+d.backdrop_path:'',lg:own.find(x=>x.lg)?.lg||sortLogos(L,d.original_language)[0]||'',lv:1};
+own.forEach(x=>{Object.assign(x,o);x.ep??=d.number_of_episodes;x.min||=d.runtime||(x.ep||0)*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)||''});save();if(F==f&&!M.hidden&&$('.hero')){sheet(f,FI);an(M.querySelector('.fh .logo'),[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],500)}}catch(e){}finally{W.delete(f)}}
+let LL=[];
+function setLg(u){[F,...all().filter(x=>same(x,F))].forEach(x=>{x.lg=u;x.lv=1});save();sheet(F,FI)}
+Object.assign(A,{
+async logos(){const f=F;modal(`<b>Logos de ${esc(f.t)}</b><div class="lgs" id="lgs">Carregando…</div><button data-a="uplg">Enviar do aparelho</button><button data-a="back">Voltar</button>`);const box=$('#lgs');
+try{const m=await who(f);LL=sortLogos(await allLogos(m),'').slice(0,40);box.innerHTML=LL.map((u,i)=>`<button data-a="lp" data-i="${i}" aria-label="Logo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')||'O TMDB não tem logo para este filme. Envie uma imagem do aparelho.'}catch(e){box.textContent='Não consegui carregar as logos. Confira a chave do TMDB.'}},
+lp(i){setLg(LL[i])},
+uplg(){pick('image/*',async file=>{const i=await img(URL.createObjectURL(file));if(!i)return;const k=Math.min(1,600/i.width,300/i.height),c=canvas(Math.round(i.width*k),Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);setLg(c.toDataURL('image/png'))})}
+});
 async function scenes(r){const d=await api(`${r.media_type}/${r.id}/images?include_image_language=null,en`);BD=d.backdrops.sort((a,b)=>!!a.iso_639_1-!!b.iso_639_1).slice(0,30).map(b=>b.file_path);const box=$('#res');box.className='g3 scn';box.innerHTML=BD.map((p,i)=>pos({t:'Cena',img:TM+'w300'+p},`data-a="bn" data-i="${i}"`)).join('')||'Sem cenas.'}
 function setImg(u){if(!u)return;[F,...all().filter(x=>same(x,F))].forEach(x=>x.img=u);save();sheet(F,FI)}
 Object.assign(A,{
