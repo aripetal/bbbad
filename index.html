@@ -608,7 +608,7 @@ function aquecer(){if(!S.key)return;RV.slice(0,6).forEach(c=>pre(TM+'w342'+c.f.p
 async function adiantar(f){if(!S.key||!f?.t)return;try{const m=await who(f),q=`${m.type}/${m.tm}/images`;allLogos(m).catch(()=>{});api(q+'?include_image_language=null,en').catch(()=>{});api(q+'?include_image_language=pt,en,null').then(d=>d.posters.sort((a,b)=>!a.iso_639_1-!b.iso_639_1).slice(0,6).forEach(p=>pre(TM+'w500'+p.file_path))).catch(()=>{})}catch(e){}}
 const ac0=A.ac;A.ac=()=>{ac0();if(AC)adiantar(F)};
 let HP=0,HF;
-const IO=new IntersectionObserver(l=>l.forEach(e=>{if(!e.isIntersecting)return;const b=e.target;IO.unobserve(b);b.closest('.film')?HF=F:HP=1;b.classList.remove('esp');[...b.children].forEach((x,i)=>an(x,[{transform:'scaleY(0)'},{transform:'none'}],600,{delay:i*40,fill:'backwards'}))}),{threshold:.5});
+const IO=new IntersectionObserver(l=>l.forEach(e=>{if(!e.isIntersecting)return;const b=e.target;IO.unobserve(b);b.closest('.film')?HF=F:HP=1;b.classList.remove('esp');[...b.children].forEach((x,i)=>an(x,[{transform:'scaleY(0)'},{transform:'none'}],1100,{delay:i*60,fill:'backwards',easing:'cubic-bezier(.33,1,.68,1)'}))}),{threshold:.5});
 function espera(b,feito){if(b&&!feito&&!RM){b.classList.add('esp');IO.observe(b)}}
 let RV=[],RVp,VP=[];try{RV=JSON.parse(localStorage.getItem('criticas'))||[]}catch(e){}
 // uma crítica (a mais recente) de cada filme em alta na semana
