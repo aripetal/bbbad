@@ -111,6 +111,18 @@ main{max-width:720px}h2{font-weight:400;color:#9ab;text-transform:uppercase;bord
 .cast{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}.cast>div{flex:0 0 76px;text-align:center;font-size:12px}.cast img,.cast span{display:block;width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--card);margin-bottom:6px}.cast b{display:block}.film .cast small{margin:0}section>.chips{margin-bottom:12px}
 @media(min-width:640px){.g4.wl{grid-template-columns:repeat(6,1fr)}}
 .strip{display:flex;overflow-x:auto;min-height:141px}.strip .p{flex:0 0 94px;width:94px;border-radius:0;font-size:11px}.strip .p:first-child{border-radius:6px 0 0 6px}.strip .p:last-child{border-radius:0 6px 6px 0}
+main,.box.film{overflow-x:clip}
+#sres .p:hover,#sres .p:focus,#cg .p:hover,#cg .p:focus,#res .p:hover,#res .p:focus{border:1px solid var(--line)}
+button{-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s}
+button:active{transform:scale(.96)}.p:active{transform:scale(.93)}.menu button:active,.tg:active{transform:none;background:#ffffff0d}
+nav button{position:relative;isolation:isolate}nav .on{background:none}nav .on::before{content:'';position:absolute;inset:0;background:var(--line);border-radius:8px;z-index:-1}
+#m,.shade{animation:fade .25s}.ac{animation:up .35s cubic-bezier(.2,.8,.2,1)}
+.hb2 input:checked~svg{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+#v .hb>*,#v .yr i,#v .bars i{transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) backwards}
+.sk{flex:0 0 94px;aspect-ratio:2/3;background:linear-gradient(100deg,var(--card) 40%,#ffffff1c 50%,var(--card) 60%) 0 0/300% 100%;animation:shine 1.4s linear infinite}
+.spin{width:34px;height:34px;margin:10px auto;border:3px solid var(--line);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes pop{40%{transform:scale(1.4)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
 </style></head><body>
 <main><header><div class="top"><button class="ic" data-a="cfg" aria-label="Configurações"></button><span id="nm"></span><button class="ic" data-a="more" aria-label="Mais opções"></button></div><nav id="nav"></nav></header><div id="v"></div></main>
 <div id="m" hidden></div>
@@ -309,7 +321,7 @@ modal(`<div class="hero" ${bg?`style="background-image:url('${esc(bg)}')"`:''}><
 ${x.tag?`<div class="kk">${esc(x.tag)}</div>`:''}${f.ov?`<p class="ov${f.ov.length>150?' cut':''}" data-a="ovx">${esc(f.ov)}</p>`:''}
 <section><h2 class="kk">Notas</h2>${notas}</section>${xtra(x)}${rvh}
 <section><button class="mine" data-a="ac"><img src="${esc(S.avatar||DEF)}" alt=""><span>${mine} ${r.r?`<em>${ic('star',15).repeat(r.r|0)}${r.r%1?'½':''}</em>`:''}</span>•••</button></section>${panel}`);
-M.firstChild.classList.add('film');if(top)M.scrollTop=0;
+M.firstChild.classList.add('film');if(top){M.scrollTop=0;rise(M.firstChild);zoom(M.querySelector('.hero'))}
 info(f);extra(f);if(r.id&&!r.min)runtime(r).then(()=>{if(r.min){save();if(F==f&&!M.hidden&&$('.hero'))sheet(f,FI)}}).catch(()=>{})}
 async function details(r){const d=await api(r.media_type+'/'+r.id);return{t:d.title||d.name,y:(d.release_date||d.first_air_date||'').slice(0,4),min:d.runtime||d.number_of_episodes*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)||'',img:r.poster_path?'https://image.tmdb.org/t/p/w780'+r.poster_path:'',tm:r.id,type:r.media_type,ep:d.number_of_episodes}}
 async function fill(){if(!S.key)return;let n=0;for(const f of all()){if(!f.t||f.img)continue;const c=all().find(x=>x.img&&same(x,f));if(c){Object.assign(f,{img:c.img,tm:c.tm,type:c.type,min:f.min||c.min});continue}try{const l=(await api('search/multi?query='+encodeURIComponent(f.t))).results.filter(r=>r.poster_path),r=l.find(r=>(r.release_date||r.first_air_date||'').startsWith(f.y||''))||l[0];if(r){const o=await details(r);Object.assign(f,{img:o.img,tm:o.tm,type:o.type,min:f.min||o.min});if(++n%20==0)await save()}}catch(e){}}for(const f of S.films)if(f.type=='tv'&&f.tm&&f.ep==null)try{const d=await api('tv/'+f.tm);f.ep=d.number_of_episodes||0;f.min=f.min||f.ep*(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime||30)}catch(e){}for(const f of S.films)await runtime(f).catch(()=>{});await save()}
@@ -446,23 +458,23 @@ const CATS=[['pop','Populares',()=>'trending/all/week','O que está em alta nest
 ['new','Recentes',()=>`discover/movie?sort_by=popularity.desc&primary_release_date.gte=${ago(180)}&primary_release_date.lte=${today()}`,'Lançamentos dos últimos seis meses.'],
 ['top','Mais bem avaliados',()=>'movie/top_rated','As maiores notas dos usuários do TMDB.'],
 ...[[28,'Ação'],[35,'Comédia'],[18,'Drama'],[27,'Terror'],[10749,'Romance'],[53,'Suspense'],[878,'Ficção científica'],[16,'Animação'],[80,'Crime'],[14,'Fantasia'],[12,'Aventura'],[9648,'Mistério'],[10751,'Família'],[99,'Documentário']].map(([id,n])=>[''+id,n,()=>`discover/movie?with_genres=${id}&sort_by=popularity.desc&vote_count.gte=100`])];
-const CC={},NP={};
+const CC={},NP={},bones=n=>'<i class="sk"></i>'.repeat(n);
 const tidy=l=>l.filter(r=>r.media_type!='person'&&r.poster_path).map(r=>({...r,media_type:r.media_type||'movie'}));
 function page1(k,n){const p=CATS.find(c=>c[0]==k)[2]();return CC[k+':'+n]||=api(p+(p.includes('?')?'&':'?')+'page='+n).then(d=>tidy(d.results)).catch(e=>{delete CC[k+':'+n];throw e})}
 const card=r=>pos({t:r.title||r.name,img:TM+'w342'+r.poster_path},`data-a="go" data-i="${SL.push(r)-1}"`);
 V.Search=()=>{if(!S.key)return`<section><p>Para buscar filmes, adicione a chave do TMDB nas Configurações.</p><button class="pri" data-a="cfg">Abrir Configurações</button></section>`;setTimeout(explore);
 return`<section><input id="sq" type="search" placeholder="Buscar filme ou série" value="${esc(SQ)}"></section><div id="sres"></div>`};
 async function explore(){const box=$('#sres'),q=SQ;if(!box)return;
-if(q){box.innerHTML='<section>Buscando…</section>';try{const l=await Promise.all([1,2].map(n=>api('search/multi?query='+encodeURIComponent(q)+'&page='+n)));if(SQ!=q||!box.isConnected)return;SL=[];box.innerHTML=`<section><div class="g3">${tidy(l.flatMap(d=>d.results)).map(card).join('')||'Nada encontrado'}</div></section>`}catch(e){box.innerHTML='<section>A busca falhou. Confira a chave.</section>'}return}
-SL=[];box.innerHTML=CATS.map(([k,n,,d])=>`<section><h2>${n}<button data-a="sec" data-i="Cat:${k}">Ver mais</button></h2><div class="strip" id="c-${k}"><span class="mut">Carregando…</span></div>${d?`<p class="mut">${d}</p>`:''}</section>`).join('');
-CATS.forEach(async([k])=>{const e=box.querySelector('#c-'+k);try{const l=await page1(k,1);if(e.isConnected)e.innerHTML=l.map(card).join('')}catch(x){e.textContent='Não consegui carregar. Confira a chave.'}})}
-async function catFill(k){const e=$('#cg');if(!e)return;try{const l=await Promise.all(Array.from({length:NP[k]||3},(_,i)=>page1(k,i+1)));if(!e.isConnected)return;SL=[];e.innerHTML=[...new Map(l.flat().map(r=>[r.id,r])).values()].map(card).join('')}catch(x){e.textContent='Não consegui carregar. Toque em Carregar mais filmes para tentar de novo.'}}
-SUB.Cat=k=>{setTimeout(catFill,0,k);return head(CATS.find(c=>c[0]==k)[1])+`<section><div class="g3" id="cg">Carregando…</div><button data-a="mais" data-i="${k}" style="width:100%;margin-top:14px">Carregar mais filmes</button></section>`};
-A.mais=k=>{NP[k]=(NP[k]||3)+3;catFill(k)};
+if(q){box.innerHTML='<section>Buscando…</section>';try{const l=await Promise.all([1,2].map(n=>api('search/multi?query='+encodeURIComponent(q)+'&page='+n)));if(SQ!=q||!box.isConnected)return;SL=[];box.innerHTML=`<section><div class="g3">${tidy(l.flatMap(d=>d.results)).map(card).join('')||'Nada encontrado'}</div></section>`;stagger(box.querySelector('.g3'))}catch(e){box.innerHTML='<section>A busca falhou. Confira a chave.</section>'}return}
+SL=[];box.innerHTML=CATS.map(([k,n,,d])=>`<section><h2>${n}<button data-a="sec" data-i="Cat:${k}">Ver mais</button></h2><div class="strip" id="c-${k}">${bones(6)}</div>${d?`<p class="mut">${d}</p>`:''}</section>`).join('');
+CATS.forEach(async([k])=>{const e=box.querySelector('#c-'+k);try{const l=await page1(k,1);if(e.isConnected){e.innerHTML=l.map(card).join('');reveal(e)}}catch(x){e.textContent='Não consegui carregar. Confira a chave.'}})}
+async function catFill(k){const e=$('#cg');if(!e)return;try{const l=await Promise.all(Array.from({length:NP[k]||3},(_,i)=>page1(k,i+1)));if(!e.isConnected)return;const n=+e.dataset.n||0;SL=[];e.innerHTML=[...new Map(l.flat().map(r=>[r.id,r])).values()].map(card).join('');stagger(e,n);e.dataset.n=e.children.length}catch(x){e.textContent='Não consegui carregar. Toque em Carregar mais filmes para tentar de novo.'}}
+SUB.Cat=k=>{setTimeout(catFill,0,k);return head(CATS.find(c=>c[0]==k)[1])+`<section><div class="g3" id="cg">${bones(9)}</div><button data-a="mais" data-i="${k}" style="width:100%;margin-top:14px">Carregar mais filmes</button></section>`};
+A.mais=k=>{NP[k]=(NP[k]||3)+3;$('#cg').insertAdjacentHTML('beforeend',bones(3));catFill(k)};
 Object.assign(A,{
 hr(r){const l=rated().filter(f=>f.r==r);modal(`<b>${st(+r)} (${l.length})</b><div class="g3">${l.map(f=>`<div>${pos(f)}${nota(f)}</div>`).join('')}</div><button data-a="x">Fechar</button>`)},
 sm(m){SM=m;SQ='';render()},
-async go(i){modal('Carregando…');try{const o=await details(SL[i]),x=all().find(y=>y.img&&same(y,o));if(x)o.img=x.img;if(!M.hidden)sheet(o)}catch(e){modal('Não consegui carregar.<button data-a="x">Fechar</button>')}}
+async go(i){modal('<div class="spin" aria-label="Carregando"></div>');try{const o=await details(SL[i]),x=all().find(y=>y.img&&same(y,o));if(x)o.img=x.img;if(!M.hidden)sheet(o)}catch(e){modal('Não consegui carregar.<button data-a="x">Fechar</button>')}}
 });
 Object.assign(A,{sec(n){sub=n;render();scrollTo(0,0)},dm(id){modal(`<button data-a="card" data-i="${id}">Compartilhar</button><button data-a="edit" data-i="${id}">Editar</button><button data-a="del" data-i="${id}">Apagar</button><button data-a="x">Fechar</button>`)}});
 A.mark=t=>{const a=$('#rv'),i=a.selectionStart,j=a.selectionEnd;a.setRangeText(`<${t}>${a.value.slice(i,j)}</${t}>`,i,j);a.focus();const c=j>i?j+2*t.length+5:i+t.length+2;a.setSelectionRange(c,c)};
@@ -474,6 +486,23 @@ if(m){m.d||=d;m.r||=r;m.rv||=rv;if(tags.length)m.tags=tags}else{S.films.push({..
 await save();modal(`<b>${n} filmes importados</b><span class="mut">${S.key?'Os pôsteres aparecem aos poucos.':'Adicione a chave do TMDB nas Configurações para ver os pôsteres.'}</span><button data-a="x">Fechar</button>`);fill()});
 function xtra(x){const h=(t,b)=>`<section><h2 class="kk">${t}</h2>${b}</section>`;return(x.cast?.length?h('Elenco',`<div class="cast">${x.cast.map(c=>`<div>${c.profile_path?`<img src="${TM}w185${c.profile_path}" alt="" loading="lazy">`:'<span></span>'}<b>${esc(c.name)}</b><small>${esc(c.character)}</small></div>`).join('')}</div>`):'')+(x.gen?.length?h('Gêneros',x.gen.map(esc).join(', ')):'')+(x.sim?.length?h('Filmes parecidos',`<div class="g4">${x.sim.map((r,i)=>pos({t:r.title||r.name,img:TM+'w342'+r.poster_path},`data-a="sim" data-i="${i}"`)).join('')}</div>`):'')}
 A.so=k=>{SO=k;render()};
-A.sim=async i=>{const r=XT[xk(F)].sim[i];modal('Carregando…');try{const o=await details(r),y=all().find(y=>y.img&&same(y,o));if(y)o.img=y.img;if(!M.hidden)sheet(o)}catch(e){modal('Não consegui carregar.<button data-a="x">Fechar</button>')}};
-render();load().then(()=>{render();fill()});
+A.sim=async i=>{const r=XT[xk(F)].sim[i];modal('<div class="spin" aria-label="Carregando"></div>');try{const o=await details(r),y=all().find(y=>y.img&&same(y,o));if(y)o.img=y.img;if(!M.hidden)sheet(o)}catch(e){modal('Não consegui carregar.<button data-a="x">Fechar</button>')}};
+const EZ='cubic-bezier(.2,.8,.2,1)',RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const an=(e,k,d=420,o)=>{if(!RM)e?.animate?.(k,{duration:d,easing:EZ,...o})};
+const stagger=(e,from=0)=>[...e?.children||[]].slice(from,from+12).forEach((c,i)=>an(c,[{opacity:0,transform:'translateY(16px) scale(.96)'},{opacity:1,transform:'none'}],450,{delay:i*45,fill:'backwards'}));
+const rise=e=>an(e,[{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'none'}]);
+const beat=(e,z=1.4)=>an(e,[{transform:'scale(1)'},{transform:`scale(${z})`},{transform:'scale(1)'}]);
+const zoom=e=>an(e,[{transform:'scale(1.15)'},{transform:'none'}],1200);
+const intro=()=>{stagger($('#v'));zoom($('#ban'))};
+const IO=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){IO.unobserve(x.target);x.target.style.opacity='';stagger(x.target)}}));
+const reveal=e=>{e.style.opacity=0;IO.observe(e)};
+const tab0=A.tab,sec0=A.sec;
+A.tab=n=>{const o=$('#nav .on'),l=o?.offsetLeft,w=o?.offsetWidth;tab0(n);const b=$('#nav .on');if(o)an(b,[{left:l-b.offsetLeft+'px',width:w+'px'},{left:'0px',width:b.offsetWidth+'px'}],350,{pseudoElement:'::before'});intro()};
+A.sec=n=>{const back=!n||n=='Tags'&&sub.startsWith('Tag:')||n=='Stats'&&sub.startsWith('Year:');sec0(n);an($('#v'),[{opacity:0,transform:`translateX(${back?-32:32}px)`},{opacity:1,transform:'none'}],320)};
+for(const k of['ds','fm']){const f=A[k];A[k]=v=>{f(v);an($('#cv'),[{opacity:.2,transform:'scale(.95)'},{opacity:1,transform:'none'}],350)}}
+new MutationObserver(()=>{const b=M.firstElementChild;if(!M.hidden&&b&&!b.classList.contains('film'))rise(b)}).observe(M,{attributeFilter:['hidden']});
+document.addEventListener('click',e=>{const b=e.target.closest?.('.acts [data-a]');if(b)beat($(`.acts [data-a="${b.dataset.a}"] svg`))});
+document.addEventListener('pointerup',e=>{if(e.target.closest?.('#rate'))beat($('#rate .stars'),1.15)});
+document.addEventListener('touchstart',()=>{},{passive:true});
+render();load().then(()=>{render();fill();intro()});
 </script></body></html>
