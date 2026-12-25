@@ -257,6 +257,7 @@ return`<div class="ban" id="ban"></div><div class="who">${mold()}${S.btxt||S.bic
 ${S.loc||S.link?`<div class="c local">${S.loc?`<span><svg class="pn" viewBox="68 66 356 672" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M198 415A178 178 0 1 1 296 415V690C296 754 198 754 198 690ZM245 200a45 45 0 1 0 90 0a45 45 0 1 0-90 0Z"/></svg>${esc(S.loc)}</span>`:''}${S.link?`<span><svg class="st" viewBox="84 62 464 676" fill="currentColor" aria-hidden="true"><path d="M84 92C84 68 112 56 134 72L532 368C558 387 545 432 510 432H345L462 667C480 705 450 738 418 738C396 738 376 730 366 712L242 480L164 589C140 622 84 615 84 578Z"/></svg><a href="${esc(url)}" target="_blank" rel="noopener">${esc(S.link)}</a></span>`:''}</div>`:''}
 ${S.bio?`<div class="c">${S.bio.split('\n').map((l,i,a)=>i&&i==a.length-1?`<b>${esc(l)}</b>`:esc(l)).join('<br>')}</div>`:''}
 ${novo?'':`${song(false)}
+<section><h2>Filmes favoritos</h2><div class="g4">${S.fav.map((f,i)=>pos(f,`data-a="fav" data-i="${i}"`)).join('')}</div></section>
 ${activity()}
 ${menu()}
 ${hist()}`}`},
