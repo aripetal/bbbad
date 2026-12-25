@@ -116,7 +116,7 @@ main,.box.film{overflow-x:clip}
 button{-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s}
 button:active{transform:scale(.96)}.p:active{transform:scale(.97)}.menu button:active,.tg:active{transform:none;background:#ffffff0d}
 nav button{position:relative;isolation:isolate}nav .on{background:none}nav .on::before{content:'';position:absolute;inset:0;background:var(--line);border-radius:8px;z-index:-1}
-#m{animation:fade .22s ease-out;overscroll-behavior:contain}.ac{overscroll-behavior:contain}html{scrollbar-gutter:stable}html:has(#m:not([hidden])){overflow:hidden}.strip{overflow-y:hidden}
+#m{animation:fade .22s ease-out;overscroll-behavior:none}.ac{overscroll-behavior:contain}html{scrollbar-gutter:stable}html:has(#m:not([hidden])){overflow:hidden;overscroll-behavior:none}.strip{overflow-y:hidden}
 .hb2 input:checked~svg{animation:pop .25s cubic-bezier(.3,1.8,.5,1)}
 .sk{flex:0 0 94px;aspect-ratio:2/3;background:linear-gradient(100deg,var(--card) 40%,#ffffff1c 50%,var(--card) 60%) 0 0/300% 100%;animation:shine 1.4s linear infinite}
 .spin{width:34px;height:34px;margin:10px auto;border:3px solid var(--line);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
@@ -130,6 +130,8 @@ nav button{position:relative;isolation:isolate}nav .on{background:none}nav .on::
 <div id="m" hidden></div>
 <script>
 const $=q=>document.querySelector(q),M=$('#m');
+// banner preso no topo, mesmo se o navegador ainda fizer o efeito elástico
+M.addEventListener('scroll',()=>{const h=M.querySelector('.film .hero');if(h)h.style.transform=M.scrollTop<0?`translateY(${M.scrollTop}px)`:''},{passive:true});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const today=()=>new Date().toLocaleDateString('en-CA');
 const st=r=>'★'.repeat(r|0)+(r%1?'½':'');
@@ -440,7 +442,7 @@ own.forEach(x=>{Object.assign(x,o);x.ep??=d.number_of_episodes;x.min||=d.runtime
 let LL=[];
 const pre=u=>{if(/^http/.test(u||''))new Image().src=u};
 async function warm(){for(const f of [...S.fav,...S.films.slice(-8).reverse()]){if(tab=='Search')break;if(!f?.t)continue;await info(f);pre(f.bd);pre(f.lg)}}
-function setLg(u){[F,...all().filter(x=>same(x,F))].forEach(x=>{x.lg=u;x.lv=1});save();sheet(F,FI)}
+function setLg(u){[F,...all().filter(x=>same(x,F))].forEach(x=>{x.lg=u;x.lv=1});AC=false;save();sheet(F,FI)}
 Object.assign(A,{
 async logos(){const f=F;modal(`<b>Logos de ${esc(f.t)}</b><div class="lgs" id="lgs">Carregando…</div><button data-a="uplg">Enviar do aparelho</button><button data-a="back">Voltar</button>`);const box=$('#lgs');
 try{const m=await who(f);LL=sortLogos(await allLogos(m),'').slice(0,40);box.innerHTML=LL.map((u,i)=>`<button data-a="lp" data-i="${i}" aria-label="Logo ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')||'O TMDB não tem logo para este filme. Envie uma imagem do aparelho.'}catch(e){box.textContent='Não consegui carregar as logos. Confira a chave do TMDB.'}},
@@ -448,7 +450,7 @@ lp(i){setLg(LL[i])},
 uplg(){pick('image/*',async file=>{const i=await img(URL.createObjectURL(file));if(!i)return;const k=Math.min(1,1600/i.width,1600/i.height),c=canvas(Math.round(i.width*k),Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);setLg(c.toDataURL('image/png'))})}
 });
 async function scenes(r){const d=await api(`${r.media_type}/${r.id}/images?include_image_language=null,en`);BD=d.backdrops.sort((a,b)=>!!a.iso_639_1-!!b.iso_639_1).slice(0,30).map(b=>b.file_path);const box=$('#res');box.className='g3 scn';box.innerHTML=BD.map((p,i)=>pos({t:'Cena',img:TM+'w780'+p},`data-a="bn" data-i="${i}"`)).join('')||'Sem cenas.'}
-function setImg(u){if(!u)return;[F,...all().filter(x=>same(x,F))].forEach(x=>x.img=u);save();sheet(F,FI)}
+function setImg(u){if(!u)return;[F,...all().filter(x=>same(x,F))].forEach(x=>x.img=u);AC=false;save();sheet(F,FI)}
 Object.assign(A,{
 sst(i){const[t,d,n,l]=tstats()[i],c=canvas(2160,840),x=c.getContext('2d');x.scale(2,2);
 x.fillStyle=S.bg;x.fillRect(0,0,1080,420);x.fillStyle=S.card;x.beginPath();x.roundRect(40,40,1000,340,40);x.fill();
