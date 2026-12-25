@@ -125,6 +125,10 @@ nav button{position:relative;isolation:isolate}nav .on{background:none}nav .on::
 .fh .logo{margin:16px 0 10px;max-width:100%;max-height:96px;filter:drop-shadow(0 2px 8px #0009)}.fh .logo.inv{filter:brightness(0) invert(1)}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.box .lgs button{height:90px;background:#66707a;padding:10px;display:flex;align-items:center;justify-content:center}.lgs img{max-width:100%;max-height:100%}
 .film .hero{background-color:var(--card)}
+.mus{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:none;padding:4px;color:var(--mut);font-size:14px}
+.mus img{width:28px;height:28px;border-radius:50%}.mus svg{flex:none}.mus span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mus b{color:var(--fg);font-weight:600}
+.mus.disc{position:absolute;right:calc(50% + 72px);top:32px;width:48px;height:48px;justify-content:center;border-radius:50%;background:var(--card) center/cover;color:#fff;padding:0}.mus.disc svg{filter:drop-shadow(0 0 3px #000)}
+.box button.mr{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:6px;background:none}.mr img{width:44px;height:44px;border-radius:6px}.mr span{min-width:0}.mr small{display:block;color:var(--mut)}
 </style></head><body>
 <main><header><div class="top"><button class="ic" data-a="cfg" aria-label="Configurações"></button><span id="nm"></span><button class="ic" data-a="more" aria-label="Mais opções"></button></div><nav id="nav"></nav></header><div id="v"></div></main>
 <div id="m" hidden></div>
@@ -171,9 +175,10 @@ const empty=t=>`<p class="mut">${t}</p>`;
 
 const V={
 Profile(){const url=/^https?:/.test(S.link)?S.link:'https://'+S.link;
-return`<div class="ban" id="ban"></div><div class="who"><div class="fr" style="clip-path:${SH[S.shape]};background:${S.fc};padding:${+S.fw}px"><img style="clip-path:${SH[S.shape]}" src="${S.avatar||DEF}" alt="Ícone"></div>${S.btxt||S.bicon?`<span class="badge" style="background:${S.bc}">${S.bicon?ic(S.bicon,14)+' ':''}${esc(S.btxt)}</span>`:''}</div>
+return`<div class="ban" id="ban"></div><div class="who"><div class="fr" style="clip-path:${SH[S.shape]};background:${S.fc};padding:${+S.fw}px"><img style="clip-path:${SH[S.shape]}" src="${S.avatar||DEF}" alt="Ícone"></div>${S.btxt||S.bicon?`<span class="badge" style="background:${S.bc}">${S.bicon?ic(S.bicon,14)+' ':''}${esc(S.btxt)}</span>`:''}${song(true)}</div>
 <div class="c mut">${ic('pin',16)} ${esc(S.loc)} &nbsp; ${ic('cursor',16)} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(S.link)}</a></div>
 <div class="c">${S.bio.split('\n').map((l,i,a)=>i&&i==a.length-1?`<b>${esc(l)}</b>`:esc(l)).join('<br>')}</div>
+${song(false)}
 <section><h2>Filmes favoritos</h2><div class="g4">${S.fav.map((f,i)=>pos(f,`data-a="fav" data-i="${i}"`)).join('')}</div></section>
 ${activity()}
 ${menu()}
@@ -216,7 +221,7 @@ enrich();
 return head(all_?'Todo o período':y,'Stats')+`<section><h3 class="life">${all_?'Uma vida':y}<br>em filmes</h3><p class="c">${esc(S.name)}</p><div class="stats">${cells.map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('')}</div></section>`
 +(cnt.length?`<section><h2>Por ano de lançamento</h2><div class="yr">${cnt.map(n=>`<i style="height:${n?Math.max(4,n/mx*100):1}%"></i>`).join('')}</div><div class="ends"><span>${lo}</span><span>${hi}</span></div></section>`:'')
 +(top.length?`<section><h2>Décadas mais bem avaliadas</h2>${top.map(([k,a,l])=>`<div class="dec"><b>Anos ${k.slice(0,4)}</b><span>★ Média ${a.toFixed(2).replace('.',',')}</span></div><div class="g5">${l.slice(0,10).map(f=>pos(f)).join('')}</div>`).join('')}</section>`:'')}};
-function render(){['bg','card','acc'].forEach(k=>document.documentElement.style.setProperty('--'+k,S[k]));$('#nm').textContent=S.name;
+function render(){if(tab!='Profile'||sub)AU.pause();['bg','card','acc'].forEach(k=>document.documentElement.style.setProperty('--'+k,S[k]));$('#nm').textContent=S.name;
 $('#nav').innerHTML=Object.keys(V).map(n=>`<button data-a="tab" data-i="${n}" class="${n==tab?'on':''}" aria-label="${n=='Search'?'Buscar':n}">${n=='Search'?ic('search',20):n}</button>`).join('');
 const[k,...r]=sub.split(':');const v=$('#v'),key=tab+sub;clearTimeout(v.t);if(v.key==key){v.style.minHeight=v.offsetHeight+'px';v.t=setTimeout(()=>v.style.minHeight='',900)}else v.style.minHeight='';v.key=key;v.innerHTML=sub?SUB[k](r.join(':')):V[tab]();const b=$('#ban');if(b)b.style.backgroundImage=`url("${big(S.banner)||DEF}")`}
 
@@ -265,7 +270,7 @@ box.innerHTML=R.map((r,i)=>pos({t:r.title||r.name,img:r.poster_path&&'https://im
 async pk(i){try{if(E.mode=='banner')return await scenes(R[i]);const o=await details(R[i]);if(E.mode=='add')return sheet(o);if(E.mode=='fav')S.fav[E.idx]=o;else{drop(o);S.watch.push(o)}shut();save()}catch(e){$('#res').textContent='Não consegui carregar. Tente de novo.'}},
 del(id,b){if(sure(b)){shut();S.films=S.films.filter(f=>f.id!=id);save()}},
 cfg(){const f=(k,l,type='text')=>`<label>${l}<input type="${type}" data-k="${k}" value="${esc(S[k])}"></label>`;
-modal(`<b>Configurações</b>${f('name','Nome')}${f('loc','Local')}${f('link','Link')}<label>Bio<textarea data-k="bio" rows="3">${esc(S.bio)}</textarea></label>${f('series','Séries favoritas (card Ficha)')}${f('actors','Atrizes e atores (card Ficha)')}
+modal(`<b>Configurações</b>${f('name','Nome')}${f('loc','Local')}${f('link','Link')}<label>Bio<textarea data-k="bio" rows="3">${esc(S.bio)}</textarea></label><button data-a="music">Música do perfil</button>${f('series','Séries favoritas (card Ficha)')}${f('actors','Atrizes e atores (card Ficha)')}
 ${f('btxt','Texto do selo')}<div class="row">${['','star','heart','crown','clapper','diamond','eye'].map(n=>`<button data-a="sym" data-i="${n}">${n?ic(n,18):'Sem ícone'}</button>`).join('')}</div>${f('bc','Cor do selo','color')}
 <label>Formato da moldura<select data-k="shape">${Object.keys(SH).map(n=>`<option ${n==S.shape?'selected':''}>${n}</option>`).join('')}</select></label>${f('fc','Cor da moldura','color')}${f('fw','Espessura da moldura','range" min="0" max="10')}
 <div class="row"><button data-a="banner">Banner: foto ou GIF</button><button data-a="bscene">Banner: cena de filme ou série</button><button data-a="avatar">Ícone: foto ou GIF</button></div>${f('bg','Cor do fundo','color')}${f('card','Cor dos blocos','color')}${f('acc','Cor de destaque','color')}<button data-a="pal">Usar as cores do banner</button><button data-a="lb">Voltar à paleta Letterboxd</button>
@@ -539,5 +544,25 @@ if(RM||!p)return done();
 const o={duration:230,easing:'ease-in',fill:'forwards',direction:'normal'};
 p.animate([up[1],up[0]],o);M.querySelector('.shade')?.animate([op[1],op[0]],o);setTimeout(done,230)};
 document.addEventListener('touchstart',()=>{},{passive:true});
+// Música do perfil: trecho de 30 s do catálogo da Apple (iTunes Search API)
+const AU=new Audio(),PL='M8 5v14l11-7z',PA='M6 5h4v14H6zm8 0h4v14h-4z',NT='M9 18a3 3 0 1 1-2-2.8V5l13-2v13a3 3 0 1 1-2-2.8V7L9 8.400z';
+const sv=(d,z=14)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
+function song(side){const s=S.song;if((S.mpos=='side')!=side)return'';
+if(!s){const b=`<button class="mus${side?' disc':''}" data-a="music" aria-label="Adicionar música">${sv(NT,side?20:14)}${side?'':' Adicionar música'}</button>`;return side?b:`<div class="c">${b}</div>`}
+const i=sv(AU.paused?PL:PA),l=esc(`Tocar ou pausar ${s.t}, de ${s.a}`);
+return side?`<button class="mus disc" data-a="play" aria-label="${l}" title="${l}" style="background-image:url('${esc(s.art)}')">${i}</button>`:`<div class="c"><button class="mus" data-a="play" aria-label="${l}"><img src="${esc(s.art)}" alt=""><span><b>${esc(s.t)}</b> ${esc(s.a)}</span>${i}</button></div>`}
+AU.onplay=AU.onpause=()=>document.querySelector('.mus[data-a=play] path')?.setAttribute('d',AU.paused?PL:PA);
+function itunes(q){return new Promise((ok,no)=>{const cb='it'+Date.now(),s=document.createElement('script');
+const end=()=>{clearTimeout(to);s.remove();window[cb]=()=>{}},fail=()=>{end();no()},to=setTimeout(fail,9000);
+window[cb]=d=>{end();ok(d.results.filter(r=>r.previewUrl))};s.onerror=fail;
+s.src=`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=BR&entity=song&limit=8&callback=${cb}`;document.head.append(s)})}
+let ML=[],MQ='',MT;
+async function findSong(q){const box=$('#ml');MQ=q;if(!box)return;if(!q){box.innerHTML='';return}box.textContent='Buscando…';
+try{const l=await itunes(q);if(MQ!=q||!box.isConnected)return;ML=l;box.innerHTML=l.map((r,i)=>`<button class="mr" data-a="pickm" data-i="${i}"><img src="${esc(r.artworkUrl100)}" alt=""><span><b>${esc(r.trackName)}</b><small>${esc(r.artistName)}</small></span></button>`).join('')||'Nenhuma música encontrada.'}catch(e){if(box.isConnected)box.textContent='A busca falhou. Confira a internet e tente de novo.'}}
+A.music=()=>{AU.pause();modal(`<b>Música do perfil</b><input id="mq" type="search" placeholder="Nome da música ou artista"><div id="ml"></div><label>Onde mostrar<select data-k="mpos"><option value="bio">Abaixo da bio</option><option value="side" ${S.mpos=='side'?'selected':''}>Ao lado do ícone</option></select></label>${S.song?'<button data-a="nomus">Tirar música</button>':''}<button class="pri" data-a="x">Concluir</button>`);
+$('#mq').oninput=e=>{clearTimeout(MT);const q=e.target.value.trim();MT=setTimeout(findSong,450,q)}};
+A.pickm=i=>{const r=ML[i];S.song={t:r.trackName,a:r.artistName,art:r.artworkUrl100,url:r.previewUrl};AU.src=r.previewUrl;shut();save()};
+A.nomus=()=>{AU.pause();S.song=null;shut();save()};
+A.play=()=>{if(!AU.paused)return AU.pause();if(AU.src!=S.song.url)AU.src=S.song.url;AU.play().catch(e=>{if(e.name!='AbortError')modal('Não consegui tocar essa música. Tente escolher outra.<button data-a="x">Fechar</button>')})};
 render();load().then(()=>{render();fill();intro();setTimeout(warm,600)});
 </script></body></html>
