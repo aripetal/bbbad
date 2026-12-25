@@ -424,6 +424,7 @@ const isRw=f=>f.rw??(!!f.d&&S.films.some(x=>x!=f&&x.d&&same(x,f)&&(x.d<f.d||x.d=
 const RW=z=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Revisto"><path d="M20 11A8 8 0 0 0 6 6.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5l2-2.5M20 20v-5h-5"/></svg>`;
 function nota(f,z=10){if(!f)return'';const r=f.r||0;return`<div class="nota">${r?`<span aria-label="Nota ${r} de 5">${ic('star',z).repeat(r|0)}${r%1?'½':''}</span>`:''}${f.like?ic('heart',z):''}${isRw(f)?RW(z):''}${f.rv?ic('lines',z):''}</div>`}
 const same=(a,b)=>a.tm&&b.tm?a.tm==b.tm&&a.type==b.type:a.t?.toLowerCase()==b.t?.toLowerCase()&&(!a.y||!b.y||a.y==b.y);
+const favi=f=>S.fav.findIndex(x=>x?.t&&same(x,f));
 const drop=f=>S.watch=S.watch.filter(x=>!same(x,f));
 const meta=f=>({t:f.t,y:f.y,min:f.min,img:f.img,tm:f.tm,type:f.type,bd:f.bd,lg:f.lg,lv:f.lv,ov:f.ov,ep:f.ep});
 function rec(f,make){let r=[...S.films].reverse().find(x=>same(x,f));if(r&&make){S.films.splice(S.films.indexOf(r),1);S.films.push(r)}if(!r&&make){r={...meta(f),id:Date.now(),d:'',r:0,like:false,rv:''};S.films.push(r);drop(f)}return r}
@@ -447,7 +448,7 @@ const tmn=[x.votes?`Média no TMDB: ${x.avg.toFixed(1).replace('.',',')} ★ · 
 const panel=!AC?'':`<div class="shade" data-a="ac"></div><div class="ac"><b>${esc(f.t)}</b>
 <div class="acts">${b('eye','eye','Assistido',r.id,'var(--green)')}${b('like','heart','Curtir',r.like,'var(--orange)')}${b('wl','clock','Watchlist',S.watch.some(x=>same(x,f)),'var(--link)')}</div>
 <div class="rtw"><div id="rate">${stars(r.r,44)}</div>${r.r?'<button class="clr" data-a="clear" aria-label="Limpar nota">×</button>':''}</div>${tmn?`<div class="mut">${tmn}</div>`:''}
-<button data-a="log">Registrar ou resenhar</button><button data-a="mk">Compartilhar no Instagram</button><button data-a="pics">Trocar pôster</button><button data-a="logos">Trocar logo</button><button data-a="banners">Trocar banner</button>${slot!=null?'<button data-a="swap">Trocar filme favorito</button><button data-a="unfav">Remover dos favoritos</button>':''}<button class="pri" data-a="ac">Pronto</button></div>`;
+<button data-a="log">Registrar ou resenhar</button><button data-a="mk">Compartilhar no Instagram</button><button data-a="pics">Trocar pôster</button><button data-a="logos">Trocar logo</button><button data-a="banners">Trocar banner</button>${slot!=null?'<button data-a="swap">Trocar filme favorito</button><button data-a="unfav">Remover dos favoritos</button>':`<button data-a="tfav">${favi(f)<0?'Colocar como favorito':'Remover dos favoritos'}</button>`}<button class="pri" data-a="ac">Pronto</button></div>`;
 const kp=!top&&[M.scrollTop,$('.ac')?.scrollTop,$('.cast')?.scrollLeft,$('.ov:not(.cut)')];
 drawFilm(top,`<div class="hero" style="${bg?`background-image:url('${esc(bg)}')${bg.includes('/w1280/')?`,url('${esc(bg.replace('/w1280/','/w300/'))}')`:''}`:''}"></div><button class="bk" data-a="x" aria-label="Voltar">‹</button><button class="bk mais" data-a="ac" aria-label="Opções">•••</button>
 <div class="fh"><div>${f.lg?`<img class="logo" src="${esc(f.lg)}" alt="${esc(f.t)}" onerror="this.replaceWith(Object.assign(document.createElement('h3'),{textContent:this.alt}))">`:buscando(f)?'<div class="lgw"></div>':`<h3>${esc(f.t)}</h3>`}<div class="kk">${esc(f.y)}${x.dir?` • ${tv?'criado':'dirigido'} por`:''}</div>${x.dir?`<b>${esc(x.dir)}</b>`:''}
@@ -593,6 +594,10 @@ const C=tons(S.card);T(x,t,90,135,52,C.fg,'left');T(x,d,90,245,68,C.fg,'left',0,
 c.toBlob(b=>{BL=b;modal(`<img src="${URL.createObjectURL(b)}" alt="${t}"><div class="row"><button class="pri" data-a="share">Compartilhar</button><button data-a="down">Baixar</button><button data-a="x">Fechar</button></div>`)})},
 lb(){Object.assign(S,LB);save();A.cfg()},
 unfav(){S.fav[FI]={t:'',y:''};shut();save()},
+tfav(){const j=favi(F),k=S.fav.findIndex(x=>!x?.t);
+if(j<0&&k<0)return modal(`<div class="lh sub"><button data-a="back">‹ Voltar</button><b>Qual favorito sai?</b><span></span></div><div class="g4">${S.fav.map((x,i)=>pos(x,`data-a="putfav" data-i="${i}"`)).join('')}</div>`);
+if(j<0)S.fav[k]=meta(F);else S.fav[j]={t:'',y:''};save();sheet(F,FI)},
+putfav(i){S.fav[i]=meta(F);save();sheet(F,FI)},
 back(){sheet(F,FI)},
 up2(){photo(800,1200,setImg)},
 pp(i){setImg(TM+'w780'+PS[i])},
